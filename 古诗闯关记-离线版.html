@@ -202,6 +202,21 @@ button:active { transform: scale(.95); }
 .ver-pick.sel::after { content:'已选 ✓'; position:absolute; top:8px; right:10px; background:#B03A2E; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; }
 .form-row label { display:block; font-size:13px; color:#7A6A5B; margin-bottom:4px; }
 
+/* ===== 诗境氛围带（每首诗的天空/剪影/粒子） ===== */
+.poem-scene { position:relative; border-radius:14px; padding:18px 16px 16px; text-align:center; margin:10px 0 8px; overflow:hidden; min-height:96px; }
+.poem-scene .ps-big { position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:72px; opacity:.16; pointer-events:none; }
+.poem-scene .ps-title { position:relative; z-index:1; }
+.poem-scene .poem-title { font-family:"KaiTi","楷体",serif; font-size:24px; letter-spacing:4px; color:#2F4038; }
+.poem-scene .poem-author { font-size:11px; color:#5E7A70; margin-top:2px; }
+.ps-p { position:absolute; top:-8px; border-radius:50%; pointer-events:none; }
+.ps-snow { background:#fff; box-shadow:0 0 3px rgba(255,255,255,.9); animation:psFall linear forwards; }
+.ps-petal { background:#F6B9CC; border-radius:60% 40% 55% 45%; animation:psFall linear forwards; }
+.ps-ember { background:#FFB13B; bottom:-8px; top:auto; box-shadow:0 0 6px rgba(255,177,59,.9); animation:psRise linear forwards; }
+.ps-snow, .ps-petal { animation-name:psFall; }
+.ps-ember { animation-name:psRise; }
+@keyframes psFall { to { transform:translateY(240px) rotate(200deg); opacity:.2; } }
+@keyframes psRise { from { transform:translateY(0); opacity:1; } to { transform:translateY(-160px); opacity:0; } }
+
 </style>
 </head>
 <body>
@@ -668,6 +683,39 @@ function stopSpeak(){
 if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = ()=>{};
 
 
+/* ==== js/poem-scenes.js ==== */
+// 每首诗的氛围场景：天空渐变 + 主题剪影 + 粒子（雪/花瓣/火星）——双重编码+情境记忆
+// key: `${ver}:${d}`；part: snow 飘雪 / petal 落瓣 / ember 上浮火星 / none
+const POEM_SCENES = {
+  // —— 一二年级版 ——
+  'junior:1': { sky: ['#BFE0D8', '#EDF7F3'], big: '🦢', part: 'none' },
+  'junior:2': { sky: ['#F0DCA8', '#FAF2DC'], big: '🌾', part: 'none' },
+  'junior:3': { sky: ['#2E3A5C', '#8492B5'], big: '🌙', part: 'none' },
+  'junior:4': { sky: ['#F4D9E2', '#FBF0F4'], big: '🌸', part: 'petal' },
+  'junior:5': { sky: ['#CFE8DC', '#EFF8F3'], big: '🪷', part: 'none' },
+  'junior:6': { sky: ['#F4C99A', '#FBEBD8'], big: '🌄', part: 'none' },
+  'junior:7': { sky: ['#F6D7B8', '#FDF1E3'], big: '🧨', part: 'ember' },
+  // —— 三四年级版 ——
+  'middle:1': { sky: ['#AEBDD2', '#E9EFF5'], big: '🎣', part: 'snow' },
+  'middle:2': { sky: ['#F2D8B8', '#FAF0DF'], big: '🍊', part: 'none' },
+  'middle:3': { sky: ['#D9E4EE', '#F2F7FB'], big: '🌸', part: 'snow' },
+  'middle:4': { sky: ['#D8CBB6', '#EFE8DC'], big: '🦢', part: 'snow' },
+  'middle:5': { sky: ['#3E4E63', '#8B9BB0'], big: '🏹', part: 'snow' },
+  'middle:6': { sky: ['#C9E4EF', '#EEF7FB'], big: '🧊', part: 'none' },
+  'middle:7': { sky: ['#F6D7B8', '#FDF1E3'], big: '🧨', part: 'ember' },
+  // —— 五六年级版 ——
+  'senior:1': { sky: ['#2E3A50', '#7C8DA6'], big: '🔔', part: 'none' },
+  'senior:2': { sky: ['#31415C', '#9AAFC7'], big: '🏮', part: 'snow' },
+  'senior:3': { sky: ['#C9B38A', '#EFE6D2'], big: '🛡', part: 'none' },
+  'senior:4': { sky: ['#DCE3E8', '#F4F7F9'], big: '🖌', part: 'none' },
+  'senior:5': { sky: ['#D5E5D2', '#F0F7EE'], big: '🎋', part: 'none' },
+  'senior:6': { sky: ['#E2E2E2', '#F7F7F7'], big: '⛰', part: 'none' },
+  'senior:7': { sky: ['#F6D7B8', '#FDF1E3'], big: '🧨', part: 'ember' },
+};
+
+function sceneKey(ver, d){ return `${ver}:${d}`; }
+
+
 /* ==== js/views/lesson-inline.js ==== */
 // 复用组件：诗卡 + 递减三档 + 验收按钮（充能站/Boss 均复用）
 
@@ -846,7 +894,8 @@ function renderMap(root, go){
       <button class="btn ghost mini" id="btnCoupon">🎁 奖励券（10 诗星兑换）</button>
     </div>`;
 
-  if(webglOK()){
+  const MAP3D_ENABLED = false; // three.js 保留给构造类学习包（人体/地球/汽车）；古诗包走 2D 诗境长卷
+  if(MAP3D_ENABLED && webglOK()){
     disposeMap3D();
     mountMap3D(root.querySelector('.map3d-mount'), {
       lessons: lessons(), done: S.done, stars: S.starsByDay, today: cd,
@@ -920,6 +969,9 @@ function setStep(n, root, go){
   });
   const B = root.querySelector('#lessonBody');
   if(n===1){ B.innerHTML = viewLearn(); bindLearn(B, root, go); }
+  // 诗境氛围带（含步骤1的视觉锚点）
+  const sc = B.querySelector('.poem-scene');
+  if(sc) spawnParticles(sc);
   if(n===2){ B.innerHTML = viewDrill(); bindDrill(B, go); }
   if(n===3){ B.innerHTML = viewRecite(); bindRecite(B, go); }
 }
@@ -930,8 +982,15 @@ function headHTML(){
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
 function viewLearn(){
-  return `<div class="poem-box" id="poemBox"><div class="poem-title">${cur.t.split('').join('　')}</div>
-    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div>
+  const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
+  const band = `<div class="poem-scene" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
+    <span class="ps-big">${scKey.big}</span>
+    <div class="ps-title"><div class="poem-title">${cur.t.split('').join('　')}</div>
+    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
+    <div class="ps-parts"></div>
+  </div>`;
+  return band + `<div class="poem-box" id="poemBox">
+    ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
     ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
     <div style="text-align:center;margin:10px 0;">
       <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
@@ -940,6 +999,22 @@ function viewLearn(){
     <div class="card"><b style="color:#B03A2E;">这一句是啥意思　</b>${cur.meaning}</div>
     <div class="card"><b style="color:#B03A2E;">写诗的人　</b>${cur.bio}</div>
     <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
+}
+function spawnParticles(sc){
+  const type = sc.dataset.part;
+  if(!type || type === 'none') return;
+  const kind = type === 'ember' ? 'ps-ember' : (type === 'petal' ? 'ps-petal' : 'ps-snow');
+  const n = type === 'ember' ? 10 : 14;
+  for(let i = 0; i < n; i++){
+    const p = document.createElement('span');
+    p.className = 'ps-p ' + kind;
+    p.style.left = Math.random()*100 + '%';
+    p.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
+    p.style.animationDuration = (4 + Math.random()*3).toFixed(2) + 's';
+    const s2 = 4 + Math.random()*5;
+    p.style.width = s2 + 'px'; p.style.height = s2 + 'px';
+    sc.appendChild(p);
+  }
 }
 function bindLearn(B, root, go){
   B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);

@@ -132,7 +132,17 @@ export function mountMap3D(container, opts){
     scene.add(mp);
     const label = labelSprite((done ? '✓ ' : '') + les.t + ' ' + les.emo, (done ? '★'.repeat(opts.stars[i + 1] || 1) + ' · ' : '') + les.grade, region.label);
     label.position.set(p.x, 2.35, p.z);
+    label.userData.d = i + 1;
+    nodeMeshes.push(label);
     scene.add(label);
+    const hit = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.3, 2.3, 3.2, 8),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    hit.position.set(p.x, 1.5, p.z);
+    hit.userData.d = i + 1;
+    nodeMeshes.push(hit);
+    scene.add(hit);
     if(i === 6){
       const flag = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 4), new THREE.MeshLambertMaterial({ color: '#E67E22', flatShading: true }));
       flag.position.set(p.x, 1.9, p.z);
@@ -162,6 +172,18 @@ export function mountMap3D(container, opts){
   // 交互
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
+  let lastHover = 0;
+  const onMove = e => {
+    const now = Date.now();
+    if(now - lastHover < 80) return;
+    lastHover = now;
+    const rect = renderer.domElement.getBoundingClientRect();
+    ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ptr, camera);
+    renderer.domElement.style.cursor = ray.intersectObjects(nodeMeshes).length ? 'pointer' : 'default';
+  };
+  renderer.domElement.addEventListener('pointermove', onMove);
   const onDown = e => {
     const rect = renderer.domElement.getBoundingClientRect();
     ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -197,6 +219,25 @@ export function mountMap3D(container, opts){
     renderer.render(scene, camera);
   };
   animate();
+
+  // 诊断钩子（保留无害）：定位点击链路问题用
+  window.__map3d = {
+    canvas: renderer.domElement,
+    project(d){
+      const p = pts[d-1].clone(); p.y = 0.5;
+      p.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      return { x: rect.left + (p.x+1)/2*rect.width, y: rect.top + (1-(p.y+1)/2)*rect.height };
+    },
+    raycastAt(clientX, clientY){
+      const rect = renderer.domElement.getBoundingClientRect();
+      ptr.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ptr.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      ray.setFromCamera(ptr, camera);
+      const hits = ray.intersectObjects(nodeMeshes).map(h => ({ d: h.object.userData.d, dist: Math.round(h.distance*100)/100 }));
+      return hits;
+    }
+  };
 
   live = {
     dispose(){

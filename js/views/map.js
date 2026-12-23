@@ -1,9 +1,9 @@
 // 地图主页：蜿蜒闯关地图（场景感）+ 向导诗灵 + 今日任务面板 + Boss 入口 + 守护符/奖励券
-import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261224a';
-import { showModal, hideModal } from '../app.js?v=20261224a';
-import { sfx } from '../juice.js?v=20261224a';
-import { regionOf } from '../scene.js?v=20261224a';
-import { mountMap3D, webglOK, disposeMap3D } from './map3d.js?v=20261224a';
+import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261224b';
+import { showModal, hideModal } from '../app.js?v=20261224b';
+import { sfx } from '../juice.js?v=20261224b';
+import { regionOf } from '../scene.js?v=20261224b';
+import { mountMap3D, webglOK, disposeMap3D } from './map3d.js?v=20261224b';
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
 const SVG_POS = [[70,80],[230,80],[390,80],[550,80],[550,250],[390,250],[230,250]];
@@ -66,7 +66,8 @@ export function renderMap(root, go){
       <button class="btn ghost mini" id="btnCoupon">🎁 奖励券（10 诗星兑换）</button>
     </div>`;
 
-  if(webglOK()){
+  const MAP3D_ENABLED = false; // three.js 保留给构造类学习包（人体/地球/汽车）；古诗包走 2D 诗境长卷
+  if(MAP3D_ENABLED && webglOK()){
     disposeMap3D();
     mountMap3D(root.querySelector('.map3d-mount'), {
       lessons: lessons(), done: S.done, stars: S.starsByDay, today: cd,

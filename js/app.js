@@ -1,15 +1,15 @@
 // 入口：路由 + 头部 + 日报结算 + 向导诗灵
-import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=20261224a';
-import { detectAudioMode } from './tts.js?v=20261224a';
-import { ensureScene, setRegion, regionOf } from './scene.js?v=20261224a';
-import { renderStart } from './views/start.js?v=20261224a';
-import { renderMap } from './views/map.js?v=20261224a';
-import { renderLesson } from './views/lesson.js?v=20261224a';
-import { renderCharge } from './views/charge.js?v=20261224a';
-import { renderGallery } from './views/gallery.js?v=20261224a';
-import { renderBoss } from './views/boss.js?v=20261224a';
-import { renderWeek } from './views/week.js?v=20261224a';
-import { renderSettings } from './views/settings.js?v=20261224a';
+import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=20261224b';
+import { detectAudioMode } from './tts.js?v=20261224b';
+import { ensureScene, setRegion, regionOf } from './scene.js?v=20261224b';
+import { renderStart } from './views/start.js?v=20261224b';
+import { renderMap } from './views/map.js?v=20261224b';
+import { renderLesson } from './views/lesson.js?v=20261224b';
+import { renderCharge } from './views/charge.js?v=20261224b';
+import { renderGallery } from './views/gallery.js?v=20261224b';
+import { renderBoss } from './views/boss.js?v=20261224b';
+import { renderWeek } from './views/week.js?v=20261224b';
+import { renderSettings } from './views/settings.js?v=20261224b';
 
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');

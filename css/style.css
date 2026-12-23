@@ -191,3 +191,18 @@ button:active { transform: scale(.95); }
 .ver-pick.sel { border-color:#177E6B; background:#DFF0E9; box-shadow:0 2px 10px rgba(23,126,107,.18); }
 .ver-pick.sel::after { content:'已选 ✓'; position:absolute; top:8px; right:10px; background:#B03A2E; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; }
 .form-row label { display:block; font-size:13px; color:#7A6A5B; margin-bottom:4px; }
+
+/* ===== 诗境氛围带（每首诗的天空/剪影/粒子） ===== */
+.poem-scene { position:relative; border-radius:14px; padding:18px 16px 16px; text-align:center; margin:10px 0 8px; overflow:hidden; min-height:96px; }
+.poem-scene .ps-big { position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:72px; opacity:.16; pointer-events:none; }
+.poem-scene .ps-title { position:relative; z-index:1; }
+.poem-scene .poem-title { font-family:"KaiTi","楷体",serif; font-size:24px; letter-spacing:4px; color:#2F4038; }
+.poem-scene .poem-author { font-size:11px; color:#5E7A70; margin-top:2px; }
+.ps-p { position:absolute; top:-8px; border-radius:50%; pointer-events:none; }
+.ps-snow { background:#fff; box-shadow:0 0 3px rgba(255,255,255,.9); animation:psFall linear forwards; }
+.ps-petal { background:#F6B9CC; border-radius:60% 40% 55% 45%; animation:psFall linear forwards; }
+.ps-ember { background:#FFB13B; bottom:-8px; top:auto; box-shadow:0 0 6px rgba(255,177,59,.9); animation:psRise linear forwards; }
+.ps-snow, .ps-petal { animation-name:psFall; }
+.ps-ember { animation-name:psRise; }
+@keyframes psFall { to { transform:translateY(240px) rotate(200deg); opacity:.2; } }
+@keyframes psRise { from { transform:translateY(0); opacity:1; } to { transform:translateY(-160px); opacity:0; } }

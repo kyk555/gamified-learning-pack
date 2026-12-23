@@ -1,8 +1,8 @@
 // 每日关卡：学（听读跟读）→ 练（交互题）→ 测（提示递减背诵+家长验收盖章）
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261224a';
-import { playPoem, stopSpeak } from '../tts.js?v=20261224a';
-import { stripTags } from '../dom.js?v=20261224a';
-import { sfx, floatStar, confetti } from '../juice.js?v=20261224a';
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261224b';
+import { playPoem, stopSpeak } from '../tts.js?v=20261224b';
+import { stripTags } from '../dom.js?v=20261224b';
+import { sfx, floatStar, confetti } from '../juice.js?v=20261224b';
 
 let cur = null, step = 1, gateMode = null;
 let drillState = [];   // 每题是否完成
@@ -30,6 +30,9 @@ function setStep(n, root, go){
   });
   const B = root.querySelector('#lessonBody');
   if(n===1){ B.innerHTML = viewLearn(); bindLearn(B, root, go); }
+  // 诗境氛围带（含步骤1的视觉锚点）
+  const sc = B.querySelector('.poem-scene');
+  if(sc) spawnParticles(sc);
   if(n===2){ B.innerHTML = viewDrill(); bindDrill(B, go); }
   if(n===3){ B.innerHTML = viewRecite(); bindRecite(B, go); }
 }
@@ -40,8 +43,15 @@ function headHTML(){
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
 function viewLearn(){
-  return `<div class="poem-box" id="poemBox"><div class="poem-title">${cur.t.split('').join('　')}</div>
-    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div>
+  const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
+  const band = `<div class="poem-scene" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
+    <span class="ps-big">${scKey.big}</span>
+    <div class="ps-title"><div class="poem-title">${cur.t.split('').join('　')}</div>
+    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
+    <div class="ps-parts"></div>
+  </div>`;
+  return band + `<div class="poem-box" id="poemBox">
+    ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
     ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
     <div style="text-align:center;margin:10px 0;">
       <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
@@ -50,6 +60,22 @@ function viewLearn(){
     <div class="card"><b style="color:#B03A2E;">这一句是啥意思　</b>${cur.meaning}</div>
     <div class="card"><b style="color:#B03A2E;">写诗的人　</b>${cur.bio}</div>
     <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
+}
+function spawnParticles(sc){
+  const type = sc.dataset.part;
+  if(!type || type === 'none') return;
+  const kind = type === 'ember' ? 'ps-ember' : (type === 'petal' ? 'ps-petal' : 'ps-snow');
+  const n = type === 'ember' ? 10 : 14;
+  for(let i = 0; i < n; i++){
+    const p = document.createElement('span');
+    p.className = 'ps-p ' + kind;
+    p.style.left = Math.random()*100 + '%';
+    p.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
+    p.style.animationDuration = (4 + Math.random()*3).toFixed(2) + 's';
+    const s2 = 4 + Math.random()*5;
+    p.style.width = s2 + 'px'; p.style.height = s2 + 'px';
+    sc.appendChild(p);
+  }
 }
 function bindLearn(B, root, go){
   B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
