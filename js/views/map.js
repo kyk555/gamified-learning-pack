@@ -16,19 +16,14 @@ export function renderMap(root, go){
   const taskCell = (ok,label)=>`<div class="task-cell ${ok?'ok':'todo'}"><b>${ok?'✓ '+label:label}</b>${ok?'已完成':'待完成'}</div>`;
 
   const nodes = lessons().map(x=>{
-    const [px,py] = POS[x.d-1];
     const st = S.done[x.d];
     const cls = st ? 'done' : (x.d<=cd ? 'today' : 'locked');
-    const stTxt = st ? '✓' : (x.d<=cd ? x.d : x.d);
-    const fill = st ? '#EAF4EC' : (x.d<=cd ? '#fff' : '#EFE9DD');
-    const stroke = st ? '#3E7C4F' : (x.d<=cd ? '#B03A2E' : '#B9AC98');
-    return `<g class="mapnode ${cls}" data-d="${x.d}">
-      ${x.d===cd ? `<circle class="halo" cx="${px}" cy="${py}" r="44" fill="#B03A2E"/>` : ''}
-      <circle cx="${px}" cy="${py}" r="30" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
-      <text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="${st?'#3E7C4F':'#B03A2E'}">${st?'✓':x.d}</text>
-      <text x="${px}" y="${py+52}" text-anchor="middle" font-size="14" fill="#3A3430">${x.t}</text>
-      <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
-    </g>`;
+    const isBoss = x.d===7;
+    const dotTxt = st ? '✓' : x.d;
+    return `<div class="vnode ${cls} ${x.d%2 ? 'side-l' : 'side-r'}" data-d="${x.d}">
+      <div class="dot${isBoss ? ' boss' : ''}">${isBoss ? '🧨' : dotTxt}</div>
+      <div class="info"><b>${x.t}</b> <span>${x.emo}</span> ${st?'<span class="st-ok">✓ '+('★'.repeat(S.starsByDay[x.d]||1))+'</span>':''}<div class="small">${x.grade}</div></div>
+    </div>`;
   }).join('');
 
   root.innerHTML = `
@@ -37,11 +32,7 @@ export function renderMap(root, go){
     <div class="task-panel">${taskCell(tasks.learn,'学新关')} ${taskCell(tasks.charge,'给诗灵充能')} ${taskCell(tasks.speak,'朗读挑战')}</div>
     <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
     <h2 class="view-title kai">七天挑战地图</h2>
-    <svg class="svgmap" viewBox="0 0 720 480">
-      <path d="M 60 400 C 150 400 160 300 250 300 C 340 300 330 200 420 200 C 500 200 520 120 600 110" fill="none" stroke="#D9C6A5" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
-      <path d="M 130 150 C 220 150 240 80 320 80 C 400 80 430 42 510 40" fill="none" stroke="#D9C6A5" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
-      ${nodes}
-    </svg>
+    <div class="vmap"><div class="vmap-spine"></div>${nodes}</div>
     <div style="display:flex;gap:3mm;margin:4px 0 8px;">
       <div class="task-cell" style="border:1px solid #E3D7C3;"><b>过关标准</b>递减背出＝3★</div>
       <div class="task-cell" style="border:1px solid #E3D7C3;"><b>每关过关</b>${ver.unit}入图鉴</div>

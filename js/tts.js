@@ -8,13 +8,21 @@ let currentAudio = null;
 
 export function isSpeaking(){ return speaking; }
 
-/* 检测预生成音频是否可用（启动时调用一次） */
+/* 检测预生成音频是否可用（启动时调用；Audio 探测对 file:// 离线版同样有效） */
 export async function detectAudioMode(ver){
-  try {
-    const r = await fetch(`audio/${ver}/d1-l0.mp3`, { method: 'HEAD' });
-    audioMode = r.ok ? 'audio' : 'tts';
-  } catch(e) { audioMode = 'tts'; }
+  audioMode = await probeAudio(`audio/${ver}/d1-l0.mp3`) ? 'audio' : 'tts';
   return audioMode;
+}
+function probeAudio(url){
+  return new Promise(res => {
+    const a = new Audio();
+    let done = false;
+    const finish = v => { if(!done){ done = true; res(v); } };
+    a.onloadedmetadata = () => finish(true);
+    a.onerror = () => finish(false);
+    setTimeout(() => finish(false), 4000);
+    a.src = url;
+  });
 }
 
 /* —— 预生成音频播放 —— */

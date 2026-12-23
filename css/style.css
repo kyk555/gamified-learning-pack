@@ -28,11 +28,11 @@ input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; b
 .view-title { margin:16px 0 6px; }
 
 /* 向导诗灵 + 任务面板 */
-.guide-bar { display:flex; align-items:center; gap:10px; background:#F3EAD9; border-radius:12px; padding:10px 14px; margin:12px 0; }
-.guide-bar .g-emo { font-size:26px; }
-.task-panel { display:flex; gap:8px; margin:10px 0; }
-.task-cell { flex:1; background:#fff; border-radius:12px; padding:10px 12px; font-size:13px; text-align:center; }
-.task-cell b { display:block; font-size:14px; margin-bottom:3px; }
+.guide-bar { display:flex; align-items:center; gap:8px; background:#F3EAD9; border-radius:10px; padding:7px 12px; margin:10px 0 6px; font-size:13px; }
+.guide-bar .g-emo { font-size:20px; }
+.task-panel { display:flex; gap:8px; margin:6px 0 8px; }
+.task-cell { flex:1; background:#fff; border-radius:10px; padding:7px 10px; font-size:12px; text-align:center; }
+.task-cell b { display:block; font-size:13px; margin-bottom:2px; }
 .task-cell.ok { border:2px solid #3E7C4F; color:#3E7C4F; }
 .task-cell.todo { border:2px dashed #D9C6A5; }
 
@@ -115,6 +115,26 @@ input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; b
 #cert-print h2 { font-family:"KaiTi","楷体",serif; font-size:34px; letter-spacing:10px; margin:10px 0 4px; }
 #cert-print .body { font-family:"KaiTi","楷体",serif; font-size:15px; line-height:2.1; margin-top:14px; }
 #cert-print .slot { display:inline-block; min-width:120px; border-bottom:1.5px solid #3A3430; }
+
+
+/* ===== 竖向闯关地图（手机/PC 通用的主视觉） ===== */
+.vmap { position:relative; max-width:520px; margin:10px auto 6px; padding:4px 0 10px; }
+.vmap-spine { position:absolute; left:50%; top:6px; bottom:6px; width:0; border-left:4px dashed #D9C6A5; transform:translateX(-2px); }
+.vnode { position:relative; display:flex; align-items:center; gap:12px; padding:9px 0; z-index:1; }
+.vnode.side-l { padding-right:calc(50% - 24px); }
+.vnode.side-r { padding-left:calc(50% - 24px); flex-direction:row-reverse; text-align:right; }
+.vnode.side-l { justify-content:flex-end; }
+.vnode.side-r { justify-content:flex-end; flex-direction:row; }
+.vnode .dot { flex:none; width:46px; height:46px; border-radius:50%; background:#fff; border:3px solid #B9AC98; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:17px; color:#B9AC98; }
+.vnode.done .dot { background:#EAF4EC; border-color:#3E7C4F; color:#3E7C4F; }
+.vnode.today .dot { background:#FDF0E3; border-color:#B03A2E; color:#B03A2E; box-shadow:0 0 0 7px rgba(176,58,46,.10); animation:dotBreath 1.8s ease-in-out infinite; }
+.vnode .dot.boss { font-size:22px; }
+@keyframes dotBreath { 0%,100% { box-shadow:0 0 0 4px rgba(176,58,46,.08); } 50% { box-shadow:0 0 0 9px rgba(176,58,46,.16); } }
+.vnode .info { flex:1; background:#fff; border-radius:12px; padding:9px 13px; min-width:0; }
+.vnode.locked .info { opacity:.42; }
+.vnode.today .info { border:2px solid #B03A2E; }
+.vnode .info b { font-size:15px; }
+.vnode .info .st-ok { color:#3E7C4F; font-weight:bold; font-size:12px; }
 
 /* ===== Juice 层：音效配动效 ===== */
 button { transition: transform .08s ease; }

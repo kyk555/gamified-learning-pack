@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 离线单文件版：双击即玩，需与本文件同目录保留 audio/ 文件夹 -->
+<title>古诗闯关记 · 在线版</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* 古诗闯关记 · 设计系统：米纸底 + 印章红 + 楷体诗 */
+@page { size: A4; margin: 10mm; }
+* { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+[hidden] { display:none !important; }
+body { font-family:"Microsoft YaHei","微软雅黑",sans-serif; color:#3A3430; background:#EFE9DD; }
+#app { max-width:760px; margin:0 auto; min-height:100vh; background:#FBF7EE; padding:14px 16px 60px; }
+.kai { font-family:"KaiTi","楷体","STKaiti",serif; }
+h1,h2,h3 { color:#B03A2E; }
+button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; }
+.btn { background:#B03A2E; color:#fff; padding:10px 18px; font-size:15px; }
+.btn.ghost { background:#fff; color:#B03A2E; border:1.5px solid #B03A2E; }
+.btn.mini { padding:6px 12px; font-size:13px; }
+.btn:disabled { opacity:.4; cursor:default; }
+.card { background:#fff; border-radius:12px; padding:14px 16px; margin:10px 0; }
+.small { font-size:12px; color:#8C7B6B; }
+input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; border:1.5px solid #D9C6A5; border-radius:8px; background:#fff; }
+
+/* 头部：单行紧凑条，主内容优先 */
+#hd { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:2px dashed #D9C6A5; flex-wrap:wrap; }
+#hd .who { font-weight:bold; font-size:14px; white-space:nowrap; }
+#hd .hd-ver { font-size:11px; color:#8C7B6B; font-weight:normal; margin-left:4px; }
+#hd .mini-stats { font-size:12px; color:#7A6A5B; background:#fff; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+#hd .mini-stats b { color:#B03A2E; }
+#hd .mini-stats .flame { color:#E67E22; animation:flicker .7s infinite alternate; display:inline-block; }
+#hd nav.sp { margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; }
+#hd nav.sp button { background:none; border:none; color:#8C7B6B; font-size:12.5px; padding:4px 8px; border-radius:8px; }
+#hd nav.sp button:hover { color:#B03A2E; background:#F9EFE4; }
+.view-title { margin:16px 0 6px; }
+
+/* 向导诗灵 + 任务面板 */
+.guide-bar { display:flex; align-items:center; gap:8px; background:#F3EAD9; border-radius:10px; padding:7px 12px; margin:10px 0 6px; font-size:13px; }
+.guide-bar .g-emo { font-size:20px; }
+.task-panel { display:flex; gap:8px; margin:6px 0 8px; }
+.task-cell { flex:1; background:#fff; border-radius:10px; padding:7px 10px; font-size:12px; text-align:center; }
+.task-cell b { display:block; font-size:13px; margin-bottom:2px; }
+.task-cell.ok { border:2px solid #3E7C4F; color:#3E7C4F; }
+.task-cell.todo { border:2px dashed #D9C6A5; }
+
+/* 地图 */
+.map-note { background:#F9EFE4; border-radius:10px; padding:8px 12px; font-size:13px; color:#B03A2E; margin:10px 0; }
+.day-grid { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.day-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:12px; padding:12px 14px; cursor:pointer; border:2px solid transparent; }
+.day-card.today { border-color:#B03A2E; background:#FDF0E3; }
+.day-card.locked { opacity:.45; cursor:default; }
+.day-card .no { width:44px; height:44px; border-radius:50%; background:#B03A2E; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; flex:none; }
+.day-card.done .no { background:#3E7C4F; }
+.day-card.locked .no { background:#B9AC98; }
+.day-card .t { flex:1; }
+.day-card .t b { font-size:16px; }
+.day-card .t .small { margin-top:2px; }
+.day-card .st { font-size:13px; color:#B03A2E; }
+
+/* 诗卡 */
+.poem-box { background:#fff; border-radius:12px; padding:14px 12px; text-align:center; margin:10px 0; }
+.poem-title { font-family:"KaiTi","楷体",serif; font-size:24px; letter-spacing:4px; }
+.poem-author { font-size:12px; color:#8C7B6B; margin:6px 0 10px; }
+.poem-line { font-family:"KaiTi","楷体",serif; font-size:20px; line-height:2; letter-spacing:1px; transition:opacity .3s; }
+.poem-line rt { font-size:10px; color:#B03A2E; font-family:"Microsoft YaHei",sans-serif; }
+.poem-line.cur { background:#FDF0E3; border-radius:8px; }
+.masked .poem-line { color:transparent; background:repeating-linear-gradient(45deg,#F0E6D6,#F0E6D6 8px,#EFE3CF 8px,#EFE3CF 16px); border-radius:8px; }
+.masked .poem-line rt { visibility:hidden; }
+.hint-first .poem-line .hd0 { color:#B03A2E; }
+.steps { display:flex; gap:6px; margin:14px 0 8px; }
+.step-tab { flex:1; text-align:center; padding:8px 4px; background:#fff; border-radius:10px; font-size:13px; color:#9B9086; }
+.step-tab.on { background:#B03A2E; color:#fff; font-weight:bold; }
+.step-tab.ok::after { content:" ✓"; color:#3E7C4F; }
+.step-tab.on.ok::after { color:#fff; }
+.drill-q { margin:8px 0; font-size:15px; line-height:1.9; }
+.drill-q input { width:90px; text-align:center; font-family:"KaiTi","楷体",serif; font-size:17px; }
+.drill-ok { color:#3E7C4F; font-weight:bold; }
+.drill-no { color:#B03A2E; font-weight:bold; }
+.opt-btn { display:inline-block; border:2px solid #D9C6A5; background:#fff; border-radius:10px; padding:6px 18px; margin:4px 6px; font-family:"KaiTi","楷体",serif; font-size:18px; }
+.opt-btn.right { border-color:#3E7C4F; background:#EAF4EC; }
+.opt-btn.wrong { border-color:#B03A2E; background:#FBEAE7; }
+.gate-btns { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.gate-btn { flex:1; min-width:120px; background:#fff; border:2px solid #D9C6A5; border-radius:10px; padding:10px 8px; font-size:14px; }
+.gate-btn.sel { border-color:#B03A2E; background:#FDF0E3; color:#B03A2E; font-weight:bold; }
+
+/* 充能 */
+.chg-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:12px; padding:12px; margin:8px 0; }
+.chg-emo { font-size:30px; filter:grayscale(1) opacity(.45); transition:.4s; }
+.chg-emo.lit { filter:none; }
+.chg-emo.gold { filter:none; }
+
+/* 图鉴 */
+.gal-grid { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:12px; }
+.gal-cell { width:104px; text-align:center; background:#fff; border-radius:12px; padding:12px 6px; }
+.gal-cell .e { font-size:36px; filter:grayscale(1) opacity(.3); }
+.gal-cell.got .e { filter:none; }
+.gal-cell.g3 .e::after { content:"✨"; font-size:14px; }
+.gal-cell .n { font-size:12px; color:#7A6A5B; margin-top:4px; }
+
+/* Boss / 周报 / 券 */
+.boss-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border-radius:10px; padding:8px 12px; margin:6px 0; }
+.boss-row b { width:110px; }
+.boss-row .pick { flex:1; display:flex; gap:6px; flex-wrap:wrap; }
+.rest-row { display:inline-block; margin:4px 8px; font-size:14px; }
+.coupon-card { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:12px; margin:8px 0; border:1.5px dashed #B03A2E; }
+.wk-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; background:#fff; border-radius:12px; overflow:hidden; }
+.wk-table th,.wk-table td { border:1px solid #E3D7C3; padding:7px 6px; text-align:center; }
+.wk-table th { background:#F3EAD9; }
+
+/* overlay */
+#overlay { position:fixed; inset:0; background:rgba(58,52,48,.55); display:flex; align-items:center; justify-content:center; z-index:99; }
+#overlay .panel { background:#FBF7EE; border-radius:16px; padding:24px 26px; text-align:center; max-width:400px; width:88%; max-height:86vh; overflow:auto; }
+#overlay .big { font-size:40px; }
+
+/* 打印：只出证书 */
+#cert-print { display:none; }
+@media print {
+  body { background:#fff; }
+  #app > *:not(#view), #hd, .noprint { display:none !important; }
+  #cert-print { display:block; border:3px double #B03A2E; border-radius:14px; padding:24px; text-align:center; background:#fff; }
+}
+#cert-print h2 { font-family:"KaiTi","楷体",serif; font-size:34px; letter-spacing:10px; margin:10px 0 4px; }
+#cert-print .body { font-family:"KaiTi","楷体",serif; font-size:15px; line-height:2.1; margin-top:14px; }
+#cert-print .slot { display:inline-block; min-width:120px; border-bottom:1.5px solid #3A3430; }
+
+
+/* ===== 竖向闯关地图（手机/PC 通用的主视觉） ===== */
+.vmap { position:relative; max-width:520px; margin:10px auto 6px; padding:4px 0 10px; }
+.vmap-spine { position:absolute; left:50%; top:6px; bottom:6px; width:0; border-left:4px dashed #D9C6A5; transform:translateX(-2px); }
+.vnode { position:relative; display:flex; align-items:center; gap:12px; padding:9px 0; z-index:1; }
+.vnode.side-l { padding-right:calc(50% - 24px); }
+.vnode.side-r { padding-left:calc(50% - 24px); flex-direction:row-reverse; text-align:right; }
+.vnode.side-l { justify-content:flex-end; }
+.vnode.side-r { justify-content:flex-end; flex-direction:row; }
+.vnode .dot { flex:none; width:46px; height:46px; border-radius:50%; background:#fff; border:3px solid #B9AC98; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:17px; color:#B9AC98; }
+.vnode.done .dot { background:#EAF4EC; border-color:#3E7C4F; color:#3E7C4F; }
+.vnode.today .dot { background:#FDF0E3; border-color:#B03A2E; color:#B03A2E; box-shadow:0 0 0 7px rgba(176,58,46,.10); animation:dotBreath 1.8s ease-in-out infinite; }
+.vnode .dot.boss { font-size:22px; }
+@keyframes dotBreath { 0%,100% { box-shadow:0 0 0 4px rgba(176,58,46,.08); } 50% { box-shadow:0 0 0 9px rgba(176,58,46,.16); } }
+.vnode .info { flex:1; background:#fff; border-radius:12px; padding:9px 13px; min-width:0; }
+.vnode.locked .info { opacity:.42; }
+.vnode.today .info { border:2px solid #B03A2E; }
+.vnode .info b { font-size:15px; }
+.vnode .info .st-ok { color:#3E7C4F; font-weight:bold; font-size:12px; }
+
+/* ===== Juice 层：音效配动效 ===== */
+button { transition: transform .08s ease; }
+button:active { transform: scale(.95); }
+.float-star { position:fixed; z-index:200; font-size:20px; font-weight:bold; color:#D4A017; pointer-events:none; animation:floatUp .85s ease-out forwards; text-shadow:0 1px 2px rgba(0,0,0,.15); }
+@keyframes floatUp { from { transform:translateY(0); opacity:1; } to { transform:translateY(-56px); opacity:0; } }
+.confetti-p { position:fixed; top:-16px; z-index:200; pointer-events:none; border-radius:2px; animation:confettiFall linear forwards; }
+@keyframes confettiFall { to { transform:translateY(112vh) rotate(720deg); } }
+.stat.flame b { color:#E67E22; animation:flicker .7s infinite alternate; display:inline-block; }
+@keyframes flicker { from { transform:scale(1); } to { transform:scale(1.12); } }
+.svgmap { width:100%; height:auto; display:block; margin:6px 0; }
+.mapnode { cursor:pointer; }
+.mapnode.locked { opacity:.38; cursor:default; }
+.mapnode .halo { opacity:0; transform-origin:center; transform-box:fill-box; }
+.mapnode.today .halo { animation:breath 1.6s ease-in-out infinite; }
+@keyframes breath { 0%,100% { opacity:.2; transform:scale(1); } 50% { opacity:.75; transform:scale(1.3); } }
+
+/* ===== 开局版本卡 ===== */
+.ver-row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0; }
+.ver-pick { border:2px solid #D9C6A5; background:#fff; border-radius:12px; padding:12px 16px; width:200px; text-align:left; cursor:pointer; position:relative; }
+.ver-pick b { color:#B03A2E; display:block; margin-bottom:4px; }
+.ver-pick .small { display:block; margin-top:2px; }
+.ver-pick.sel { border-color:#B03A2E; background:#FDF0E3; box-shadow:0 2px 10px rgba(176,58,46,.18); }
+.ver-pick.sel::after { content:'已选 ✓'; position:absolute; top:8px; right:10px; background:#B03A2E; color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; }
+.form-row label { display:block; font-size:13px; color:#7A6A5B; margin-bottom:4px; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="boot-fallback" style="padding:60px 24px;text-align:center;font-size:15px;color:#7A6A5B;line-height:2;">
+    正在加载古诗闯关记……<br>
+    如果长时间停在这句话：微信内打开请点右上角「...」选「在浏览器打开」；或换手机自带浏览器/Chrome。
+  </div>
+  <script>setTimeout(function(){ var f = document.getElementById('boot-fallback'); if(f) f.remove(); }, 2500);</script>
+  <header id="hd" hidden>
+    <span class="who">⚔ <b id="hdName">小侠</b><span id="hdVer" class="hd-ver"></span></span>
+    <span class="mini-stats">⭐<b id="hdStars">0</b> 🛡<b id="hdShields">0</b> <span id="hdStreakWrap">🔥<b id="hdStreak">0</b>天</span></span>
+    <nav class="sp">
+      <button class="mini" data-go="map">地图</button>
+      <button class="mini" data-go="charge">充能</button>
+      <button class="mini" data-go="gallery">图鉴</button>
+      <button class="mini" data-go="week">周报</button>
+      <button class="mini" data-go="settings">设置</button>
+    </nav>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="overlay" hidden><div class="panel" id="ovPanel"></div></div>
+<script>
+/* ==== js/dom.js ==== */
+// 小工具：从带注音的诗句 HTML 中取纯文本（给 TTS 用）
+function stripTags(html){
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  return d.textContent;
+}
+
+
+/* ==== js/storage.js ==== */
+// 存储适配层：现在=localStorage（无账号不上传）；未来量大可换云同步实现，视图层不用改
+const KEY = 'gushi_app_v1';
+function loadState(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+function saveState(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){ console.warn('保存失败', e); } }
+function clearState(){ try { localStorage.removeItem(KEY); } catch(e){} }
+
+
+/* ==== data/junior.js ==== */
+// 一二年级版 · 7 课（全诗注音 · 圈一圈 · 说一说）
+const META_junior = { key:'junior', name:'一二年级版', guide:['小侠今天也超棒，明天继续！','今天的诗灵已经收入图鉴啦！','背得真响亮，鹅鹅给你鼓掌！'] };
+const LESSONS_junior = [
+ {d:1,t:'咏鹅',a:'骆宾王',dy:'唐',grade:'一年级课本',spirit:'白鹅仙',emo:'🦢',rare:1,
+  lines:['<ruby>鹅<rt>é</rt></ruby>，<ruby>鹅<rt>é</rt></ruby>，<ruby>鹅<rt>é</rt></ruby>，<ruby>曲<rt>qū</rt></ruby><ruby>项<rt>xiàng</rt></ruby>向<ruby>天<rt>tiān</rt></ruby><ruby>歌<rt>gē</rt></ruby>。','<ruby>白<rt>bái</rt></ruby><ruby>毛<rt>máo</rt></ruby><ruby>浮<rt>fú</rt></ruby><ruby>绿<rt>lǜ</rt></ruby><ruby>水<rt>shuǐ</rt></ruby>，<ruby>红<rt>hóng</rt></ruby><ruby>掌<rt>zhǎng</rt></ruby><ruby>拨<rt>bō</rt></ruby><ruby>清<rt>qīng</rt></ruby><ruby>波<rt>bō</rt></ruby>。'],
+  meaning:'大白鹅伸着弯弯的脖子朝天唱歌：白白的羽毛浮在绿绿的水面上，红红的脚掌拨动着清清的水波。',
+  bio:'骆宾王写这首诗的时候只有 7 岁——和你差不多大！',
+  drills:[{type:'circle',label:'白毛浮（　／　）水。',opts:['绿','浪'],ans:0},{type:'circle',label:'红（　／　）拨清波。',opts:['掌','脚'],ans:0},{type:'speak',label:'说给家长听：大白鹅长什么样？它在水里做什么？'}]},
+ {d:2,t:'悯农',a:'李绅',dy:'唐',grade:'一年级课本',spirit:'惜粮娃',emo:'🌾',rare:1,
+  lines:['<ruby>锄<rt>chú</rt></ruby><ruby>禾<rt>hé</rt></ruby><ruby>日<rt>rì</rt></ruby><ruby>当<rt>dāng</rt></ruby><ruby>午<rt>wǔ</rt></ruby>，<ruby>汗<rt>hàn</rt></ruby><ruby>滴<rt>dī</rt></ruby><ruby>禾<rt>hé</rt></ruby><ruby>下<rt>xià</rt></ruby><ruby>土<rt>tǔ</rt></ruby>。','<ruby>谁<rt>shuí</rt></ruby><ruby>知<rt>zhī</rt></ruby><ruby>盘<rt>pán</rt></ruby><ruby>中<rt>zhōng</rt></ruby><ruby>餐<rt>cān</rt></ruby>，<ruby>粒<rt>lì</rt></ruby><ruby>粒<rt>lì</rt></ruby><ruby>皆<rt>jiē</rt></ruby><ruby>辛<rt>xīn</rt></ruby><ruby>苦<rt>kǔ</rt></ruby>。'],
+  meaning:'农民伯伯顶着大太阳锄地，汗珠一滴一滴掉进土里。谁知道碗里的每一粒米饭，都是这么辛苦种出来的！',
+  bio:'李绅，唐朝诗人。这首诗是提醒大家：吃饭别剩饭哦。',
+  drills:[{type:'circle',label:'锄禾日当（　／　）。',opts:['午','牛'],ans:0},{type:'circle',label:'粒粒皆（　／　）苦。',opts:['辛','幸'],ans:0},{type:'speak',label:'说给家长听：吃饭为什么要吃干净？'}]},
+ {d:3,t:'静夜思',a:'李白',dy:'唐',grade:'一年级课本',spirit:'望月兔',emo:'🌙',rare:2,
+  lines:['<ruby>床<rt>chuáng</rt></ruby><ruby>前<rt>qián</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>月<rt>yuè</rt></ruby><ruby>光<rt>guāng</rt></ruby>，<ruby>疑<rt>yí</rt></ruby><ruby>是<rt>shì</rt></ruby><ruby>地<rt>dì</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>霜<rt>shuāng</rt></ruby>。','<ruby>举<rt>jǔ</rt></ruby><ruby>头<rt>tóu</rt></ruby><ruby>望<rt>wàng</rt></ruby><ruby>明<rt>míng</rt></ruby><ruby>月<rt>yuè</rt></ruby>，<ruby>低<rt>dī</rt></ruby><ruby>头<rt>tóu</rt></ruby><ruby>思<rt>sī</rt></ruby><ruby>故<rt>gù</rt></ruby><ruby>乡<rt>xiāng</rt></ruby>。'],
+  meaning:'床前洒满月光，白白的一层，诗人还以为是下了霜。抬头看看天上的月亮，低下头，就想起自己的家乡了。',
+  bio:'李白，唐朝最有名的大诗人，人们叫他「诗仙」。',
+  drills:[{type:'circle',label:'疑是地上（　／　）。',opts:['霜','雪'],ans:0},{type:'circle',label:'举头望明（　／　）。',opts:['月','日'],ans:0},{type:'speak',label:'说给家长听：看着月亮，你会想起谁？'}]},
+ {d:4,t:'春晓',a:'孟浩然',dy:'唐',grade:'一年级课本',spirit:'啼鸟灵',emo:'🐦',rare:2,
+  lines:['<ruby>春<rt>chūn</rt></ruby><ruby>眠<rt>mián</rt></ruby><ruby>不<rt>bù</rt></ruby><ruby>觉<rt>jué</rt></ruby><ruby>晓<rt>xiǎo</rt></ruby>，<ruby>处<rt>chù</rt></ruby><ruby>处<rt>chù</rt></ruby><ruby>闻<rt>wén</rt></ruby><ruby>啼<rt>tí</rt></ruby><ruby>鸟<rt>niǎo</rt></ruby>。','<ruby>夜<rt>yè</rt></ruby><ruby>来<rt>lái</rt></ruby><ruby>风<rt>fēng</rt></ruby><ruby>雨<rt>yǔ</rt></ruby><ruby>声<rt>shēng</rt></ruby>，<ruby>花<rt>huā</rt></ruby><ruby>落<rt>luò</rt></ruby><ruby>知<rt>zhī</rt></ruby><ruby>多<rt>duō</rt></ruby><ruby>少<rt>shǎo</rt></ruby>。'],
+  meaning:'春天睡觉真舒服，一觉睡到天亮都没发现！到处能听到小鸟叽叽喳喳。昨天夜里好像有风又有雨，不知道打落了多少花。',
+  bio:'孟浩然，唐朝田园诗人，最爱写乡村和自然。',
+  drills:[{type:'circle',label:'春眠不（　／　）晓。',opts:['觉','醒'],ans:0},{type:'circle',label:'夜来风（　／　）声。',opts:['雨','雪'],ans:0},{type:'speak',label:'说给家长听：春天的早晨你听到了什么？'}]},
+ {d:5,t:'池上',a:'白居易',dy:'唐',grade:'一年级课本',spirit:'采莲娃',emo:'🪷',rare:2,
+  lines:['<ruby>小<rt>xiǎo</rt></ruby><ruby>娃<rt>wá</rt></ruby><ruby>撑<rt>chēng</rt></ruby><ruby>小<rt>xiǎo</rt></ruby><ruby>艇<rt>tǐng</rt></ruby>，<ruby>偷<rt>tōu</rt></ruby><ruby>采<rt>cǎi</rt></ruby><ruby>白<rt>bái</rt></ruby><ruby>莲<rt>lián</rt></ruby><ruby>回<rt>huí</rt></ruby>。','<ruby>不<rt>bù</rt></ruby><ruby>解<rt>jiě</rt></ruby><ruby>藏<rt>cáng</rt></ruby><ruby>踪<rt>zōng</rt></ruby><ruby>迹<rt>jì</rt></ruby>，<ruby>浮<rt>fú</rt></ruby><ruby>萍<rt>píng</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>道<rt>dào</rt></ruby><ruby>开<rt>kāi</rt></ruby>。'],
+  meaning:'一个小娃娃撑着小船，偷偷采了白莲花回来。他不知道要藏起自己的踪迹，水面上的浮萍被小船分开了一条线——一下就被发现啦！',
+  bio:'白居易，唐朝大诗人，特别会写小孩子的事。',
+  drills:[{type:'circle',label:'小娃撑小（　／　）。',opts:['艇','船'],ans:0},{type:'circle',label:'偷采白（　／　）回。',opts:['莲','菜'],ans:0},{type:'speak',label:'说给家长听：小娃娃偷偷做了什么，为什么一下就被发现了？'}]},
+ {d:6,t:'登鹳雀楼',a:'王之涣',dy:'唐',grade:'二年级课本',spirit:'千里目',emo:'👀',rare:3,
+  lines:['<ruby>白<rt>bái</rt></ruby><ruby>日<rt>rì</rt></ruby><ruby>依<rt>yī</rt></ruby><ruby>山<rt>shān</rt></ruby><ruby>尽<rt>jìn</rt></ruby>，<ruby>黄<rt>huáng</rt></ruby><ruby>河<rt>hé</rt></ruby><ruby>入<rt>rù</rt></ruby><ruby>海<rt>hǎi</rt></ruby><ruby>流<rt>liú</rt></ruby>。','<ruby>欲<rt>yù</rt></ruby><ruby>穷<rt>qióng</rt></ruby><ruby>千<rt>qiān</rt></ruby><ruby>里<rt>lǐ</rt></ruby><ruby>目<rt>mù</rt></ruby>，<ruby>更<rt>gèng</rt></ruby><ruby>上<rt>shàng</rt></ruby><ruby>一<rt>yì</rt></ruby><ruby>层<rt>céng</rt></ruby><ruby>楼<rt>lóu</rt></ruby>。'],
+  meaning:'太阳靠着大山慢慢落下去，黄河向着大海奔流。想看到千里之外的风光，就要再上一层楼！',
+  bio:'王之涣，唐朝诗人。「鹳」是一种水鸟，「鹳雀楼」就是因为经常有鹳雀站在楼上得名。',
+  drills:[{type:'circle',label:'白日依山（　／　）。',opts:['尽','进'],ans:0},{type:'circle',label:'黄河入海（　／　）。',opts:['流','留'],ans:0},{type:'speak',label:'说给家长听：「更上一层楼」是什么意思？'}]},
+ {d:7,t:'元日',a:'王安石',dy:'宋',grade:'三年级课本 · 全家挑战',spirit:'爆竹童',emo:'🧨',rare:3,
+  lines:['<ruby>爆<rt>bào</rt></ruby><ruby>竹<rt>zhú</rt></ruby><ruby>声<rt>shēng</rt></ruby><ruby>中<rt>zhōng</rt></ruby><ruby>一<rt>yí</rt></ruby><ruby>岁<rt>suì</rt></ruby><ruby>除<rt>chú</rt></ruby>，<ruby>春<rt>chūn</rt></ruby><ruby>风<rt>fēng</rt></ruby><ruby>送<rt>sòng</rt></ruby><ruby>暖<rt>nuǎn</rt></ruby><ruby>入<rt>rù</rt></ruby><ruby>屠<rt>tú</rt></ruby><ruby>苏<rt>sū</rt></ruby>。','<ruby>千<rt>qiān</rt></ruby><ruby>门<rt>mén</rt></ruby><ruby>万<rt>wàn</rt></ruby><ruby>户<rt>hù</rt></ruby><ruby>曈<rt>tóng</rt></ruby><ruby>曈<rt>tóng</rt></ruby><ruby>日<rt>rì</rt></ruby>，<ruby>总<rt>zǒng</rt></ruby><ruby>把<rt>bǎ</rt></ruby><ruby>新<rt>xīn</rt></ruby><ruby>桃<rt>táo</rt></ruby><ruby>换<rt>huàn</rt></ruby><ruby>旧<rt>jiù</rt></ruby><ruby>符<rt>fú</rt></ruby>。'],
+  meaning:'过年啦！爆竹声里旧的一年过去了，春风把暖意送进屠苏酒里。千家万户迎来新年第一个太阳，把旧桃符换成新的——这就是古时候的「新年快乐」！',
+  bio:'王安石，宋朝大政治家、大文人。能背全首是高手，能背前两句也很棒！',
+  drills:[{type:'circle',label:'爆竹声中一岁（　／　）。',opts:['除','涂'],ans:0},{type:'circle',label:'总把新桃换旧（　／　）。',opts:['符','服'],ans:0},{type:'speak',label:'Boss 展示：除夕夜背给全家听！'}]}
+];
+
+
+/* ==== data/middle.js ==== */
+// 三四年级版 · 7 课（应季叙事 · 填空 · 情境题）
+const META_middle = { key:'middle', name:'三四年级版', guide:['今日功课已毕，小侠好样！','诗灵入鉴，关卡点亮！','背得干脆利落，明天见！'] };
+const LESSONS_middle = [
+ {d:1,t:'江雪',a:'柳宗元',dy:'唐',grade:'课本二年级上',spirit:'钓雪翁',emo:'🎣',rare:1,
+  lines:['千山鸟飞绝，万径人<ruby>踪<rt>zōng</rt></ruby>灭。','孤舟<ruby>蓑<rt>suō</rt></ruby><ruby>笠<rt>lì</rt></ruby>翁，独钓寒江雪。'],
+  meaning:'好大的雪！山上没有鸟，路上没有人，只有一位老爷爷在江心钓鱼——他钓的好像不是鱼，是这个安静的雪天。',
+  bio:'柳宗元，唐朝大文人，写这首诗时正被派到很远的南方。',
+  drills:[{type:'fill',parts:['千山鸟飞绝，万径人','。'],ans:['灭']},{type:'fill',parts:['孤舟蓑笠翁，独','寒江雪。'],ans:['钓']},{type:'speak',label:'说给家长听：下大雪的周末，窗外安安静静，你想到了诗里的哪两句？'}]},
+ {d:2,t:'赠刘景文',a:'苏轼',dy:'宋',grade:'课本三年级上',spirit:'橙橘仙',emo:'🍊',rare:1,
+  lines:['荷尽已无<ruby>擎<rt>qíng</rt></ruby>雨盖，菊残<ruby>犹<rt>yóu</rt></ruby>有傲霜枝。','一年好景君须记，最是橙黄<ruby>橘<rt>jú</rt></ruby>绿时。'],
+  meaning:'荷花谢了，菊花也蔫了，别难过——你看，橙子黄了、橘子绿了，冬天也有冬天的好风景！',
+  bio:'苏轼，号东坡居士，宋朝大诗人，还是出了名的美食家。',
+  drills:[{type:'fill',parts:['荷尽已无','雨盖。'],ans:['擎']},{type:'fill',parts:['最是','绿时。'],ans:['橙黄橘']},{type:'speak',label:'说给家长听：爷爷说「冬天没意思」，你用哪两句诗安慰他？'}]},
+ {d:3,t:'雪梅',a:'卢钺',dy:'宋',grade:'课本四年级上',spirit:'梅雪灵',emo:'🌸',rare:1,
+  lines:['梅雪争春未肯<ruby>降<rt>xiáng</rt></ruby>，<ruby>骚<rt>sāo</rt></ruby>人阁笔费评章。','梅须<ruby>逊<rt>xùn</rt></ruby>雪三分白，雪却输梅一段香。'],
+  meaning:'雪和梅花比赛谁更白、谁更香，争来争去分不出输赢——其实各有各的厉害，就像你也有自己的长处。',
+  bio:'卢钺，又叫卢梅坡，最爱写梅花和雪。「降」是服输的意思，读 xiáng；课本上是「阁笔」的「阁」，默写别写错哦！',
+  drills:[{type:'fill',parts:['梅雪争春未肯','。'],ans:['降']},{type:'fill',parts:['梅须逊雪三分','，雪却输梅一段','。'],ans:['白','香']},{type:'speak',label:'说给家长听：考试没考过好朋友有点难过——想想雪和梅的对话，怎么让自己开心起来？'}]},
+ {d:4,t:'别董大',a:'高适',dy:'唐',grade:'课本四年级上',spirit:'雪雁使',emo:'🦢',rare:2,
+  lines:['千里黄云白日<ruby>曛<rt>xūn</rt></ruby>，北风吹<ruby>雁<rt>yàn</rt></ruby>雪纷纷。','莫愁前路无知己，天下谁人不识君。'],
+  meaning:'朋友要出远门，天上还下着雪。别难过——有本事的人走到哪里都会有人喜欢他！这是最提气的送别诗。',
+  bio:'高适，唐朝边塞诗人，年轻时过得清苦，后来成了很有本事的人。',
+  drills:[{type:'fill',parts:['千里黄云白日','。'],ans:['曛']},{type:'fill',parts:['莫愁前路无','，天下谁人不识','。'],ans:['知己','君']},{type:'speak',label:'说给家长听：好朋友要转学了，你用哪两句诗送他？'}]},
+ {d:5,t:'塞下曲',a:'卢纶',dy:'唐',grade:'课本四年级下',spirit:'弓刀将',emo:'🏹',rare:2,
+  lines:['月黑雁飞高，<ruby>单<rt>chán</rt></ruby><ruby>于<rt>yú</rt></ruby>夜<ruby>遁<rt>dùn</rt></ruby>逃。','欲将轻骑<ruby>逐<rt>zhú</rt></ruby>，大雪满弓刀。'],
+  meaning:'黑夜里大雁吓得高飞——原来是敌人偷偷逃跑了！将军要去追，大雪落满了弓和刀。像电影一样的画面。',
+  bio:'卢纶，唐朝边塞诗人，最会写军营里的故事。「单于」是古代匈奴的首领。',
+  drills:[{type:'fill',parts:['月黑雁飞高，','夜遁逃。'],ans:['单于']},{type:'fill',parts:['大雪满','。'],ans:['弓刀']},{type:'speak',label:'说给家长听：雪下得又大又急，你想用诗里的哪个画面来形容？'}]},
+ {d:6,t:'稚子弄冰',a:'杨万里',dy:'宋',grade:'课本五年级下',spirit:'冰锣童',emo:'🧊',rare:2,
+  lines:['<ruby>稚<rt>zhì</rt></ruby>子金盆脱晓冰，彩丝穿取<ruby>当<rt>dàng</rt></ruby>银<ruby>钲<rt>zhēng</rt></ruby>。','敲成玉<ruby>磬<rt>qìng</rt></ruby>穿林响，忽作玻璃碎地声。'],
+  meaning:'古代小朋友早晨把冰从盆里取出来，穿上彩丝线当银锣敲——「哐当」一声，像玻璃摔在地上。一千年前的小孩，也这么会玩！',
+  bio:'杨万里，宋朝诗人，最爱写小孩子和小风景。诗里的「玻璃」是古时候一种天然玉石，也叫「水玉」。',
+  drills:[{type:'fill',parts:['稚子金盆脱晓','，彩丝穿取当银','。'],ans:['冰','钲']},{type:'fill',parts:['敲成玉磬穿林响，忽作','碎地声。'],ans:['玻璃']},{type:'speak',label:'说给家长听：你玩冰雪时干过什么好玩的事？'}]},
+ {d:7,t:'元日',a:'王安石',dy:'宋',grade:'课本三年级下 · 全家挑战',spirit:'爆竹童',emo:'🧨',rare:3,
+  lines:['爆竹声中一岁除，春风送暖入<ruby>屠<rt>sú</rt></ruby>苏。','千门万户<ruby>曈<rt>tóng</rt></ruby><ruby>曈<rt>tóng</rt></ruby>日，总把新桃换旧符。'],
+  meaning:'过年啦！爆竹声里旧的一年过去了，春风把暖意送进屠苏酒里。千家万户迎来新年第一个太阳，把旧桃符换成新的——这就是古时候的「新年快乐」！',
+  bio:'王安石，宋朝大政治家、大文人。',
+  drills:[{type:'fill',parts:['爆竹声中一','除。'],ans:['岁']},{type:'fill',parts:['千门万户','日，总把新桃换旧','。'],ans:['曈曈','符']},{type:'speak',label:'Boss 展示：除夕夜背给全家听！'}]}
+];
+
+
+/* ==== data/senior.js ==== */
+// 五六年级版 · 7 课（词与言志 · 理解题 · 默写挑战 · 勋章段位）
+const META_senior = { key:'senior', name:'五六年级版', guide:['今日功课已毕，将军。','勋章入袋，关卡已克。','背得有骨气，明日再战。'] };
+const LESSONS_senior = [
+ {d:1,t:'枫桥夜泊',a:'张继',dy:'唐',grade:'课本五年级上',spirit:'寒山钟',emo:'🔔',rare:2,
+  lines:['月落乌<ruby>啼<rt>tí</rt></ruby>霜满天，江枫渔火对<ruby>愁<rt>chóu</rt></ruby>眠。','姑苏城外寒山<ruby>寺<rt>sì</rt></ruby>，夜半钟声到客船。'],
+  meaning:'月亮落下，乌鸦啼叫，霜气布满天空；江边的枫树和渔船的灯火，陪着一个睡不着、满心愁绪的人。半夜里，寒山寺的钟声，一声一声传到客船上。',
+  bio:'张继，唐朝诗人。相传他科举落榜后夜泊枫桥，写下这首千古名作——一次失败没能挡住一首好诗流传千年。「姑苏」就是今天的苏州。',
+  drills:[{type:'fill',parts:['月落乌啼','满天。'],ans:['霜']},{type:'fill',parts:['姑苏城外寒山','，夜半','到客船。'],ans:['寺','钟声']},{type:'open',label:'理解：诗人为什么「对愁眠」？他在愁什么？说说你的猜测。'},{type:'speak',label:'把你的猜测和理解讲给家长听。'}]},
+ {d:2,t:'长相思',a:'纳兰性德',dy:'清',grade:'课本五年级上',spirit:'千帐灯',emo:'🏮',rare:2,
+  lines:['山一程，水一程，身向<ruby>榆<rt>yú</rt></ruby>关<ruby>那<rt>nà</rt></ruby><ruby>畔<rt>pàn</rt></ruby>行，夜深千帐灯。','风一<ruby>更<rt>gēng</rt></ruby>，雪一更，<ruby>聒<rt>guō</rt></ruby>碎乡心梦不成，故园无此声。'],
+  meaning:'将士们翻山越水，向山海关那边行军；夜深了，千百座营帐里都亮着灯。风刮了一更又一更，雪下了一更又一更，吵得思乡的心安静不下来，梦也做不成——在家乡，可没有这种声音啊。',
+  bio:'纳兰性德，清代著名词人，写于随皇帝出关途中。「榆关」=山海关；「更」读 gēng，一夜分五更；「聒」是吵闹。',
+  drills:[{type:'fill',parts:['风一更，雪一更，','乡心梦不成。'],ans:['聒碎']},{type:'fill',parts:['夜深千帐','。'],ans:['灯']},{type:'open',label:'理解：「故园无此声」——这里的声音指什么？他想念故乡的什么？'},{type:'speak',label:'把你的理解讲给家长听。'}]},
+ {d:3,t:'从军行',a:'王昌龄',dy:'唐',grade:'课本五年级下',spirit:'金甲将',emo:'🛡',rare:3,
+  lines:['青海长云<ruby>暗<rt>àn</rt></ruby>雪山，孤城遥望玉门关。','黄沙百战穿金<ruby>甲<rt>jiǎ</rt></ruby>，不破楼兰终不<ruby>还<rt>huán</rt></ruby>。'],
+  meaning:'青海湖上乌云连成一片，连雪山都显得暗淡；驻守孤城的将士远远望着玉门关。身经百战，黄沙磨穿了铁甲，但将士们立下誓言：不打败敌人，绝不回家！',
+  bio:'王昌龄，唐朝边塞诗人的代表。「楼兰」是西域古国名，这里指敌人；「还」读 huán。',
+  drills:[{type:'fill',parts:['青海长云','雪山。'],ans:['暗']},{type:'fill',parts:['黄沙百战','金甲，不破楼兰终不','。'],ans:['穿','还']},{type:'open',label:'理解：「不破楼兰终不还」是一句什么样的誓言？'},{type:'speak',label:'把你的理解讲给家长听。'}]},
+ {d:4,t:'墨梅',a:'王冕',dy:'元',grade:'课本四年级下',spirit:'淡墨仙',emo:'🖌',rare:2,
+  lines:['我家洗<ruby>砚<rt>yàn</rt></ruby>池头树，朵朵花开淡墨痕。','不要人夸好颜色，只留清气满<ruby>乾<rt>qián</rt></ruby><ruby>坤<rt>kūn</rt></ruby>。'],
+  meaning:'我家洗砚池边有一株梅树，朵朵梅花是淡淡的墨色痕迹。它不需要别人夸赞颜色艳丽，只愿把清雅的香气留满天地之间。',
+  bio:'王冕，元代画家、诗人，最擅长画梅——这首诗就题在他的墨梅画上。「乾坤」指天地；「清气」既是梅香，也是人的清高之气。',
+  drills:[{type:'fill',parts:['我家洗砚','树。'],ans:['池头']},{type:'fill',parts:['不要人夸好','，只留清气满乾坤。'],ans:['颜色']},{type:'open',label:'理解：诗人借墨梅想表达自己做人的什么态度？'},{type:'speak',label:'把你的理解讲给家长听。'}]},
+ {d:5,t:'竹石',a:'郑燮',dy:'清',grade:'课本六年级下·诵读',spirit:'咬岩竹',emo:'🎋',rare:3,
+  lines:['咬定青山不放松，立根原在破岩中。','千磨万击还坚<ruby>劲<rt>jìng</rt></ruby>，任<ruby>尔<rt>ěr</rt></ruby>东西南北风。'],
+  meaning:'竹子紧紧咬住青山，绝不松开，它的根原本就扎在破裂的岩石缝里。经历千万次磨难和打击，依然坚韧挺拔——随你东西南北来的狂风，都不怕！',
+  bio:'郑燮，号板桥，清代著名画家、「扬州八怪」之一，最会画竹子。「坚劲」读 jìng；「任尔」=随你、任凭你。',
+  drills:[{type:'fill',parts:['咬定青山不','，立根原在破岩中。'],ans:['放松']},{type:'fill',parts:['千磨万击还坚','，任尔东西南北','。'],ans:['劲','风']},{type:'open',label:'理解：一个「咬」字为什么用得好？竹子让你想到什么样的人？'},{type:'speak',label:'把你的理解讲给家长听。'}]},
+ {d:6,t:'石灰吟',a:'于谦',dy:'明',grade:'课本六年级下·诵读',spirit:'清白玉',emo:'🤍',rare:3,
+  lines:['千<ruby>锤<rt>chuí</rt></ruby>万<ruby>凿<rt>záo</rt></ruby>出深山，烈火<ruby>焚<rt>fén</rt></ruby>烧若等闲。','粉骨碎身<ruby>浑<rt>hún</rt></ruby>不怕，要留清白在人间。'],
+  meaning:'石灰石要经过千锤万凿才能从深山里开采出来，面对烈火的焚烧也看作平常事。即使粉身碎骨也不害怕，只要能把一身清白留在人间。',
+  bio:'于谦，明代名臣。相传他 12 岁写下这首诗，后来一生都做到了「清白」二字——这是用一辈子兑现的 12 岁誓言。「浑」是全、完全的意思。',
+  drills:[{type:'fill',parts:['千锤万凿出','。'],ans:['深山']},{type:'fill',parts:['粉骨碎身浑不怕，要留','在人间。'],ans:['清白']},{type:'open',label:'理解：这首诗表面写石灰，其实在写什么？「清白」对一个人来说指什么？'},{type:'speak',label:'把你的理解讲给家长听。'}]},
+ {d:7,t:'元日',a:'王安石',dy:'宋',grade:'课本三年级下 · 全家挑战',spirit:'爆竹童',emo:'🧨',rare:3,
+  lines:['爆竹声中一岁除，春风送暖入<ruby>屠<rt>sú</rt></ruby>苏。','千门万户<ruby>曈<rt>tóng</rt></ruby><ruby>曈<rt>tóng</rt></ruby>日，总把新桃换旧符。'],
+  meaning:'过年啦！爆竹声里旧的一年过去了，春风把暖意送进屠苏酒里。千家万户迎来新年第一个太阳，把旧桃符换成新的——旧的不去，新的不来。（屠苏：古代过年喝的酒；桃符：春联的前身）',
+  bio:'王安石，宋朝大政治家。写这首诗时他正推行变法——「总把新桃换旧符」里，也藏着他革新的志向。',
+  drills:[{type:'fill',parts:['爆竹声中一','除，春风送暖入','。'],ans:['岁','屠苏']},{type:'fill',parts:['千门万户曈曈日，总把新','换旧','。'],ans:['桃','符']},{type:'speak',label:'Boss 展示：除夕夜背给全家听，再说说你对「总把新桃换旧符」的理解！'}]}
+];
+
+
+/* ==== data/index.js ==== */
+// 内容聚合：三版数据统一出口（加新版本=加一个文件+在这里注册）
+
+
+
+const VERSIONS = {
+  junior: { ...META_junior, lessons: LESSONS_junior, unit:'诗灵' },
+  middle: { ...META_middle, lessons: LESSONS_middle, unit:'诗灵' },
+  senior: { ...META_senior, lessons: LESSONS_senior, unit:'勋章' },
+};
+
+
+/* ==== js/engine.js ==== */
+// 核心引擎：状态 · 日程 · 连击/守护符 · 诗星经济 · 充能排程 · 任务面板
+
+
+let S = null;
+function save(){ saveState(S); }
+function init(){ S = loadState(); return S; }
+function startNew({ ver, name, start }){
+  S = { ver, name, start, stars:0, streak:0, lastActive:null, voiceName:null, sfxOn:true,
+        shields:0, coupons:[], redeemed:[],
+        done:{}, starsByDay:{}, charges:{}, reviewDone:{}, boss:{}, grade:null,
+        rest:{}, reported:{}, daily:{} };
+  save(); return S;
+}
+function V(){ return VERSIONS[S.ver]; }
+function lessons(){ return V().lessons; }
+function byDay(d){ return lessons().find(x=>x.d===d); }
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(ds,n){ const[y,m,d]=ds.split('-').map(Number); const dt=new Date(y,m-1,d+n); return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
+function diffDays(a,b){ const p=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}; return Math.round((p(b)-p(a))/86400000); }
+function curDay(){ return Math.min(Math.max(diffDays(S.start, todayStr())+1, 1), 7); }
+function isUnlocked(d){ return d <= curDay(); }
+
+/* 连击与守护符 */
+function touchActive(){
+  const t = todayStr();
+  if(!S.lastActive){ S.streak = 1; }
+  else if(S.lastActive === t){ /* 今天已活跃 */ }
+  else {
+    const gap = diffDays(S.lastActive, t);
+    let broken = false;
+    for(let i=1;i<gap;i++){ if(!S.rest[addDays(S.lastActive,i)]) broken = true; }
+    if(broken && S.shields > 0){ S.shields--; broken = false; }
+    S.streak = broken ? 1 : S.streak + 1;
+  }
+  S.lastActive = t; save();
+}
+function buyShield(){
+  if(S.shields >= 2) return { ok:false, msg:'守护符最多囤 2 张（留一点紧迫感才灵）' };
+  if(S.stars < 5) return { ok:false, msg:'诗星不够（需要 5 颗）' };
+  S.stars -= 5; S.shields += 1; save();
+  return { ok:true, msg:`守护符到手！断签那天会自动用掉一张（现有 ${S.shields} 张）` };
+}
+
+/* 充能排程：每课 D+1 / D+3 */
+function dueReviews(){
+  const t = todayStr(); const out = [];
+  lessons().forEach(x=>{
+    if(!S.done[x.d]) return;
+    const dayDate = addDays(S.start, x.d-1);
+    const gap = diffDays(dayDate, t);
+    if((gap===1 || gap===3) && !S.reviewDone[x.d+':'+gap]) out.push({ les:x, gap });
+  });
+  return out;
+}
+function chargeDone(les, gap){
+  S.reviewDone[les.d+':'+gap] = true;
+  S.charges[les.t] = (S.charges[les.t]||0)+1;
+  S.stars += 1; touchActive(); save();
+}
+
+/* 每日任务面板：学新关 / 充能 / 朗读 */
+function todayTasks(){
+  const t = todayStr(); const d = S.daily[t] = S.daily[t] || {};
+  const cd = curDay();
+  const due = dueReviews();
+  return {
+    learn: !!S.done[cd],
+    charge: due.length === 0 || !!d.chargeAll,
+    speak: !!d.speak,
+    cd, due
+  };
+}
+function markSpeak(){ const t=todayStr(); S.daily[t] = S.daily[t]||{}; S.daily[t].speak = true; save(); }
+function markChargeAll(){ const t=todayStr(); S.daily[t] = S.daily[t]||{}; S.daily[t].chargeAll = true; save(); }
+
+/* 奖励券 */
+function setCoupons(list){ S.coupons = list; save(); }
+function redeemCoupon(idx){
+  const COST = 10;
+  const c = S.coupons[idx];
+  if(!c) return { ok:false, msg:'没有这张券' };
+  if(S.stars < COST) return { ok:false, msg:'诗星不够（兑换一张需要 10 颗）' };
+  S.stars -= COST;
+  S.redeemed.push({ name:c, date: todayStr() });
+  save();
+  return { ok:true, msg:`兑换成功：${c}！找家长兑现吧 🎁` };
+}
+
+/* 通关 */
+function finishLesson(les, star){
+  const prev = S.starsByDay[les.d] || 0;
+  if(star > prev){ S.stars += (star - prev); S.starsByDay[les.d] = star; }
+  if(!S.done[les.d]){ S.done[les.d] = true; }
+  touchActive(); save();
+}
+function collectedCount(){ return lessons().filter(x=>S.done[x.d]).length; }
+
+
+/* ==== js/juice.js ==== */
+// Juice 套件：Web Audio 合成音效 + 彩带粒子 + 飘字（零素材文件）
+
+let ctx = null;
+function ac(){
+  if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function tone(f, t0, dur, type='sine', vol=0.2, slideTo=null){
+  const c = ac(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, c.currentTime + t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + t0 + dur);
+  g.gain.setValueAtTime(vol, c.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + t0 + dur);
+  o.connect(g).connect(c.destination);
+  o.start(c.currentTime + t0);
+  o.stop(c.currentTime + t0 + dur + 0.05);
+}
+function sfx(name){
+  if(S && S.sfxOn === false) return;
+  try{
+    switch(name){
+      case 'correct': tone(880,0,.09,'sine',.25); tone(1174.7,.08,.14,'sine',.25); break;
+      case 'wrong':   tone(196,0,.18,'square',.12,150); break;
+      case 'click':   tone(700,0,.05,'sine',.1); break;
+      case 'collect': [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.09,.16,'triangle',.22)); break;
+      case 'stamp':   tone(110,0,.15,'sine',.4,80); break;
+      case 'charge':  tone(220,0,.35,'sawtooth',.14,880); break;
+      case 'fanfare': [392,523.25,659.25].forEach((f,i)=>tone(f,i*.12,.22,'square',.16)); tone(1046.5,.36,.4,'triangle',.2); break;
+      case 'shield':  tone(500,0,.22,'square',.15,110); break;
+    }
+  }catch(e){}
+}
+function floatStar(x, y, text='⭐+1'){
+  const el = document.createElement('div');
+  el.className = 'float-star';
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 900);
+}
+function confetti(count=40){
+  const colors = ['#B03A2E','#D4A017','#3E7C4F','#3E5C76','#E67E22','#C0392B'];
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-p';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random()*0.4) + 's';
+    p.style.animationDuration = (1.4 + Math.random()*1.2) + 's';
+    const s = 6 + Math.random()*7;
+    p.style.width = s + 'px';
+    p.style.height = s*1.5 + 'px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 3000);
+  }
+}
+
+
+/* ==== js/tts.js ==== */
+// 听读模块：优先播放预生成的神经语音 MP3（audio/<版本>/d<N>-l<i>.mp3），逐句高亮；
+// 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
+
+let speaking = false;
+let audioMode = null; // 'audio' | 'tts' | null(未检测)
+let currentAudio = null;
+
+function isSpeaking(){ return speaking; }
+
+/* 检测预生成音频是否可用（启动时调用；Audio 探测对 file:// 离线版同样有效） */
+async function detectAudioMode(ver){
+  audioMode = await probeAudio(`audio/${ver}/d1-l0.mp3`) ? 'audio' : 'tts';
+  return audioMode;
+}
+function probeAudio(url){
+  return new Promise(res => {
+    const a = new Audio();
+    let done = false;
+    const finish = v => { if(!done){ done = true; res(v); } };
+    a.onloadedmetadata = () => finish(true);
+    a.onerror = () => finish(false);
+    setTimeout(() => finish(false), 4000);
+    a.src = url;
+  });
+}
+
+/* —— 预生成音频播放 —— */
+function playFiles(lineEls, urls){
+  speaking = true;
+  currentAudio = currentAudio || new Audio();
+  let i = 0;
+  const next = () => {
+    if(!speaking || i >= urls.length){
+      lineEls.forEach(e=>e&&e.classList.remove('cur'));
+      speaking = false;
+      return;
+    }
+    lineEls.forEach(e=>e&&e.classList.remove('cur'));
+    if(lineEls[i]) lineEls[i].classList.add('cur');
+    currentAudio.src = urls[i];
+    currentAudio.onended = () => { i++; next(); };
+    currentAudio.onerror = () => { speaking = false; };
+    currentAudio.play().catch(()=>{ speaking = false; });
+  };
+  next();
+  return true;
+}
+
+/* —— TTS 兜底 —— */
+function scoreVoice(v){
+  const n = v.name;
+  let s = 0;
+  if(/natural/i.test(n)) s += 100;
+  if(/(xiaoxiao|yunxi|yunyang|xiaoyi|yunjian|yunfeng)/i.test(n)) s += 80;
+  if(/google/i.test(n)) s += 60;
+  if(/xiaobei|liang/i.test(n)) s += 40;
+  if(/huihui|kangkang|yaoyao|ting-?ting/i.test(n)) s += 10;
+  if(v.localService) s += 1;
+  return s;
+}
+function bestVoice(){
+  const vs = (speechSynthesis.getVoices()||[]).filter(v=>v.lang && v.lang.toLowerCase().startsWith('zh'));
+  return vs.length ? vs.sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0] : null;
+}
+function voiceByName(name){
+  return ((speechSynthesis.getVoices()||[]).filter(v=>v.lang && v.lang.toLowerCase().startsWith('zh'))).find(v=>v.name===name) || null;
+}
+function getZhVoices(){
+  if(!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith('zh'));
+}
+function speakOnce(text, voiceName=null, rate=1){
+  if(!('speechSynthesis' in window)) return false;
+  const vs = getZhVoices();
+  const v = (voiceName && voiceByName(voiceName)) || bestVoice();
+  if(!v) return false;
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = v; u.lang = v.lang; u.rate = rate;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  return true;
+}
+
+/* —— 统一入口：音频优先，TTS 兜底 —— */
+function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+  if(urls && audioMode === 'audio') return playFiles(lineEls, urls);
+  if(!('speechSynthesis' in window)) return false;
+  stopSpeak();
+  const v = (voiceName && voiceByName(voiceName)) || bestVoice();
+  if(!v) return false;
+  speaking = true;
+  let i = 0;
+  const next = () => {
+    if(!speaking || i >= plainLines.length){
+      lineEls.forEach(e=>e&&e.classList.remove('cur'));
+      speaking = false;
+      return;
+    }
+    lineEls.forEach(e=>e&&e.classList.remove('cur'));
+    if(lineEls[i]) lineEls[i].classList.add('cur');
+    const u = new SpeechSynthesisUtterance(plainLines[i]);
+    u.voice = v; u.lang = v.lang; u.rate = rate; u.pitch = 1;
+    u.onend = () => { i++; next(); };
+    u.onerror = () => { speaking = false; };
+    speechSynthesis.speak(u);
+  };
+  next();
+  return true;
+}
+function stopSpeak(){
+  speaking = false;
+  if(currentAudio){ currentAudio.pause(); }
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  document.querySelectorAll('.poem-line.cur').forEach(e=>e.classList.remove('cur'));
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = ()=>{};
+
+
+/* ==== js/views/lesson-inline.js ==== */
+// 复用组件：诗卡 + 递减三档 + 验收按钮（充能站/Boss 均复用）
+
+
+function renderReciteInline(root, { title, note, les, lockGate, onStamp }){
+  root.innerHTML = `
+    <div class="map-note"><b>${title}</b> · ${note}</div>
+    <div class="poem-box" id="inlineBox"><div class="poem-title">${les.t}</div>
+      <div class="poem-author">〔${les.dy}〕${les.a}</div>
+      ${les.lines.map(l=>`<div class="poem-line">${l}</div>`).join('')}</div>
+    <div class="gate-btns">
+      <button class="gate-btn" data-g="full">👁 看全句背（1★）</button>
+      <button class="gate-btn" data-g="first">🅰 只看首字（2★）</button>
+      <button class="gate-btn" data-g="none">🙈 全遮盲背（3★）</button>
+    </div>
+    <div style="text-align:center;margin-top:10px;"><button class="btn" id="inlineStamp" disabled>🙋 家长验收</button></div>
+    <div id="inlineStampArea"></div>`;
+  const box = root.querySelector('#inlineBox');
+  const btns = root.querySelectorAll('.gate-btn');
+  btns.forEach(b=>b.onclick=()=>{
+    btns.forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+    box.classList.remove('masked','hint-first');
+    if(b.dataset.g==='none') box.classList.add('masked');
+    if(b.dataset.g==='first'){
+      box.classList.add('hint-first');
+      box.querySelectorAll('.poem-line').forEach(pl=>{
+        const txt = pl.textContent.trim().replace(/[，。、！？；：]/g,'');
+        pl.innerHTML = '<span class="hd0">'+txt[0]+'</span>'+'　'.repeat(Math.max(2,Math.min(8,Math.floor(txt.length/2))));
+      });
+    }
+    root.querySelector('#inlineStamp').disabled = false;
+  });
+  if(lockGate){
+    btns.forEach(x=>{ x.disabled = true; });
+    const target = Array.from(btns).find(x=>x.dataset.g===lockGate);
+    if(target) target.click();
+  }
+  root.querySelector('#inlineStamp').onclick = ()=>{ stopSpeak(); onStamp(); };
+}
+
+
+/* ==== js/views/start.js ==== */
+// 开局：选版本 · 名字 · 起始日期（选中态强化 + 行内提示，不用 alert）
+
+
+function renderStart(root, onDone){
+  const rows = Object.values(VERSIONS).map(v=>`
+    <div class="ver-pick" data-v="${v.key}"><b>${v.name}</b><span class="small">${v.lessons.length} 首 · ${v.key==='junior'?'全诗注音·圈一圈·画一画':(v.key==='senior'?'词与言志·理解题·默写挑战':'应季七首·填空·情境题')}</span></div>`).join('');
+  root.innerHTML = `
+  <div id="v-start">
+    <div class="logo kai" style="font-family:'KaiTi','楷体',serif;font-size:44px;letter-spacing:8px;color:#B03A2E;text-align:center;">古诗闯关记</div>
+    <div style="text-align:center;color:#7A6A5B;letter-spacing:3px;margin:8px 0 20px;">7 天 · 7 首 · 在线闯关版</div>
+    <div class="ver-row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">${rows}</div>
+    <div class="form-row" style="max-width:360px;margin:10px auto;"><label>孩子的名字（写进证书）</label><input id="inName" placeholder="小侠的名字" style="width:100%;"></div>
+    <div class="form-row" style="max-width:360px;margin:10px auto;"><label>开始日期（第 1 天 = 这一天）</label><input type="date" id="inStart" value="${todayStr()}" style="width:100%;"></div>
+    <div id="startHint" style="min-height:20px;text-align:center;font-size:13px;color:#B03A2E;"></div>
+    <div style="text-align:center;margin-top:6px;"><button class="btn" id="btnStart" style="padding:12px 40px;font-size:17px;">开 始 闯 关</button></div>
+    <div class="small" style="text-align:center;margin-top:14px;">数据只存在这台设备上，无账号不上传 · 支持手机/平板/电脑<br>微信内打开卡住？点右上角「...」选「在浏览器打开」</div>
+  </div>`;
+  let pick = null;
+  root.querySelectorAll('.ver-pick').forEach(el=>el.onclick = ()=>{
+    root.querySelectorAll('.ver-pick').forEach(x=>{
+      x.classList.remove('sel');
+      const b = x.querySelector('b');
+      b.textContent = b.textContent.replace(' ✓', '');
+    });
+    el.classList.add('sel');
+    const b = el.querySelector('b');
+    b.textContent = b.textContent + ' ✓';
+    pick = el.dataset.v;
+    const hint = root.querySelector('#startHint');
+    if(hint) hint.textContent = '';
+  });
+  root.querySelector('#btnStart').onclick = ()=>{
+    if(!pick){
+      const hint = root.querySelector('#startHint');
+      if(hint) hint.textContent = '请先点选上面一个版本卡片（选中会变红并出现勾）';
+      else alert('先选一个版本');
+      return;
+    }
+    const nm = root.querySelector('#inName').value.trim() || '小诗侠';
+    const st = root.querySelector('#inStart').value || todayStr();
+    startNew({ ver:pick, name:nm, start:st });
+    onDone();
+  };
+}
+
+
+/* ==== js/views/map.js ==== */
+// 地图主页：蜿蜒闯关地图（场景感）+ 向导诗灵 + 今日任务面板 + Boss 入口 + 守护符/奖励券
+
+
+
+const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
+
+function renderMap(root, go){
+  const ver = V();
+  const cd = curDay();
+  const due = dueReviews();
+  const tasks = todayTasks();
+  const collected = lessons().filter(x=>S.done[x.d]).length;
+  const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
+    : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
+  const taskCell = (ok,label)=>`<div class="task-cell ${ok?'ok':'todo'}"><b>${ok?'✓ '+label:label}</b>${ok?'已完成':'待完成'}</div>`;
+
+  const nodes = lessons().map(x=>{
+    const st = S.done[x.d];
+    const cls = st ? 'done' : (x.d<=cd ? 'today' : 'locked');
+    const isBoss = x.d===7;
+    const dotTxt = st ? '✓' : x.d;
+    return `<div class="vnode ${cls} ${x.d%2 ? 'side-l' : 'side-r'}" data-d="${x.d}">
+      <div class="dot${isBoss ? ' boss' : ''}">${isBoss ? '🧨' : dotTxt}</div>
+      <div class="info"><b>${x.t}</b> <span>${x.emo}</span> ${st?'<span class="st-ok">✓ '+('★'.repeat(S.starsByDay[x.d]||1))+'</span>':''}<div class="small">${x.grade}</div></div>
+    </div>`;
+  }).join('');
+
+  root.innerHTML = `
+    <div class="guide-bar"><span class="g-emo">🧙</span><div><b>向导诗灵：</b>${guideLine}</div></div>
+    <h2 class="view-title kai">今日任务</h2>
+    <div class="task-panel">${taskCell(tasks.learn,'学新关')} ${taskCell(tasks.charge,'给诗灵充能')} ${taskCell(tasks.speak,'朗读挑战')}</div>
+    <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
+    <h2 class="view-title kai">七天挑战地图</h2>
+    <div class="vmap"><div class="vmap-spine"></div>${nodes}</div>
+    <div style="display:flex;gap:3mm;margin:4px 0 8px;">
+      <div class="task-cell" style="border:1px solid #E3D7C3;"><b>过关标准</b>递减背出＝3★</div>
+      <div class="task-cell" style="border:1px solid #E3D7C3;"><b>每关过关</b>${ver.unit}入图鉴</div>
+      <div class="task-cell" style="border:1px solid #E3D7C3;"><b>Day7 Boss</b>连背＋授勋</div>
+    </div>
+    <div id="bossEntry" style="text-align:center;margin-top:12px;">
+      ${cd>=7 ? '<button class="btn" data-go="boss">🏆 进 Boss 检 · 七首连背授勋</button>'
+              : `<span class="small">第 7 天解锁 Boss 检（七首连背${S.ver==='senior'?'授勋':''}）</span>`}
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;">
+      <button class="btn ghost mini" id="btnShield">🛡 守护符 ×${S.shields}/2（5 诗星）</button>
+      <button class="btn ghost mini" id="btnCoupon">🎁 奖励券（10 诗星兑换）</button>
+    </div>`;
+
+  root.querySelectorAll('.mapnode').forEach(el=>el.onclick=()=>{
+    const d = +el.dataset.d;
+    if(d<=cd){ sfx('click'); go('lesson', d); } else alert('还没解锁，到那天再来！');
+  });
+  const bb = root.querySelector('[data-go="boss"]');
+  if(bb) bb.onclick = ()=>{ sfx('click'); go('boss'); };
+  root.querySelector('#btnShield').onclick = ()=>{
+    const r = buyShield();
+    showModal(`<div class="big">🛡</div><h3>守护符</h3><div style="margin:10px 0;">${r.msg}</div><button class="btn" onclick="document.getElementById('overlay').hidden=true">好的</button>`);
+    if(r.ok){ sfx('collect'); renderMap(root, go); }
+  };
+  root.querySelector('#btnCoupon').onclick = ()=>showCoupons(go);
+}
+
+function showCoupons(go){
+  const list = S.coupons.length
+    ? S.coupons.map((c,i)=>`<div class="coupon-card"><div style="flex:1;">🎟 ${c}</div><button class="btn mini" data-r="${i}">10 ⭐ 兑换</button></div>`).join('')
+    : '<div class="card">还没有奖励券——请在「设置」里由家长填写（比如：动画片 30 分钟 / 公园一次 / 挑一个晚餐菜）。</div>';
+  const redeemed = S.redeemed.length ? `<div class="small" style="margin-top:10px;">已兑换：${S.redeemed.map(r=>r.name+'（'+r.date+'）').join('、')}</div>` : '';
+  showModal(`<h3>🎁 诗星奖励券</h3><div class="small">攒诗星，兑家长手写的奖励——虚拟努力换现实回报。</div>
+    <div style="margin:10px 0;">${list}${redeemed}</div>
+    <button class="btn ghost" onclick="document.getElementById('overlay').hidden=true">关闭</button>`);
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+    const r = redeemCoupon(+b.dataset.r);
+    if(r.ok){ sfx('collect'); hideModal(); renderMap(document.getElementById('view'), go); showModal(`<div class="big">🎉</div><div style="margin:10px 0;">${r.msg}</div><button class="btn" onclick="document.getElementById('overlay').hidden=true">好耶！</button>`); }
+    else alert(r.msg);
+  });
+}
+
+
+/* ==== js/views/lesson.js ==== */
+// 每日关卡：学（听读跟读）→ 练（交互题）→ 测（提示递减背诵+家长验收盖章）
+
+
+
+
+let cur = null, step = 1, gateMode = null;
+let drillState = [];   // 每题是否完成
+let blankOK = {};      // 填空题：i -> 已答对的空下标集合
+
+function renderLesson(root, go, d){
+  cur = byDay(d); step = 1; gateMode = null;
+  drillState = cur.drills.map(()=>false);
+  blankOK = {};
+  root.innerHTML = `
+    <div class="steps" id="stepTabs">
+      <div class="step-tab" data-s="1">① 学 · 听读跟读</div>
+      <div class="step-tab" data-s="2">② 练 · 过关小题</div>
+      <div class="step-tab" data-s="3">③ 测 · 背诵验收</div>
+    </div>
+    <div id="lessonBody"></div>`;
+  root.querySelectorAll('.step-tab').forEach(t=>t.onclick=()=>{ if(+t.dataset.s<=step) setStep(+t.dataset.s, root, go); });
+  setStep(1, root, go);
+}
+function setStep(n, root, go){
+  step = n;
+  root.querySelectorAll('.step-tab').forEach(t=>{
+    t.classList.toggle('on', +t.dataset.s===n);
+    t.classList.toggle('ok', +t.dataset.s < n);
+  });
+  const B = root.querySelector('#lessonBody');
+  if(n===1){ B.innerHTML = viewLearn(); bindLearn(B, root, go); }
+  if(n===2){ B.innerHTML = viewDrill(); bindDrill(B, go); }
+  if(n===3){ B.innerHTML = viewRecite(); bindRecite(B, go); }
+}
+function headHTML(){
+  return `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 6px;">
+    <span style="background:#B03A2E;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;">Day ${cur.d}</span>
+    <span class="small">${V().unit}：${cur.spirit} ${cur.emo} · ${'★'.repeat(cur.rare)}</span></div>`;
+}
+function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
+function viewLearn(){
+  return `<div class="poem-box" id="poemBox"><div class="poem-title">${cur.t.split('').join('　')}</div>
+    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div>
+    ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
+    <div style="text-align:center;margin:10px 0;">
+      <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
+      <button class="btn ghost" id="btnStopTTS">停</button>
+    </div>
+    <div class="card"><b style="color:#B03A2E;">这一句是啥意思　</b>${cur.meaning}</div>
+    <div class="card"><b style="color:#B03A2E;">写诗的人　</b>${cur.bio}</div>
+    <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
+}
+function bindLearn(B, root, go){
+  B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
+  B.querySelector('#btnStopTTS').onclick = stopSpeak;
+  B.querySelector('#btnTTS').onclick = ()=>{
+    const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
+    const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
+    const ok = playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls);
+    if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+  };
+}
+/* —— 练 —— */
+function viewDrill(){
+  const all = cur.drills.map((dr,i)=>{
+    if(dr.type==='circle'){
+      return `<div class="drill-q" data-i="${i}">${dr.label}<br>${dr.opts.map((o,j)=>`<span class="opt-btn" data-i="${i}" data-j="${j}">${o}</span>`).join('')} <span class="fb"></span></div>`;
+    }
+    if(dr.type==='fill'){
+      let h = '';
+      dr.parts.forEach((p,k)=>{
+        h += p;
+        if(k < dr.parts.length-1 && k < dr.ans.length) h += `<input data-i="${i}" data-k="${k}" style="width:${Math.max(64,dr.ans[k].length*22)}px">`;
+      });
+      return `<div class="drill-q" data-i="${i}">${h} <span class="fb"></span></div>`;
+    }
+    if(dr.type==='open'){
+      return `<div class="drill-q" data-i="${i}">${dr.label}<br><button class="btn ghost mini open-ok" data-i="${i}">我说出我的理解了 ✓</button></div>`;
+    }
+    return `<div class="drill-q" data-i="${i}">🗣 ${dr.label}<br><button class="btn ghost mini speak-ok" data-i="${i}">完成了 ✓</button></div>`;
+  }).join('');
+  const allDone = drillState.every(Boolean);
+  return `<div class="card"><b style="color:#B03A2E;">练一练</b><div class="small">选一选/填一填，答对立刻知道；说一说完成打勾就行。</div>${all}
+    <div style="text-align:center;margin-top:14px;"><button class="btn" id="btnTo3" ${allDone?'':'disabled'}>题目完成 → 去背诵验收</button></div></div>`;
+}
+function bindDrill(B, go){
+  const fb = el => el.closest('.drill-q').querySelector('.fb');
+  const setBtn = ()=>{
+    const b = B.querySelector('#btnTo3');
+    if(b) b.disabled = !drillState.every(Boolean);
+  };
+  const completeItem = i=>{
+    if(drillState[i]) return;
+    drillState[i] = true; S.stars += 1; save(); bumpHd();
+    setBtn();
+  };
+  B.querySelectorAll('.opt-btn').forEach(b=>b.onclick=(e)=>{
+    const i = +b.dataset.i, j = +b.dataset.j, dr = cur.drills[i];
+    const ok = j === dr.ans;
+    b.classList.add(ok?'right':'wrong');
+    if(!ok) setTimeout(()=>b.classList.remove('wrong'),700);
+    if(ok){ sfx('correct'); floatStar(e.clientX, e.clientY); fb(b).innerHTML='<span class="drill-ok">✓ 对！诗星+1</span>'; completeItem(i); }
+    else { sfx('wrong'); fb(b).innerHTML='<span class="drill-no">再想想～</span>'; }
+  });
+  B.querySelectorAll('.drill-q input').forEach(inp=>{
+    const judge = ()=>{
+      const i = +inp.dataset.i, k = +inp.dataset.k, dr = cur.drills[i];
+      if(blankOK[i] && blankOK[i].has(k)) return;
+      if(inp.value.trim() === dr.ans[k]){
+        blankOK[i] = blankOK[i] || new Set();
+        blankOK[i].add(k);
+        inp.disabled = true; inp.style.color = '#3E7C4F';
+        sfx('correct');
+        const r = inp.getBoundingClientRect();
+        floatStar(r.left + r.width/2, r.top);
+        const need = dr.ans.length;
+        const got = blankOK[i].size;
+        fb(inp).innerHTML = got>=need
+          ? '<span class="drill-ok">✓ 全对！诗星+1</span>'
+          : `<span class="drill-ok">✓ 对了一个（${got}/${need}）</span>`;
+        if(got>=need) completeItem(i);
+      }
+    };
+    inp.addEventListener('input', judge);
+    inp.addEventListener('change', judge);
+  });
+  B.querySelectorAll('.open-ok').forEach(b=>b.onclick=()=>{
+    sfx('click');
+    b.outerHTML='<span class="drill-ok">✓ 说得真好</span>'; completeItem(+b.dataset.i);
+  });
+  B.querySelectorAll('.speak-ok').forEach(b=>b.onclick=()=>{
+    markSpeak(); sfx('click');
+    b.outerHTML='<span class="drill-ok">✓ 完成</span>'; completeItem(+b.dataset.i);
+  });
+  B.querySelector('#btnTo3').onclick = ()=>setStep(3, B.closest('#view'), go);
+}
+/* —— 测：提示递减 —— */
+function viewRecite(){
+  return headHTML() + `
+  <div class="poem-box" id="reciteBox"><div class="poem-title">${cur.t}</div>
+    <div class="small">选一个挑战档，看着屏幕背给家长听</div>
+    ${cur.lines.map(l=>`<div class="poem-line">${l}</div>`).join('')}</div>
+  <div class="gate-btns">
+    <button class="gate-btn" data-g="full">👁 看全句背（1★）</button>
+    <button class="gate-btn" data-g="first">🅰 只看首字（2★）</button>
+    <button class="gate-btn" data-g="none">🙈 全遮盲背（3★）</button>
+  </div>
+  <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnStamp" disabled>🙋 喊家长来验收盖章</button></div>
+  <div id="stampArea"></div>`;
+}
+function bindRecite(B, go){
+  const box = B.querySelector('#reciteBox');
+  B.querySelectorAll('.gate-btn').forEach(b=>b.onclick=()=>{
+    sfx('click');
+    B.querySelectorAll('.gate-btn').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); gateMode = b.dataset.g;
+    box.classList.remove('masked','hint-first');
+    if(gateMode==='none') box.classList.add('masked');
+    if(gateMode==='first'){
+      box.classList.add('hint-first');
+      box.querySelectorAll('.poem-line').forEach(pl=>{
+        const txt = pl.textContent.trim().replace(/[，。、！？；：]/g,'');
+        pl.innerHTML = '<span class="hd0">'+txt[0]+'</span>'+'　'.repeat(Math.max(2,Math.min(8,Math.floor(txt.length/2))));
+      });
+    }
+    B.querySelector('#btnStamp').disabled = false;
+  });
+  B.querySelector('#btnStamp').onclick = ()=>{
+    const starMap = {full:1, first:2, none:3};
+    const got = starMap[gateMode]||1;
+    finishLesson(cur, got);
+    sfx('stamp'); confetti(70);
+    setTimeout(()=>sfx('collect'), 400);
+    B.querySelector('#stampArea').innerHTML = `
+      <div style="text-align:center;font-size:34px;">✅</div>
+      <div style="text-align:center;color:#3E7C4F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
+      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
+    B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
+  };
+}
+
+
+/* ==== js/views/charge.js ==== */
+// 充能站：到期复习（D+1/D+3）逐个充能；诗灵按充能次数点亮→金色
+
+
+
+
+function renderCharge(root, go){
+  const due = dueReviews();
+  const el = root;
+  const done = lessons().filter(x=>S.done[x.d]);
+  let html = `<h2 class="view-title kai">充能站</h2>
+    <div class="map-note">诗灵的记忆会慢慢变暗——按记忆规律，第 2 天和第 4 天各回来充能一次（背一遍，约 2 分钟）。充能满 3 次，诗灵升级金色 ✨</div>`;
+  if(!due.length){
+    html += '<div class="card" style="text-align:center;">今天没有到期的复习 ✅</div>';
+    html += done.map(x=>`<div class="chg-card"><span class="chg-emo ${chgCls(x.t)}">${x.emo}</span><div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">已充能 ${S.charges[x.t]||0}/3 次</div></div></div>`).join('')
+      || '<div class="small" style="text-align:center;">先去闯第 1 关吧！</div>';
+  } else {
+    html += due.map(r=>`<div class="chg-card"><span class="chg-emo">${r.les.emo}</span>
+      <div style="flex:1;"><b>${r.les.t}</b> · ${r.les.spirit} <span class="small">（第 ${r.gap===1?2:4} 天复习）</span></div>
+      <button class="btn mini" data-gap="${r.gap}" data-d="${r.les.d}">去充能</button></div>`).join('');
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{
+    const les = byDay(+b.dataset.d); const gap = +b.dataset.gap;
+    renderReciteInline(el, {
+      title:`⚡ 充能任务：背一遍《${les.t}》`,
+      note:'充能模式：看首字提示背，背完喊家长点「充能成功」。',
+      les, lockGate:'first',
+      onStamp(){
+        chargeDone(les, gap);
+        const c = S.charges[les.t];
+        sfx('charge'); confetti(c>=3 ? 60 : 25);
+        el.innerHTML = `<div style="text-align:center;padding:40px 0;">
+          <div style="font-size:44px;">⚡</div>
+          <div style="color:#3E7C4F;font-weight:bold;font-size:17px;">充能成功！${les.spirit} ${les.emo} ${c>=3?'已升到金色 ✨':'亮起来了'}（${c}/3）</div>
+          <div style="margin-top:16px;"><button class="btn" id="chgBack">回充能站 →</button></div></div>`;
+        el.querySelector('#chgBack').onclick = ()=>{ renderCharge(root, go); dailyReport(go); };
+      }
+    });
+  });
+  if(!due.length){ markChargeAll(); }
+}
+function chgCls(t){ const c = S.charges[t]||0; return c>=3?'gold':(c>0?'lit':''); }
+
+
+/* ==== js/views/gallery.js ==== */
+// 图鉴：收集进度 + 充能状态（点亮/金色）
+
+function renderGallery(root, go){
+  const L7 = lessons();
+  const got = L7.filter(x=>S.done[x.d]).length;
+  root.innerHTML = `<h2 class="view-title kai">${V().unit}图鉴</h2>
+    <div class="small" style="text-align:center;">点亮 = 学会 · 金色 = 充能满 3 次 · 收集进度 ${got}/7</div>
+    <div class="gal-grid">${L7.map(x=>{
+      const c = S.charges[x.t]||0;
+      return `<div class="gal-cell ${S.done[x.d]?'got':''} ${c>=3?'g3':''}"><div class="e">${x.emo}</div>
+        <div class="n">${x.spirit}</div><div class="n small">${S.done[x.d]?(c>=3?'金色 ✨':(c>0?'已点亮':'已收服')):'未解锁'}</div></div>`;
+    }).join('')}</div>
+    <div style="text-align:center;margin-top:18px;">${got===7?'<button class="btn" data-go="boss">🏆 去 Boss 检 · 授勋</button>':''}</div>`;
+  const b = root.querySelector('[data-go="boss"]');
+  if(b) b.onclick = ()=>go('boss');
+}
+
+
+/* ==== js/views/boss.js ==== */
+// Boss 检：七首连背记录 → 段位/成就评定 → 生成证书 → 考考家长彩蛋
+
+
+
+function renderBoss(root, go){
+  root.innerHTML = `<h2 class="view-title kai">Boss 检 · 七首连背</h2>
+    <div class="map-note">逐首背给家长听：全遮背出＞看首字背出＞没过。全部记录完，点「生成证书」。${S.ver==='senior'?'五年级以上走段位：诗境上将 / 校尉 / 门徒。':''}</div>
+    <div id="bossList">${lessons().map(x=>`
+      <div class="boss-row"><b>${x.d}. ${x.t}</b>
+        <div class="pick">
+          <label class="rest-row"><input type="radio" name="b${x.d}" value="none"> 全遮背出</label>
+          <label class="rest-row"><input type="radio" name="b${x.d}" value="first"> 看首字</label>
+          <label class="rest-row"><input type="radio" name="b${x.d}" value="miss"> 没过</label>
+        </div></div>`).join('')}</div>
+    <div style="text-align:center;margin-top:16px;"><button class="btn" id="btnCert">生成证书</button></div>`;
+  root.querySelector('#btnCert').onclick = ()=>{
+    let full=0, first=0;
+    lessons().forEach(x=>{
+      const v = (root.querySelector(`input[name="b${x.d}"]:checked`)||{}).value || 'miss';
+      S.boss[x.d] = v;
+      if(v==='none') full++; else if(v==='first') first++;
+    });
+    S.grade = full===7 ? 'top' : (full+first>=5 ? 'mid' : 'base');
+    touchActive(); save();
+    renderCert(root, go, { full, first, miss:7-full-first });
+    showModal(`<h3>${S.ver==='senior'?'⚔ 授勋完成！':'🏆 挑战完成！'}</h3>
+      <div style="margin:10px 0;">全部记录完毕，证书已生成——下面还有个彩蛋：<b>考考家长</b>！</div>
+      <button class="btn" onclick="document.getElementById('overlay').hidden=true">去看证书</button>`);
+    setTimeout(()=>quizParents(root), 100);
+  };
+}
+
+
+/* ==== js/views/cert.js ==== */
+// 证书：屏显 + 打印版 + 考考家长彩蛋（费曼效应：孩子出题家长答）
+
+
+
+function renderCert(root, go, { full, first, miss }){
+  sfx('fanfare'); confetti(90);
+  const isSenior = S.ver==='senior';
+  const gradeTxt = isSenior
+    ? (S.grade==='top'?'诗境上将':(S.grade==='mid'?'诗境校尉':'诗境门徒'))
+    : (full===7?'古诗大侠':(full+first>=5?'背诗小达人':'坚持小英雄'));
+  root.innerHTML = `
+    <div class="noprint" style="text-align:center;margin-top:20px;">
+      <div style="font-size:52px;">🏆</div>
+      <h2 class="kai" style="font-size:26px;">授勋完成！</h2>
+      <div style="font-size:22px;margin:10px 0;"><b style="color:#B03A2E;">${gradeTxt}</b></div>
+      <div class="small">全遮背出 ${full} 首 · 看首字 ${first} 首 · 没过 ${miss} 首</div>
+      <div style="margin-top:16px;">
+        <button class="btn" onclick="window.print()">🖨 打印 / 存 PDF</button>
+        <button class="btn ghost" id="btnQuiz">🎤 考考家长（彩蛋）</button>
+        <button class="btn ghost" data-go="map">回地图</button>
+      </div>
+    </div>
+    <div id="cert-print">
+      <h2>通 关 证 书</h2>
+      <div style="color:#B03A2E;">寒假古诗挑战 · ${V().name} · 七天七首</div>
+      <div class="body">
+        兹证明<br><span class="slot">${S.name}</span>（孩子名字）<br>
+        已完成 7 天古诗挑战，并在 Boss 检中完成七首连背。<br>
+        ${isSenior?'段位评定：':'成就评定：'}<b>${gradeTxt}</b><br>
+        ${lessons().map(x=>x.t).join(' ｜ ')}
+      </div>
+      <div class="body">家长签字：<span class="slot">　</span>　日期：<span class="slot">　</span></div>
+    </div>`;
+  root.querySelector('#btnQuiz').onclick = ()=>quizParents(root);
+  const bm = root.querySelector('[data-go="map"]'); if(bm) bm.onclick = ()=>go('map');
+}
+
+function quizParents(root){
+  const all = lessons();
+  const les = all[Math.floor(Math.random()*all.length)];
+  const lines = les.lines.map(l=>{
+    const d = document.createElement('div');
+    d.innerHTML = l.replace(/<rt[\s\S]*?<\/rt>/g, '');
+    return d.textContent.trim();
+  });
+  const first = lines[0];
+  const q = first.split(/[，。]/)[0];
+  showModal(`<h3>🎤 考考家长</h3>
+    <div class="small">孩子当考官，家长当考生——答错由孩子讲评（这是学习效果最好的环节！）</div>
+    <div class="card kai" style="font-size:18px;">考题：《${les.t}》——「${q}」，下一句是什么？</div>
+    <div id="quizAns" class="card kai" hidden><b>答案：</b>${lines.join('<br>')}</div>
+    <div style="margin-top:10px;">
+      <button class="btn ghost mini" id="quizShow">亮答案</button>
+      <button class="btn mini" id="quizRight">家长答对了</button>
+      <button class="btn mini" id="quizWrong">家长没答上</button>
+    </div>`);
+  document.getElementById('quizShow').onclick = ()=>{ document.getElementById('quizAns').hidden = false; };
+  document.getElementById('quizRight').onclick = ()=>setQuizResult('家长答对了！孩子小讲师讲评加分 ⭐');
+  document.getElementById('quizWrong').onclick = ()=>setQuizResult('家长没答上——请孩子讲评，讲对了诗星 +1！');
+  function setQuizResult(msg){
+    S.stars += 1; save();
+    showModal(`<div class="big">🎤</div><div style="margin:12px 0;">${msg}</div><div class="small">现在的目标：让孩子把家长讲明白——讲得出才是真的会了。</div><button class="btn" onclick="document.getElementById('overlay').hidden=true">收下</button>`);
+  }
+}
+
+
+/* ==== js/views/week.js ==== */
+// 家长周报：最近 7 天完成情况 + 连击 + 未来复习预告
+
+function renderWeek(root, go){
+  const t = todayStr();
+  const rows = [];
+  for(let i=6;i>=0;i--){
+    const ds = addDays(t, -i);
+    const dayNum = diffFromStart(ds);
+    const les = dayNum>=1 && dayNum<=7 ? lessons().find(x=>x.d===dayNum) : null;
+    rows.push(`<tr><td>${ds}</td><td>${les?`第${les.d}关 ${les.t}`:'—'}</td><td>${S.done[les?les.d:'x']&&les&&S.done[les.d]?'✓ 通关 '+('★'.repeat(S.starsByDay[les.d]||1)):'—'}</td><td>${S.rest[ds]?'休战':'—'}</td></tr>`);
+  }
+  const upcoming = [];
+  for(let i=1;i<=7;i++){
+    const ds = addDays(t, i);
+    lessons().forEach(x=>{
+      if(!S.done[x.d]) return;
+      const gap = diffFromStart(ds) - x.d;
+      if(gap===1 || gap===3) upcoming.push(`${ds}：《${x.t}》第 ${gap===1?2:4} 天复习`);
+    });
+  }
+  const dueNow = dueReviews();
+  root.innerHTML = `<h2 class="view-title kai">家长周报</h2>
+    <div class="card">小侠：<b>${S.name}</b>（${S.ver ? '版本见地图' : ''}）· 连击 <b>${S.streak}</b> 天 · 总诗星 <b>${S.stars}</b> · 收集 <b>${collectedCount()}/7</b></div>
+    <div class="map-note">${dueNow.length?`今天有 ${dueNow.length} 个到期复习，记得进充能站`:'今天没有到期复习'}</div>
+    <table class="wk-table"><tr><th>日期</th><th>当日关卡</th><th>完成</th><th>休战</th></tr>${rows.join('')}</table>
+    <h3 style="margin-top:14px;">未来 7 天复习预告</h3>
+    <div class="card small">${upcoming.length?upcoming.join('<br>'):'暂无（通关后自动排入）'}</div>
+    <div class="small" style="text-align:center;margin-top:10px;">家长每天只有一个动作：验收盖章。其余交给系统。</div>`;
+}
+function diffFromStart(ds){
+  const p = s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+  const [y,m,d] = S.start.split('-').map(Number);
+  return Math.round((p(ds)-p(new Date(y,m-1,d)))/86400000)+1;
+}
+
+
+/* ==== js/views/settings.js ==== */
+// 设置：改名/起始日 · 休战日 · 奖励券 · 朗读声音 · 清空重开
+
+
+
+function renderSettings(root, go){
+  const restChecks = lessons().map(x=>{
+    const ds = addDays(S.start, x.d-1);
+    return `<label class="rest-row"><input type="checkbox" data-rd="${ds}" ${S.rest[ds]?'checked':''}> 第${x.d}天</label>`;
+  }).join('');
+  const voices = getZhVoices();
+  const voiceOpts = ['<option value="">自动（挑最好听的）</option>']
+    .concat(voices.map(v=>`<option value="${v.name}" ${S.voiceName===v.name?'selected':''}>${v.name}${v.localService?'（本地）':''}</option>`)).join('');
+  root.innerHTML = `<h2 class="view-title kai">设置（家长）</h2>
+    <div class="card">
+      <label class="small">孩子的名字</label><input id="stName" value="${S.name}" style="width:100%;margin:6px 0 14px;">
+      <label class="small">开始日期（改了会整体重排日程）</label><input type="date" id="stStart" value="${S.start}" style="width:100%;margin:6px 0 14px;">
+      <label class="small">朗读声音（有「Natural」或「Online」字样的通常好听得多）</label>
+      <div style="display:flex;gap:8px;margin:6px 0 14px;">
+        <select id="stVoice" style="flex:1;">${voiceOpts}</select>
+        <button class="btn ghost mini" id="stVoiceTry">试听</button>
+      </div>
+      <label class="small">游戏音效（答对叮、过关彩带那些）</label>
+      <div style="margin:6px 0 14px;"><label class="rest-row"><input type="checkbox" id="stSfx" ${S.sfxOn!==false?'checked':''}> 开启音效</label></div>
+      <label class="small">春节休战日（走亲访友不打断连击）</label><div style="margin:6px 0 14px;">${restChecks}</div>
+      <label class="small">奖励券内容（每行一张，家长手写定制；每张 10 诗星兑换）</label>
+      <textarea id="stCoupons" rows="4" style="width:100%;margin:6px 0 14px;" placeholder="比如：&#10;动画片 30 分钟&#10;公园一次&#10;挑一个晚餐菜">${S.coupons.join('\n')}</textarea>
+      <div style="text-align:center;">
+        <button class="btn" id="stSave">保存</button>
+        <button class="btn ghost" id="stReset" style="color:#B03A2E;border-color:#B03A2E;">清空重开</button>
+      </div>
+    </div>
+    <div class="small" style="text-align:center;margin-top:10px;">隐私：全部数据只存在本设备，无账号不上传。小提示：用 Edge 浏览器打开，中文「自然语音」比 Chrome 的机械音好听一个档次。</div>`;
+  root.querySelector('#stVoiceTry').onclick = ()=>{
+    speakOnce('床前明月光，疑是地上霜。', root.querySelector('#stVoice').value || null, 0.9);
+  };
+  root.querySelector('#stSave').onclick = ()=>{
+    S.name = root.querySelector('#stName').value.trim() || S.name;
+    S.voiceName = root.querySelector('#stVoice').value || null;
+    S.sfxOn = root.querySelector('#stSfx').checked;
+    const st = root.querySelector('#stStart').value;
+    if(st && st !== S.start){
+      const shift = (s)=>{ const p=x=>{const[a,b,c]=x.split('-').map(Number);return new Date(a,b-1,c);};
+        const [y,m,d]=S.start.split('-').map(Number);
+        const diff = Math.round((p(st)-p(new Date(y,m-1,d)))/86400000); return diff; };
+      const diff = shift(st);
+      const mapKeys = obj => { const o={}; Object.keys(obj).forEach(k=>{ const nk = /^\d{4}-/.test(k) ? addDays(k, diff) : k; o[nk]=obj[k]; }); return o; };
+      S.rest = mapKeys(S.rest); S.daily = mapKeys(S.daily);
+      S.start = st;
+    }
+    root.querySelectorAll('input[data-rd]').forEach(c=>{ if(c.checked) S.rest[c.dataset.rd]=true; else delete S.rest[c.dataset.rd]; });
+    S.coupons = root.querySelector('#stCoupons').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    save(); go('map');
+  };
+  root.querySelector('#stReset').onclick = ()=>{
+    if(confirm('确定清空全部进度重新开始？')){ clearState(); location.reload(); }
+  };
+}
+
+
+
+/* ==== js/app.js ==== */
+// 入口：路由 + 头部 + 日报结算 + 向导诗灵
+
+
+
+
+
+
+
+
+
+
+const view = document.getElementById('view');
+const overlay = document.getElementById('overlay');
+const ovPanel = document.getElementById('ovPanel');
+const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, boss:renderBoss, week:renderWeek, settings:renderSettings };
+
+/* 远程诊断：任何脚本错误都显示成顶部红条（朋友截图即可反馈） */
+function showErrBar(m){
+  let b = document.getElementById('errbar');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'errbar';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:#B03A2E;color:#fff;font-size:12px;padding:6px 10px;word-break:break-all;';
+    document.body.appendChild(b);
+  }
+  b.textContent = '出错了：' + m + '（请截图发给我们）';
+}
+window.addEventListener('error', e => showErrBar(e.message || '脚本错误'));
+window.addEventListener('unhandledrejection', e => showErrBar(String((e.reason && e.reason.message) || e.reason || 'Promise 异常')));
+
+function showModal(html){ ovPanel.innerHTML = html; overlay.hidden = false; }
+function hideModal(){ overlay.hidden = true; }
+
+function go(id, params){
+  stopAll();
+  if(id==='lesson'){ renderLesson(view, go, params); return; }
+  const fn = ROUTES[id] || renderMap;
+  fn(view, go);
+}
+function stopAll(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+
+function renderHd(){
+  document.getElementById('hdName').textContent = S.name;
+  document.getElementById('hdVer').textContent = '· ' + V().name;
+  document.getElementById('hdStars').textContent = S.stars;
+  document.getElementById('hdShields').textContent = S.shields;
+  document.getElementById('hdStreak').textContent = S.streak;
+  document.getElementById('hdStreakWrap').classList.toggle('flame', S.streak>=3);
+  document.querySelectorAll('#hd [data-go]').forEach(b=>{ b.onclick = ()=>go(b.dataset.go); });
+}
+function enterMain(){
+  document.getElementById('hd').hidden = false;
+  renderHd();
+  go('map');
+  detectAudioMode(S.ver);
+  setTimeout(dailyReport, 600);
+}
+window.addEventListener('keydown', e=>{ if(e.key==='Escape') document.getElementById('overlay').hidden = true; });
+window.addEventListener('stars-changed', ()=>{ if(S) renderHd(); });
+
+/* 日报：当日三任务全完成时弹出结算 */
+function dailyReport(){
+  const t = todayStr();
+  const cd = curDay();
+  const due = dueReviews();
+  const tasksOK = (S.done[cd]||cd>7) && due.length===0 && S.daily[t] && S.daily[t].speak;
+  if(tasksOK && !S.reported[t]){
+    S.reported[t] = true; save();
+    const gs = V().guide;
+    const g = gs[Math.floor(Math.random()*gs.length)];
+    const got = lessons().filter(x=>S.done[x.d]).length;
+    const panel = document.getElementById('ovPanel');
+    panel.innerHTML = `<div class="big">📜</div><h3>诗境日报</h3>
+      <div style="margin:8px 0;">今日关卡 ✓ · 复习充能 ✓ · 朗读挑战 ✓<br>连击 ${S.streak} 天 · ${V().unit} ${got}/7 · 总诗星 ${S.stars}</div>
+      <div class="small" style="margin:6px 0;">「${g}」——向导诗灵</div>
+      <button class="btn" id="ovOk">收下 ✨</button>`;
+    document.getElementById('overlay').hidden = false;
+    document.getElementById('ovOk').onclick = ()=>{ document.getElementById('overlay').hidden = true; };
+  }
+}
+
+/* 启动 */
+const bootFb = document.getElementById('boot-fallback');
+if(bootFb) bootFb.remove();
+const existing = init();
+if(existing){ enterMain(); }
+else { renderStart(view, enterMain); }
+
+</script>
+</body>
+</html>
