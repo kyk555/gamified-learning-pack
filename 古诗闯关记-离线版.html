@@ -127,10 +127,19 @@ input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; b
 #cert-print .slot { display:inline-block; min-width:120px; border-bottom:1.5px solid #3A3430; }
 
 
+
+/* ===== 地图响应式：宽屏横版 SVG，窄屏竖排 ===== */
+.svgmap-wrap { display:block; }
+@media (min-width: 701px) { .vmap { display:none; } }
+@media (max-width: 700px) { .svgmap-wrap { display:none; } }
+.svgmap { width:100%; height:auto; display:block; }
+.mapnode { cursor:pointer; }
+.mapnode.locked { opacity:.4; cursor:default; }
+
 /* ===== 竖向闯关地图（圆点锁定中轴，卡片左右等宽交替） ===== */
 .vmap { position:relative; max-width:560px; margin:10px auto 6px; padding:6px 0 12px; }
 .vmap-spine { position:absolute; left:50%; top:10px; bottom:10px; width:0; border-left:4px dashed #A9CFC2; transform:translateX(-2px); }
-.vnode { position:relative; min-height:70px; padding:9px 0; }
+.vnode { position:relative; min-height:56px; padding:6px 0; }
 .vnode .dot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; width:48px; height:48px; border-radius:50%; background:#fff; border:3px solid #9FB8AE; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:17px; color:#7A938A; box-shadow:0 0 0 5px #F2F8F5; }
 .vnode.done .dot { background:#DFF0E9; border-color:#1F8A6F; color:#1F8A6F; }
 .vnode.today .dot { background:#DFF0E9; border-color:#177E6B; color:#177E6B; box-shadow:0 0 0 7px rgba(23,126,107,.15); animation:dotBreath 1.8s ease-in-out infinite; }
@@ -154,8 +163,6 @@ button:active { transform: scale(.95); }
 .stat.flame b { color:#E67E22; animation:flicker .7s infinite alternate; display:inline-block; }
 @keyframes flicker { from { transform:scale(1); } to { transform:scale(1.12); } }
 .svgmap { width:100%; height:auto; display:block; margin:6px 0; }
-.mapnode { cursor:pointer; }
-.mapnode.locked { opacity:.38; cursor:default; }
 .mapnode .halo { opacity:0; transform-origin:center; transform-box:fill-box; }
 .mapnode.today .halo { animation:breath 1.6s ease-in-out infinite; }
 @keyframes breath { 0%,100% { opacity:.2; transform:scale(1); } 50% { opacity:.75; transform:scale(1.3); } }
@@ -725,6 +732,7 @@ function renderStart(root, onDone){
 
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
+const SVG_POS = [[70,80],[230,80],[390,80],[550,80],[550,250],[390,250],[230,250]];
 
 function renderMap(root, go){
   const ver = V();
@@ -732,6 +740,20 @@ function renderMap(root, go){
   const due = dueReviews();
   const tasks = todayTasks();
   const collected = lessons().filter(x=>S.done[x.d]).length;
+  const svgNodes = lessons().map(x=>{
+    const [px,py] = SVG_POS[x.d-1];
+    const st = S.done[x.d];
+    const cls = st ? 'done' : (x.d<=cd ? 'today' : 'locked');
+    const fill = st ? '#DFF0E9' : (x.d<=cd ? '#fff' : '#DDEBE4');
+    const stroke = st ? '#1F8A6F' : (x.d<=cd ? '#177E6B' : '#9FB8AE');
+    return `<g class="mapnode ${cls}" data-d="${x.d}">
+      ${x.d===cd ? `<circle cx="${px}" cy="${py}" r="42" fill="#177E6B" opacity=".14"/>` : ''}
+      <circle cx="${px}" cy="${py}" r="31" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+      <text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="${st?'#1F8A6F':'#177E6B'}">${st?'✓':x.d}</text>
+      <text x="${px}" y="${py+52}" text-anchor="middle" font-size="14" fill="#2F4038">${x.t}</text>
+      <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
+    </g>`;
+  }).join('');
   const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
     : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
   const taskCell = (ok,label)=>`<div class="task-cell ${ok?'ok':'todo'}"><b>${ok?'✓ '+label:label}</b>${ok?'已完成':'待完成'}</div>`;
@@ -753,6 +775,10 @@ function renderMap(root, go){
     <div class="task-panel">${taskCell(tasks.learn,'学新关')} ${taskCell(tasks.charge,'给诗灵充能')} ${taskCell(tasks.speak,'朗读挑战')}</div>
     <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
     <h2 class="view-title kai">七天挑战地图</h2>
+    <div class="svgmap-wrap"><svg class="svgmap" viewBox="0 0 720 340">
+      <path d="M 70 80 H 550 Q 592 80 592 122 L 592 208 Q 592 250 550 250 H 230" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
+      ${svgNodes}
+    </svg></div>
     <div class="vmap"><div class="vmap-spine"></div>${nodes}</div>
     <div style="display:flex;gap:3mm;margin:4px 0 8px;">
       <div class="task-cell" style="border:1px solid #E3D7C3;"><b>过关标准</b>递减背出＝3★</div>
@@ -1193,18 +1219,12 @@ function renderSettings(root, go){
     const ds = addDays(S.start, x.d-1);
     return `<label class="rest-row"><input type="checkbox" data-rd="${ds}" ${S.rest[ds]?'checked':''}> 第${x.d}天</label>`;
   }).join('');
-  const voices = getZhVoices();
-  const voiceOpts = ['<option value="">自动（挑最好听的）</option>']
-    .concat(voices.map(v=>`<option value="${v.name}" ${S.voiceName===v.name?'selected':''}>${v.name}${v.localService?'（本地）':''}</option>`)).join('');
   root.innerHTML = `<h2 class="view-title kai">设置（家长）</h2>
     <div class="card">
       <label class="small">孩子的名字</label><input id="stName" value="${S.name}" style="width:100%;margin:6px 0 14px;">
       <label class="small">开始日期（改了会整体重排日程）</label><input type="date" id="stStart" value="${S.start}" style="width:100%;margin:6px 0 14px;">
-      <label class="small">朗读声音（有「Natural」或「Online」字样的通常好听得多）</label>
-      <div style="display:flex;gap:8px;margin:6px 0 14px;">
-        <select id="stVoice" style="flex:1;">${voiceOpts}</select>
-        <button class="btn ghost mini" id="stVoiceTry">试听</button>
-      </div>
+      <label class="small">朗读：使用内置精选语音（晓晓），无需设置</label>
+      <div style="height:14px;"></div>
       <label class="small">游戏音效（答对叮、过关彩带那些）</label>
       <div style="margin:6px 0 14px;"><label class="rest-row"><input type="checkbox" id="stSfx" ${S.sfxOn!==false?'checked':''}> 开启音效</label></div>
       <label class="small">春节休战日（走亲访友不打断连击）</label><div style="margin:6px 0 14px;">${restChecks}</div>
@@ -1215,13 +1235,9 @@ function renderSettings(root, go){
         <button class="btn ghost" id="stReset" style="color:#B03A2E;border-color:#B03A2E;">清空重开</button>
       </div>
     </div>
-    <div class="small" style="text-align:center;margin-top:10px;">隐私：全部数据只存在本设备，无账号不上传。小提示：用 Edge 浏览器打开，中文「自然语音」比 Chrome 的机械音好听一个档次。</div>`;
-  root.querySelector('#stVoiceTry').onclick = ()=>{
-    speakOnce('床前明月光，疑是地上霜。', root.querySelector('#stVoice').value || null, 0.9);
-  };
+    <div class="small" style="text-align:center;margin-top:10px;">隐私：全部数据只存在本设备，无账号不上传。朗读语音为内置精选版，所有设备听到的都一样。</div>`;
   root.querySelector('#stSave').onclick = ()=>{
     S.name = root.querySelector('#stName').value.trim() || S.name;
-    S.voiceName = root.querySelector('#stVoice').value || null;
     S.sfxOn = root.querySelector('#stSfx').checked;
     const st = root.querySelector('#stStart').value;
     if(st && st !== S.start){

@@ -1,12 +1,17 @@
 // 地图主页：蜿蜒闯关地图（场景感）+ 向导诗灵 + 今日任务面板 + Boss 入口 + 守护符/奖励券
-import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261223e';
-import { showModal, hideModal } from '../app.js?v=20261223e';
-import { sfx } from '../juice.js?v=20261223e';
+import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261223f';
+import { showModal, hideModal } from '../app.js?v=20261223f';
+import { sfx } from '../juice.js?v=20261223f';
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
 const SVG_POS = [[70,80],[230,80],[390,80],[550,80],[550,250],[390,250],[230,250]];
 
-
+export function renderMap(root, go){
+  const ver = V();
+  const cd = curDay();
+  const due = dueReviews();
+  const tasks = todayTasks();
+  const collected = lessons().filter(x=>S.done[x.d]).length;
   const svgNodes = lessons().map(x=>{
     const [px,py] = SVG_POS[x.d-1];
     const st = S.done[x.d];
@@ -21,13 +26,6 @@ const SVG_POS = [[70,80],[230,80],[390,80],[550,80],[550,250],[390,250],[230,250
       <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
     </g>`;
   }).join('');
-
-export function renderMap(root, go){
-  const ver = V();
-  const cd = curDay();
-  const due = dueReviews();
-  const tasks = todayTasks();
-  const collected = lessons().filter(x=>S.done[x.d]).length;
   const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
     : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
   const taskCell = (ok,label)=>`<div class="task-cell ${ok?'ok':'todo'}"><b>${ok?'✓ '+label:label}</b>${ok?'已完成':'待完成'}</div>`;

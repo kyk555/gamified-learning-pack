@@ -1,6 +1,6 @@
 // 开局：选版本 · 名字 · 起始日期（选中态强化 + 行内提示，不用 alert）
-import { VERSIONS } from '../../data/index.js?v=20261223e';
-import { startNew, todayStr } from '../engine.js?v=20261223e';
+import { VERSIONS } from '../../data/index.js?v=20261223f';
+import { startNew, todayStr } from '../engine.js?v=20261223f';
 
 export function renderStart(root, onDone){
   const rows = Object.values(VERSIONS).map(v=>`
