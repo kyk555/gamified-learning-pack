@@ -1,8 +1,8 @@
 // 每日关卡：学（听读跟读）→ 练（交互题）→ 测（提示递减背诵+家长验收盖章）
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261223f';
-import { playPoem, stopSpeak } from '../tts.js?v=20261223f';
-import { stripTags } from '../dom.js?v=20261223f';
-import { sfx, floatStar, confetti } from '../juice.js?v=20261223f';
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261223g';
+import { playPoem, stopSpeak } from '../tts.js?v=20261223g';
+import { stripTags } from '../dom.js?v=20261223g';
+import { sfx, floatStar, confetti } from '../juice.js?v=20261223g';
 
 let cur = null, step = 1, gateMode = null;
 let drillState = [];   // 每题是否完成
@@ -57,8 +57,9 @@ function bindLearn(B, root, go){
   B.querySelector('#btnTTS').onclick = ()=>{
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
     const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
-    const ok = playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls);
-    if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
+      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    });
   };
 }
 /* —— 练 —— */
@@ -173,9 +174,12 @@ function bindRecite(B, go){
     sfx('stamp'); confetti(70);
     setTimeout(()=>sfx('collect'), 400);
     B.querySelector('#stampArea').innerHTML = `
-      <div style="text-align:center;font-size:34px;">✅</div>
-      <div style="text-align:center;color:#3E7C4F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
-      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
+      <div style="text-align:center;font-size:28px;margin-bottom:6px;">✅ 家长已验收 · ${'★'.repeat(got)}</div>
+      <div class="flip-wrap"><div class="flip-card" style="--rar:${cur.rare>=3?'#D4A017':(cur.rare===2?'#5F74B0':'#1F8A6F')}">
+        <div class="face back">❓</div>
+        <div class="face front"><span class="e">${cur.emo}</span><span class="n">${cur.spirit}</span><span class="r">${'★'.repeat(cur.rare)} ${cur.rare>=3?'传说':''}</span><span class="small">${cur.t} · ${cur.a}</span></div>
+      </div></div>
+      <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnDone">收下诗灵 →</button></div>`;
     B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
   };
 }

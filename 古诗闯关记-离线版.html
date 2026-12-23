@@ -13,7 +13,7 @@
 * { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 [hidden] { display:none !important; }
 body { font-family:"Microsoft YaHei","微软雅黑",sans-serif; color:#2F4038; background:#D8E8E0; }
-#app { max-width:760px; margin:0 auto; min-height:100vh; background:#F2F8F5; padding:14px 16px 60px; box-shadow:0 0 24px rgba(46,94,74,.10); }
+#app { max-width:760px; margin:0 auto; min-height:100vh; background:rgba(248,252,250,.66); padding:14px 16px 60px; box-shadow:0 0 28px rgba(46,94,74,.14); }
 .kai { font-family:"KaiTi","楷体","STKaiti",serif; }
 h1,h2,h3 { color:#177E6B; }
 button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; }
@@ -135,6 +135,32 @@ input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; b
 .svgmap { width:100%; height:auto; display:block; }
 .mapnode { cursor:pointer; }
 .mapnode.locked { opacity:.4; cursor:default; }
+
+
+/* ===== 诗境世界场景层：天空/远山/流云/地面雾 ===== */
+.scene { position:fixed; inset:0; z-index:-1; overflow:hidden; }
+.scene .sky { position:absolute; inset:0; transition:background 1.2s ease; }
+.scene .hills { position:absolute; left:0; right:0; bottom:0; width:100%; height:36%; }
+.scene .hills path { transition:fill 1.2s ease; }
+.scene .mist { position:absolute; left:0; right:0; bottom:0; height:24%; background:linear-gradient(transparent, rgba(255,255,255,.5)); }
+.scene .cloud { position:absolute; background:rgba(255,255,255,.8); border-radius:999px; filter:blur(7px); }
+.scene .c1 { width:220px; height:60px; top:12%; animation:drift 80s linear infinite; }
+.scene .c2 { width:150px; height:44px; top:26%; animation:drift 110s linear infinite reverse; }
+.scene .c3 { width:280px; height:74px; top:5%; animation:drift 140s linear infinite; }
+@keyframes drift { from { transform:translateX(-30vw); } to { transform:translateX(115vw); } }
+.meeple { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50% 50% 42% 42%; background:var(--av,#177E6B); color:#fff; font-size:19px; box-shadow:0 2px 8px rgba(0,0,0,.22), inset 0 -4px 0 rgba(0,0,0,.12); animation:meepleBob 1.6s ease-in-out infinite; }
+@keyframes meepleBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+.vnode.today .meeple, .mapnode.today .meeple-svg { position:absolute; }
+.vnode.today .meeple { left:50%; top:-26px; transform:translateX(-50%); }
+.flip-wrap { perspective:900px; display:flex; justify-content:center; }
+.flip-card { width:150px; height:190px; border-radius:16px; transform-style:preserve-3d; animation:flipIn .75s ease forwards; position:relative; }
+.flip-card .face { position:absolute; inset:0; border-radius:16px; backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.flip-card .back { background:linear-gradient(145deg,#2F6E5C,#1C4F41); color:#CFE9DF; font-size:30px; }
+.flip-card .front { transform:rotateY(180deg); background:#fff; border:3px solid var(--rar,#1F8A6F); box-shadow:0 0 26px var(--rar,#1F8A6F); }
+.flip-card .front .e { font-size:52px; }
+.flip-card .front .n { font-weight:bold; color:#2F4038; }
+.flip-card .front .r { color:#D4A017; font-size:14px; letter-spacing:2px; }
+@keyframes flipIn { 0% { transform:rotateY(180deg) scale(.6); opacity:0; } 55% { opacity:1; } 100% { transform:rotateY(360deg) scale(1); opacity:1; } }
 
 /* ===== 竖向闯关地图（圆点锁定中轴，卡片左右等宽交替） ===== */
 .vmap { position:relative; max-width:560px; margin:10px auto 6px; padding:6px 0 12px; }
@@ -528,10 +554,14 @@ let currentAudio = null;
 
 function isSpeaking(){ return speaking; }
 
-/* 检测预生成音频是否可用（启动时调用；Audio 探测对 file:// 离线版同样有效） */
-async function detectAudioMode(ver){
-  audioMode = await probeAudio(`audio/${ver}/d1-l0.mp3`) ? 'audio' : 'tts';
-  return audioMode;
+/* 检测预生成音频是否可用（启动时调用；Audio 探测对 file:// 离线版同样有效）；promise 化消除竞态 */
+let detectPromise = null;
+function detectAudioMode(ver){
+  if(!detectPromise) detectPromise = (async () => {
+    audioMode = await probeAudio(`audio/${ver}/d1-l0.mp3`) ? 'audio' : 'tts';
+    return audioMode;
+  })();
+  return detectPromise;
 }
 function probeAudio(url){
   return new Promise(res => {
@@ -560,7 +590,7 @@ function playFiles(lineEls, urls){
     if(lineEls[i]) lineEls[i].classList.add('cur');
     currentAudio.src = urls[i];
     currentAudio.onended = () => { i++; next(); };
-    currentAudio.onerror = () => { speaking = false; };
+    currentAudio.onerror = () => { i++; next(); };
     currentAudio.play().catch(()=>{ speaking = false; });
   };
   next();
@@ -603,7 +633,8 @@ function speakOnce(text, voiceName=null, rate=1){
 }
 
 /* —— 统一入口：音频优先，TTS 兜底 —— */
-function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+  await Promise.race([detectPromise || Promise.resolve(), new Promise(r=>setTimeout(r,4000))]);
   if(urls && audioMode === 'audio') return playFiles(lineEls, urls);
   if(!('speechSynthesis' in window)) return false;
   stopSpeak();
@@ -691,13 +722,26 @@ function renderStart(root, onDone){
     <div class="logo kai" style="font-family:'KaiTi','楷体',serif;font-size:44px;letter-spacing:8px;color:#177E6B;text-align:center;">古诗闯关记</div>
     <div style="text-align:center;color:#7A6A5B;letter-spacing:3px;margin:8px 0 20px;">7 天 · 7 首 · 在线闯关版</div>
     <div class="ver-row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">${rows}</div>
+    <div style="text-align:center;margin:16px 0 4px;font-size:14px;color:#2F4038;">选择你的小侠</div>
+    <div class="av-row" style="display:flex;gap:14px;justify-content:center;margin:8px 0 4px;">
+      ${[['#177E6B','青'],['#B03A2E','朱'],['#C9A04B','金'],['#5F74B0','黛']].map((a,i)=>`
+        <button class="av-pick" data-av="${a[0]}" style="width:54px;height:54px;border-radius:50% 50% 42% 42%;background:${a[0]};color:#fff;font-size:26px;border:3px solid ${i===0?a[0]:'#D6E5DD'};cursor:pointer;display:flex;align-items:center;justify-content:center;">🧒</button>`).join('')}
+    </div>
+    <div id="avName" style="text-align:center;font-size:12px;color:#7A938A;margin-bottom:6px;">青小侠</div>
     <div class="form-row" style="max-width:360px;margin:10px auto;"><label>孩子的名字（写进证书）</label><input id="inName" placeholder="小侠的名字" style="width:100%;"></div>
     <div class="form-row" style="max-width:360px;margin:10px auto;"><label>开始日期（第 1 天 = 这一天）</label><input type="date" id="inStart" value="${todayStr()}" style="width:100%;"></div>
     <div id="startHint" style="min-height:20px;text-align:center;font-size:13px;color:#B03A2E;"></div>
     <div style="text-align:center;margin-top:6px;"><button class="btn" id="btnStart" style="padding:12px 40px;font-size:17px;">开 始 闯 关</button></div>
     <div class="small" style="text-align:center;margin-top:14px;">数据只存在这台设备上，无账号不上传 · 支持手机/平板/电脑<br>微信内打开卡住？点右上角「...」选「在浏览器打开」</div>
   </div>`;
-  let pick = null;
+  let pick = null; let avatar = '#177E6B'; let avName = '青小侠';
+  const AV_NAMES = {'#177E6B':'青小侠','#B03A2E':'朱小侠','#C9A04B':'金小侠','#5F74B0':'黛小侠'};
+  root.querySelectorAll('.av-pick').forEach(el=>el.onclick = ()=>{
+    root.querySelectorAll('.av-pick').forEach(x=>x.style.borderColor = '#D6E5DD');
+    el.style.borderColor = '#2F4038';
+    avatar = el.dataset.av; avName = AV_NAMES[avatar];
+    const nm = root.querySelector('#avName'); if(nm) nm.textContent = avName;
+  });
   root.querySelectorAll('.ver-pick').forEach(el=>el.onclick = ()=>{
     root.querySelectorAll('.ver-pick').forEach(x=>{
       x.classList.remove('sel');
@@ -720,8 +764,16 @@ function renderStart(root, onDone){
     }
     const nm = root.querySelector('#inName').value.trim() || '小诗侠';
     const st = root.querySelector('#inStart').value || todayStr();
-    startNew({ ver:pick, name:nm, start:st });
-    onDone();
+    startNew({ ver:pick, name:nm, start:st, avatar });
+    // 启程仪式：全屏揭幕 1.4s
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(' + avatar + ', #2F4038);color:#fff;font-size:20px;letter-spacing:4px;opacity:0;transition:opacity .4s;';
+    ov.innerHTML = '<div class="meeple" style="--av:' + avatar + ';width:88px;height:88px;font-size:46px;background:rgba(255,255,255,.18);">🧒</div><div style="font-family:KaiTi,楷体,serif;font-size:34px;letter-spacing:8px;">' + nm + '，启程！</div><div style="font-size:14px;opacity:.85;">诗境大陆 · 七日征程</div>';
+    document.body.appendChild(ov);
+    requestAnimationFrame(()=>{ ov.style.opacity = 1; });
+    setTimeout(()=>{ ov.style.opacity = 0; }, 1200);
+    setTimeout(()=>{ ov.remove(); onDone(); }, 1600);
+    return;
   };
 }
 
@@ -754,6 +806,7 @@ function renderMap(root, go){
       <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
     </g>`;
   }).join('');
+  root.querySelectorAll('.vmap, .svgmap-wrap').forEach(el=>el.setAttribute('data-region', regionOf(cd)));
   const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
     : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
   const taskCell = (ok,label)=>`<div class="task-cell ${ok?'ok':'todo'}"><b>${ok?'✓ '+label:label}</b>${ok?'已完成':'待完成'}</div>`;
@@ -794,7 +847,9 @@ function renderMap(root, go){
       <button class="btn ghost mini" id="btnCoupon">🎁 奖励券（10 诗星兑换）</button>
     </div>`;
 
-  root.querySelectorAll('.mapnode').forEach(el=>el.onclick=()=>{
+  const meepleHTML = `<div class="meeple" style="--av:${S.avatar||'#177E6B'}">🧒</div>`;
+  root.querySelectorAll('.vnode.today').forEach(el=>{ el.insertAdjacentHTML('beforeend', meepleHTML); });
+  root.querySelectorAll('.mapnode, .vnode').forEach(el=>el.onclick=()=>{
     const d = +el.dataset.d;
     if(d<=cd){ sfx('click'); go('lesson', d); } else alert('还没解锁，到那天再来！');
   });
@@ -883,8 +938,9 @@ function bindLearn(B, root, go){
   B.querySelector('#btnTTS').onclick = ()=>{
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
     const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
-    const ok = playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls);
-    if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
+      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    });
   };
 }
 /* —— 练 —— */
@@ -999,9 +1055,12 @@ function bindRecite(B, go){
     sfx('stamp'); confetti(70);
     setTimeout(()=>sfx('collect'), 400);
     B.querySelector('#stampArea').innerHTML = `
-      <div style="text-align:center;font-size:34px;">✅</div>
-      <div style="text-align:center;color:#3E7C4F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
-      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
+      <div style="text-align:center;font-size:28px;margin-bottom:6px;">✅ 家长已验收 · ${'★'.repeat(got)}</div>
+      <div class="flip-wrap"><div class="flip-card" style="--rar:${cur.rare>=3?'#D4A017':(cur.rare===2?'#5F74B0':'#1F8A6F')}">
+        <div class="face back">❓</div>
+        <div class="face front"><span class="e">${cur.emo}</span><span class="n">${cur.spirit}</span><span class="r">${'★'.repeat(cur.rare)} ${cur.rare>=3?'传说':''}</span><span class="small">${cur.t} · ${cur.a}</span></div>
+      </div></div>
+      <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnDone">收下诗灵 →</button></div>`;
     B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
   };
 }
@@ -1272,6 +1331,7 @@ function renderSettings(root, go){
 
 
 
+
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');
 const ovPanel = document.getElementById('ovPanel');
@@ -1312,6 +1372,7 @@ function renderHd(){
   document.querySelectorAll('#hd [data-go]').forEach(b=>{ b.onclick = ()=>go(b.dataset.go); });
 }
 function enterMain(){
+  ensureScene(); setRegion(regionOf(curDay()));
   document.getElementById('hd').hidden = false;
   renderHd();
   go('map');
@@ -1343,6 +1404,7 @@ function dailyReport(){
 }
 
 /* 启动 */
+ensureScene(); setRegion('w1');
 const bootFb = document.getElementById('boot-fallback');
 if(bootFb) bootFb.remove();
 const existing = init();

@@ -1,7 +1,7 @@
 // 地图主页：蜿蜒闯关地图（场景感）+ 向导诗灵 + 今日任务面板 + Boss 入口 + 守护符/奖励券
-import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261223f';
-import { showModal, hideModal } from '../app.js?v=20261223f';
-import { sfx } from '../juice.js?v=20261223f';
+import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261223g';
+import { showModal, hideModal } from '../app.js?v=20261223g';
+import { sfx } from '../juice.js?v=20261223g';
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
 const SVG_POS = [[70,80],[230,80],[390,80],[550,80],[550,250],[390,250],[230,250]];
@@ -26,6 +26,7 @@ export function renderMap(root, go){
       <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
     </g>`;
   }).join('');
+  root.querySelectorAll('.vmap, .svgmap-wrap').forEach(el=>el.setAttribute('data-region', regionOf(cd)));
   const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
     : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
   const taskCell = (ok,label)=>`<div class="task-cell ${ok?'ok':'todo'}"><b>${ok?'✓ '+label:label}</b>${ok?'已完成':'待完成'}</div>`;
@@ -66,7 +67,9 @@ export function renderMap(root, go){
       <button class="btn ghost mini" id="btnCoupon">🎁 奖励券（10 诗星兑换）</button>
     </div>`;
 
-  root.querySelectorAll('.mapnode').forEach(el=>el.onclick=()=>{
+  const meepleHTML = `<div class="meeple" style="--av:${S.avatar||'#177E6B'}">🧒</div>`;
+  root.querySelectorAll('.vnode.today').forEach(el=>{ el.insertAdjacentHTML('beforeend', meepleHTML); });
+  root.querySelectorAll('.mapnode, .vnode').forEach(el=>el.onclick=()=>{
     const d = +el.dataset.d;
     if(d<=cd){ sfx('click'); go('lesson', d); } else alert('还没解锁，到那天再来！');
   });

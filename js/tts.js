@@ -1,6 +1,6 @@
 // 听读模块：优先播放预生成的神经语音 MP3（audio/<版本>/d<N>-l<i>.mp3），逐句高亮；
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
-import { stripTags } from './dom.js?v=20261223f';
+import { stripTags } from './dom.js?v=20261223g';
 
 let speaking = false;
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
@@ -8,10 +8,14 @@ let currentAudio = null;
 
 export function isSpeaking(){ return speaking; }
 
-/* 检测预生成音频是否可用（启动时调用；Audio 探测对 file:// 离线版同样有效） */
-export async function detectAudioMode(ver){
-  audioMode = await probeAudio(`audio/${ver}/d1-l0.mp3`) ? 'audio' : 'tts';
-  return audioMode;
+/* 检测预生成音频是否可用（启动时调用；Audio 探测对 file:// 离线版同样有效）；promise 化消除竞态 */
+let detectPromise = null;
+export function detectAudioMode(ver){
+  if(!detectPromise) detectPromise = (async () => {
+    audioMode = await probeAudio(`audio/${ver}/d1-l0.mp3`) ? 'audio' : 'tts';
+    return audioMode;
+  })();
+  return detectPromise;
 }
 function probeAudio(url){
   return new Promise(res => {
@@ -40,7 +44,7 @@ function playFiles(lineEls, urls){
     if(lineEls[i]) lineEls[i].classList.add('cur');
     currentAudio.src = urls[i];
     currentAudio.onended = () => { i++; next(); };
-    currentAudio.onerror = () => { speaking = false; };
+    currentAudio.onerror = () => { i++; next(); };
     currentAudio.play().catch(()=>{ speaking = false; });
   };
   next();
@@ -83,7 +87,8 @@ export function speakOnce(text, voiceName=null, rate=1){
 }
 
 /* —— 统一入口：音频优先，TTS 兜底 —— */
-export function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+export async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+  await Promise.race([detectPromise || Promise.resolve(), new Promise(r=>setTimeout(r,4000))]);
   if(urls && audioMode === 'audio') return playFiles(lineEls, urls);
   if(!('speechSynthesis' in window)) return false;
   stopSpeak();

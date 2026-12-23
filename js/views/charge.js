@@ -1,8 +1,8 @@
 // 充能站：到期复习（D+1/D+3）逐个充能；诗灵按充能次数点亮→金色
-import { S, V, byDay, lessons, dueReviews, chargeDone, markChargeAll } from '../engine.js?v=20261223f';
-import { dailyReport } from '../app.js?v=20261223f';
-import { renderReciteInline } from './lesson-inline.js?v=20261223f';
-import { sfx, confetti } from '../juice.js?v=20261223f';
+import { S, V, byDay, lessons, dueReviews, chargeDone, markChargeAll } from '../engine.js?v=20261223g';
+import { dailyReport } from '../app.js?v=20261223g';
+import { renderReciteInline } from './lesson-inline.js?v=20261223g';
+import { sfx, confetti } from '../juice.js?v=20261223g';
 
 export function renderCharge(root, go){
   const due = dueReviews();

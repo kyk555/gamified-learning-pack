@@ -1,14 +1,15 @@
 // 入口：路由 + 头部 + 日报结算 + 向导诗灵
-import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=20261223f';
-import { detectAudioMode } from './tts.js?v=20261223f';
-import { renderStart } from './views/start.js?v=20261223f';
-import { renderMap } from './views/map.js?v=20261223f';
-import { renderLesson } from './views/lesson.js?v=20261223f';
-import { renderCharge } from './views/charge.js?v=20261223f';
-import { renderGallery } from './views/gallery.js?v=20261223f';
-import { renderBoss } from './views/boss.js?v=20261223f';
-import { renderWeek } from './views/week.js?v=20261223f';
-import { renderSettings } from './views/settings.js?v=20261223f';
+import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=20261223g';
+import { detectAudioMode } from './tts.js?v=20261223g';
+import { ensureScene, setRegion, regionOf } from './scene.js?v=20261223g';
+import { renderStart } from './views/start.js?v=20261223g';
+import { renderMap } from './views/map.js?v=20261223g';
+import { renderLesson } from './views/lesson.js?v=20261223g';
+import { renderCharge } from './views/charge.js?v=20261223g';
+import { renderGallery } from './views/gallery.js?v=20261223g';
+import { renderBoss } from './views/boss.js?v=20261223g';
+import { renderWeek } from './views/week.js?v=20261223g';
+import { renderSettings } from './views/settings.js?v=20261223g';
 
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');
@@ -50,6 +51,7 @@ function renderHd(){
   document.querySelectorAll('#hd [data-go]').forEach(b=>{ b.onclick = ()=>go(b.dataset.go); });
 }
 function enterMain(){
+  ensureScene(); setRegion(regionOf(curDay()));
   document.getElementById('hd').hidden = false;
   renderHd();
   go('map');
@@ -81,6 +83,7 @@ export function dailyReport(){
 }
 
 /* 启动 */
+ensureScene(); setRegion('w1');
 const bootFb = document.getElementById('boot-fallback');
 if(bootFb) bootFb.remove();
 const existing = init();
