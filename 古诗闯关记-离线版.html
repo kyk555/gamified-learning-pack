@@ -983,7 +983,7 @@ function headHTML(){
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
 function viewLearn(){
   const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
-  const band = `<div class="poem-scene" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
+  const band = `<div class="poem-scene" data-part="${scKey.part}" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
     <span class="ps-big">${scKey.big}</span>
     <div class="ps-title"><div class="poem-title">${cur.t.split('').join('　')}</div>
     <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
