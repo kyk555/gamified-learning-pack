@@ -1,0 +1,129 @@
+/* 古诗闯关记 · 设计系统：米纸底 + 印章红 + 楷体诗 */
+@page { size: A4; margin: 10mm; }
+* { margin:0; padding:0; box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+[hidden] { display:none !important; }
+body { font-family:"Microsoft YaHei","微软雅黑",sans-serif; color:#3A3430; background:#EFE9DD; }
+#app { max-width:760px; margin:0 auto; min-height:100vh; background:#FBF7EE; padding:14px 16px 60px; }
+.kai { font-family:"KaiTi","楷体","STKaiti",serif; }
+h1,h2,h3 { color:#B03A2E; }
+button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; }
+.btn { background:#B03A2E; color:#fff; padding:10px 18px; font-size:15px; }
+.btn.ghost { background:#fff; color:#B03A2E; border:1.5px solid #B03A2E; }
+.btn.mini { padding:6px 12px; font-size:13px; }
+.btn:disabled { opacity:.4; cursor:default; }
+.card { background:#fff; border-radius:12px; padding:14px 16px; margin:10px 0; }
+.small { font-size:12px; color:#8C7B6B; }
+input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; border:1.5px solid #D9C6A5; border-radius:8px; background:#fff; }
+
+/* 头部 */
+#hd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0 12px; border-bottom:2px dashed #D9C6A5; }
+#hd .who { font-weight:bold; }
+#hd .stat { background:#fff; border-radius:999px; padding:4px 12px; font-size:13px; }
+#hd .stat b { color:#B03A2E; }
+#hd .sp { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+.view-title { margin:16px 0 6px; }
+
+/* 向导诗灵 + 任务面板 */
+.guide-bar { display:flex; align-items:center; gap:10px; background:#F3EAD9; border-radius:12px; padding:10px 14px; margin:12px 0; }
+.guide-bar .g-emo { font-size:26px; }
+.task-panel { display:flex; gap:8px; margin:10px 0; }
+.task-cell { flex:1; background:#fff; border-radius:12px; padding:10px 12px; font-size:13px; text-align:center; }
+.task-cell b { display:block; font-size:14px; margin-bottom:3px; }
+.task-cell.ok { border:2px solid #3E7C4F; color:#3E7C4F; }
+.task-cell.todo { border:2px dashed #D9C6A5; }
+
+/* 地图 */
+.map-note { background:#F9EFE4; border-radius:10px; padding:8px 12px; font-size:13px; color:#B03A2E; margin:10px 0; }
+.day-grid { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.day-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:12px; padding:12px 14px; cursor:pointer; border:2px solid transparent; }
+.day-card.today { border-color:#B03A2E; background:#FDF0E3; }
+.day-card.locked { opacity:.45; cursor:default; }
+.day-card .no { width:44px; height:44px; border-radius:50%; background:#B03A2E; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; flex:none; }
+.day-card.done .no { background:#3E7C4F; }
+.day-card.locked .no { background:#B9AC98; }
+.day-card .t { flex:1; }
+.day-card .t b { font-size:16px; }
+.day-card .t .small { margin-top:2px; }
+.day-card .st { font-size:13px; color:#B03A2E; }
+
+/* 诗卡 */
+.poem-box { background:#fff; border-radius:12px; padding:14px 12px; text-align:center; margin:10px 0; }
+.poem-title { font-family:"KaiTi","楷体",serif; font-size:24px; letter-spacing:4px; }
+.poem-author { font-size:12px; color:#8C7B6B; margin:6px 0 10px; }
+.poem-line { font-family:"KaiTi","楷体",serif; font-size:20px; line-height:2; letter-spacing:1px; transition:opacity .3s; }
+.poem-line rt { font-size:10px; color:#B03A2E; font-family:"Microsoft YaHei",sans-serif; }
+.poem-line.cur { background:#FDF0E3; border-radius:8px; }
+.masked .poem-line { color:transparent; background:repeating-linear-gradient(45deg,#F0E6D6,#F0E6D6 8px,#EFE3CF 8px,#EFE3CF 16px); border-radius:8px; }
+.masked .poem-line rt { visibility:hidden; }
+.hint-first .poem-line .hd0 { color:#B03A2E; }
+.steps { display:flex; gap:6px; margin:14px 0 8px; }
+.step-tab { flex:1; text-align:center; padding:8px 4px; background:#fff; border-radius:10px; font-size:13px; color:#9B9086; }
+.step-tab.on { background:#B03A2E; color:#fff; font-weight:bold; }
+.step-tab.ok::after { content:" ✓"; color:#3E7C4F; }
+.step-tab.on.ok::after { color:#fff; }
+.drill-q { margin:8px 0; font-size:15px; line-height:1.9; }
+.drill-q input { width:90px; text-align:center; font-family:"KaiTi","楷体",serif; font-size:17px; }
+.drill-ok { color:#3E7C4F; font-weight:bold; }
+.drill-no { color:#B03A2E; font-weight:bold; }
+.opt-btn { display:inline-block; border:2px solid #D9C6A5; background:#fff; border-radius:10px; padding:6px 18px; margin:4px 6px; font-family:"KaiTi","楷体",serif; font-size:18px; }
+.opt-btn.right { border-color:#3E7C4F; background:#EAF4EC; }
+.opt-btn.wrong { border-color:#B03A2E; background:#FBEAE7; }
+.gate-btns { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.gate-btn { flex:1; min-width:120px; background:#fff; border:2px solid #D9C6A5; border-radius:10px; padding:10px 8px; font-size:14px; }
+.gate-btn.sel { border-color:#B03A2E; background:#FDF0E3; color:#B03A2E; font-weight:bold; }
+
+/* 充能 */
+.chg-card { display:flex; align-items:center; gap:12px; background:#fff; border-radius:12px; padding:12px; margin:8px 0; }
+.chg-emo { font-size:30px; filter:grayscale(1) opacity(.45); transition:.4s; }
+.chg-emo.lit { filter:none; }
+.chg-emo.gold { filter:none; }
+
+/* 图鉴 */
+.gal-grid { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:12px; }
+.gal-cell { width:104px; text-align:center; background:#fff; border-radius:12px; padding:12px 6px; }
+.gal-cell .e { font-size:36px; filter:grayscale(1) opacity(.3); }
+.gal-cell.got .e { filter:none; }
+.gal-cell.g3 .e::after { content:"✨"; font-size:14px; }
+.gal-cell .n { font-size:12px; color:#7A6A5B; margin-top:4px; }
+
+/* Boss / 周报 / 券 */
+.boss-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border-radius:10px; padding:8px 12px; margin:6px 0; }
+.boss-row b { width:110px; }
+.boss-row .pick { flex:1; display:flex; gap:6px; flex-wrap:wrap; }
+.rest-row { display:inline-block; margin:4px 8px; font-size:14px; }
+.coupon-card { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:12px; margin:8px 0; border:1.5px dashed #B03A2E; }
+.wk-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; background:#fff; border-radius:12px; overflow:hidden; }
+.wk-table th,.wk-table td { border:1px solid #E3D7C3; padding:7px 6px; text-align:center; }
+.wk-table th { background:#F3EAD9; }
+
+/* overlay */
+#overlay { position:fixed; inset:0; background:rgba(58,52,48,.55); display:flex; align-items:center; justify-content:center; z-index:99; }
+#overlay .panel { background:#FBF7EE; border-radius:16px; padding:24px 26px; text-align:center; max-width:400px; width:88%; max-height:86vh; overflow:auto; }
+#overlay .big { font-size:40px; }
+
+/* 打印：只出证书 */
+#cert-print { display:none; }
+@media print {
+  body { background:#fff; }
+  #app > *:not(#view), #hd, .noprint { display:none !important; }
+  #cert-print { display:block; border:3px double #B03A2E; border-radius:14px; padding:24px; text-align:center; background:#fff; }
+}
+#cert-print h2 { font-family:"KaiTi","楷体",serif; font-size:34px; letter-spacing:10px; margin:10px 0 4px; }
+#cert-print .body { font-family:"KaiTi","楷体",serif; font-size:15px; line-height:2.1; margin-top:14px; }
+#cert-print .slot { display:inline-block; min-width:120px; border-bottom:1.5px solid #3A3430; }
+
+/* ===== Juice 层：音效配动效 ===== */
+button { transition: transform .08s ease; }
+button:active { transform: scale(.95); }
+.float-star { position:fixed; z-index:200; font-size:20px; font-weight:bold; color:#D4A017; pointer-events:none; animation:floatUp .85s ease-out forwards; text-shadow:0 1px 2px rgba(0,0,0,.15); }
+@keyframes floatUp { from { transform:translateY(0); opacity:1; } to { transform:translateY(-56px); opacity:0; } }
+.confetti-p { position:fixed; top:-16px; z-index:200; pointer-events:none; border-radius:2px; animation:confettiFall linear forwards; }
+@keyframes confettiFall { to { transform:translateY(112vh) rotate(720deg); } }
+.stat.flame b { color:#E67E22; animation:flicker .7s infinite alternate; display:inline-block; }
+@keyframes flicker { from { transform:scale(1); } to { transform:scale(1.12); } }
+.svgmap { width:100%; height:auto; display:block; margin:6px 0; }
+.mapnode { cursor:pointer; }
+.mapnode.locked { opacity:.38; cursor:default; }
+.mapnode .halo { opacity:0; transform-origin:center; transform-box:fill-box; }
+.mapnode.today .halo { animation:breath 1.6s ease-in-out infinite; }
+@keyframes breath { 0%,100% { opacity:.2; transform:scale(1); } 50% { opacity:.75; transform:scale(1.3); } }

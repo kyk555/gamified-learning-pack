@@ -1,0 +1,9 @@
+{
+  "name": "古诗闯关记",
+  "short_name": "古诗闯关",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF7EE",
+  "theme_color": "#B03A2E",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
