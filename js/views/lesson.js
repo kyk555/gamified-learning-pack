@@ -1,12 +1,13 @@
-// 每日关卡：学（听读跟读）→ 练（交互题）→ 测（提示递减背诵+家长验收盖章）
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261224b';
-import { playPoem, stopSpeak } from '../tts.js?v=20261224b';
-import { stripTags } from '../dom.js?v=20261224b';
-import { sfx, floatStar, confetti } from '../juice.js?v=20261224b';
+// 学练测视图：学（听读跟读）→ 练（过关小题）→ 测（提示递减背诵验收）
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261224d';
+import { playPoem, stopSpeak } from '../tts.js?v=20261224d';
+import { stripTags } from '../dom.js?v=20261224d';
+import { sfx, floatStar, confetti } from '../juice.js?v=20261224d';
+import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=20261224d';
 
 let cur = null, step = 1, gateMode = null;
-let drillState = [];   // 每题是否完成
-let blankOK = {};      // 填空题：i -> 已答对的空下标集合
+let drillState = [];
+let blankOK = {};
 
 export function renderLesson(root, go, d){
   cur = byDay(d); step = 1; gateMode = null;
@@ -29,10 +30,8 @@ function setStep(n, root, go){
     t.classList.toggle('ok', +t.dataset.s < n);
   });
   const B = root.querySelector('#lessonBody');
+  stopSpeak();
   if(n===1){ B.innerHTML = viewLearn(); bindLearn(B, root, go); }
-  // 诗境氛围带（含步骤1的视觉锚点）
-  const sc = B.querySelector('.poem-scene');
-  if(sc) spawnParticles(sc);
   if(n===2){ B.innerHTML = viewDrill(); bindDrill(B, go); }
   if(n===3){ B.innerHTML = viewRecite(); bindRecite(B, go); }
 }
@@ -40,26 +39,6 @@ function headHTML(){
   return `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 6px;">
     <span style="background:#177E6B;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;">Day ${cur.d}</span>
     <span class="small">${V().unit}：${cur.spirit} ${cur.emo} · ${'★'.repeat(cur.rare)}</span></div>`;
-}
-function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
-function viewLearn(){
-  const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
-  const band = `<div class="poem-scene" data-part="${scKey.part}" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
-    <span class="ps-big">${scKey.big}</span>
-    <div class="ps-title"><div class="poem-title">${cur.t.split('').join('　')}</div>
-    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
-    <div class="ps-parts"></div>
-  </div>`;
-  return band + `<div class="poem-box" id="poemBox">
-    ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
-    ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}</div>
-    <div style="text-align:center;margin:10px 0;">
-      <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
-      <button class="btn ghost" id="btnStopTTS">停</button>
-    </div>
-    <div class="card"><b style="color:#B03A2E;">这一句是啥意思　</b>${cur.meaning}</div>
-    <div class="card"><b style="color:#B03A2E;">写诗的人　</b>${cur.bio}</div>
-    <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
 }
 function spawnParticles(sc){
   const type = sc.dataset.part;
@@ -72,20 +51,39 @@ function spawnParticles(sc){
     p.style.left = Math.random()*100 + '%';
     p.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
     p.style.animationDuration = (4 + Math.random()*3).toFixed(2) + 's';
-    const s2 = 4 + Math.random()*5;
-    p.style.width = s2 + 'px'; p.style.height = s2 + 'px';
+    const sz = 4 + Math.random()*5;
+    p.style.width = sz + 'px'; p.style.height = sz + 'px';
     sc.appendChild(p);
   }
+}
+/* —— 学 —— */
+function viewLearn(){
+  const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
+  const band = `<div class="poem-scene" data-part="${scKey.part}" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
+    <span class="ps-big">${scKey.big}</span>
+    <div class="ps-title"><div class="poem-title kai">${cur.t.split('').join('　')}</div>
+    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
+    <div class="ps-parts"></div>
+  </div>`;
+  return headHTML() + band + `
+  <div class="poem-box" id="poemBox">
+    ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}
+  </div>
+  <div style="text-align:center;margin:10px 0;">
+    <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
+    <button class="btn ghost" id="btnStopTTS">停</button>
+  </div>
+  <div class="card"><b style="color:#177E6B;">这一句是啥意思　</b>${cur.meaning}</div>
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
+  <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
 }
 function bindLearn(B, root, go){
   B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
   B.querySelector('#btnStopTTS').onclick = stopSpeak;
   B.querySelector('#btnTTS').onclick = ()=>{
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
-    const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
-    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
-      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
-    });
+    const ok = playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName);
+    if(!ok) alert('这台浏览器没有中文朗读声音——跟家长一起大声读 3 遍，效果一样！');
   };
 }
 /* —— 练 —— */
@@ -108,7 +106,7 @@ function viewDrill(){
     return `<div class="drill-q" data-i="${i}">🗣 ${dr.label}<br><button class="btn ghost mini speak-ok" data-i="${i}">完成了 ✓</button></div>`;
   }).join('');
   const allDone = drillState.every(Boolean);
-  return `<div class="card"><b style="color:#B03A2E;">练一练</b><div class="small">选一选/填一填，答对立刻知道；说一说完成打勾就行。</div>${all}
+  return `<div class="card"><b style="color:#177E6B;">练一练</b><div class="small">选一选/填一填，答对立刻知道；说一说完成打勾就行。</div>${all}
     <div style="text-align:center;margin-top:14px;"><button class="btn" id="btnTo3" ${allDone?'':'disabled'}>题目完成 → 去背诵验收</button></div></div>`;
 }
 function bindDrill(B, go){
@@ -137,12 +135,11 @@ function bindDrill(B, go){
       if(inp.value.trim() === dr.ans[k]){
         blankOK[i] = blankOK[i] || new Set();
         blankOK[i].add(k);
-        inp.disabled = true; inp.style.color = '#3E7C4F';
+        inp.disabled = true; inp.style.color = '#1F8A6F';
         sfx('correct');
         const r = inp.getBoundingClientRect();
         floatStar(r.left + r.width/2, r.top);
-        const need = dr.ans.length;
-        const got = blankOK[i].size;
+        const need = dr.ans.length, got = blankOK[i].size;
         fb(inp).innerHTML = got>=need
           ? '<span class="drill-ok">✓ 全对！诗星+1</span>'
           : `<span class="drill-ok">✓ 对了一个（${got}/${need}）</span>`;
@@ -200,12 +197,10 @@ function bindRecite(B, go){
     sfx('stamp'); confetti(70);
     setTimeout(()=>sfx('collect'), 400);
     B.querySelector('#stampArea').innerHTML = `
-      <div style="text-align:center;font-size:28px;margin-bottom:6px;">✅ 家长已验收 · ${'★'.repeat(got)}</div>
-      <div class="flip-wrap"><div class="flip-card" style="--rar:${cur.rare>=3?'#D4A017':(cur.rare===2?'#5F74B0':'#1F8A6F')}">
-        <div class="face back">❓</div>
-        <div class="face front"><span class="e">${cur.emo}</span><span class="n">${cur.spirit}</span><span class="r">${'★'.repeat(cur.rare)} ${cur.rare>=3?'传说':''}</span><span class="small">${cur.t} · ${cur.a}</span></div>
-      </div></div>
-      <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnDone">收下诗灵 →</button></div>`;
+      <div style="text-align:center;font-size:30px;">✅</div>
+      <div style="text-align:center;color:#1F8A6F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
+      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
     B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
   };
 }
+function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
