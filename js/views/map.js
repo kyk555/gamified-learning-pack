@@ -1,7 +1,7 @@
 // 地图主页：蜿蜒闯关地图（场景感）+ 向导诗灵 + 今日任务面板 + Boss 入口 + 守护符/奖励券
-import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js';
-import { showModal, hideModal } from '../app.js';
-import { sfx } from '../juice.js';
+import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261223b';
+import { showModal, hideModal } from '../app.js?v=20261223b';
+import { sfx } from '../juice.js?v=20261223b';
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
 

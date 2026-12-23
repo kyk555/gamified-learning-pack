@@ -1,6 +1,6 @@
 // 核心引擎：状态 · 日程 · 连击/守护符 · 诗星经济 · 充能排程 · 任务面板
-import { loadState, saveState } from './storage.js';
-import { VERSIONS } from '../data/index.js';
+import { loadState, saveState } from './storage.js?v=20261223b';
+import { VERSIONS } from '../data/index.js?v=20261223b';
 
 export let S = null;
 export function save(){ saveState(S); }

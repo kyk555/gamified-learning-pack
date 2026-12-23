@@ -1,8 +1,8 @@
 // 每日关卡：学（听读跟读）→ 练（交互题）→ 测（提示递减背诵+家长验收盖章）
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js';
-import { playPoem, stopSpeak } from '../tts.js';
-import { stripTags } from '../dom.js';
-import { sfx, floatStar, confetti } from '../juice.js';
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=20261223b';
+import { playPoem, stopSpeak } from '../tts.js?v=20261223b';
+import { stripTags } from '../dom.js?v=20261223b';
+import { sfx, floatStar, confetti } from '../juice.js?v=20261223b';
 
 let cur = null, step = 1, gateMode = null;
 let drillState = [];   // 每题是否完成

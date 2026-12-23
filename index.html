@@ -6,7 +6,7 @@
 <title>古诗闯关记 · 在线版</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=20261223a">
+<link rel="stylesheet" href="css/style.css?v=20261223b">
 </head>
 <body>
 <div id="app">
@@ -14,22 +14,21 @@
     正在加载古诗闯关记……<br>
     如果长时间停在这句话：微信内打开请点右上角「...」选「在浏览器打开」；或换手机自带浏览器/Chrome。
   </div>
+  <script>setTimeout(function(){ var f = document.getElementById('boot-fallback'); if(f) f.remove(); }, 2500);</script>
   <header id="hd" hidden>
-    <span class="who" id="hdWho"></span>
-    <span class="stat">⭐诗星 <b id="hdStars">0</b></span>
-    <span class="stat">🛡守护符 <b id="hdShields">0</b></span>
-    <span class="stat">🔥连击 <b id="hdStreak">0</b>天</span>
+    <span class="who">⚔ <b id="hdName">小侠</b><span id="hdVer" class="hd-ver"></span></span>
+    <span class="mini-stats">⭐<b id="hdStars">0</b> 🛡<b id="hdShields">0</b> <span id="hdStreakWrap">🔥<b id="hdStreak">0</b>天</span></span>
     <nav class="sp">
-      <button class="btn ghost mini" data-go="map">地图</button>
-      <button class="btn ghost mini" data-go="charge">充能站</button>
-      <button class="btn ghost mini" data-go="gallery">图鉴</button>
-      <button class="btn ghost mini" data-go="week">周报</button>
-      <button class="btn ghost mini" data-go="settings">设置</button>
+      <button class="mini" data-go="map">地图</button>
+      <button class="mini" data-go="charge">充能</button>
+      <button class="mini" data-go="gallery">图鉴</button>
+      <button class="mini" data-go="week">周报</button>
+      <button class="mini" data-go="settings">设置</button>
     </nav>
   </header>
   <main id="view"></main>
 </div>
 <div id="overlay" hidden><div class="panel" id="ovPanel"></div></div>
-<script type="module" src="js/app.js?v=20261223a"></script>
+<script type="module" src="js/app.js?v=20261223b"></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 // 入口：路由 + 头部 + 日报结算 + 向导诗灵
-import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js';
-import { detectAudioMode } from './tts.js';
-import { renderStart } from './views/start.js';
-import { renderMap } from './views/map.js';
-import { renderLesson } from './views/lesson.js';
-import { renderCharge } from './views/charge.js';
-import { renderGallery } from './views/gallery.js';
-import { renderBoss } from './views/boss.js';
-import { renderWeek } from './views/week.js';
-import { renderSettings } from './views/settings.js';
+import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=20261223b';
+import { detectAudioMode } from './tts.js?v=20261223b';
+import { renderStart } from './views/start.js?v=20261223b';
+import { renderMap } from './views/map.js?v=20261223b';
+import { renderLesson } from './views/lesson.js?v=20261223b';
+import { renderCharge } from './views/charge.js?v=20261223b';
+import { renderGallery } from './views/gallery.js?v=20261223b';
+import { renderBoss } from './views/boss.js?v=20261223b';
+import { renderWeek } from './views/week.js?v=20261223b';
+import { renderSettings } from './views/settings.js?v=20261223b';
 
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');
@@ -41,12 +41,12 @@ function go(id, params){
 function stopAll(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
 
 function renderHd(){
-  document.getElementById('hdWho').textContent = '⚔ ' + S.name + ' · ' + V().name;
+  document.getElementById('hdName').textContent = S.name;
+  document.getElementById('hdVer').textContent = '· ' + V().name;
   document.getElementById('hdStars').textContent = S.stars;
   document.getElementById('hdShields').textContent = S.shields;
-  const hs = document.getElementById('hdStreak');
-  hs.textContent = S.streak + (S.streak>=3 ? ' 🔥' : '');
-  hs.closest('.stat').classList.toggle('flame', S.streak>=3);
+  document.getElementById('hdStreak').textContent = S.streak;
+  document.getElementById('hdStreakWrap').classList.toggle('flame', S.streak>=3);
   document.querySelectorAll('#hd [data-go]').forEach(b=>{ b.onclick = ()=>go(b.dataset.go); });
 }
 function enterMain(){

@@ -15,12 +15,16 @@ button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; }
 .small { font-size:12px; color:#8C7B6B; }
 input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; border:1.5px solid #D9C6A5; border-radius:8px; background:#fff; }
 
-/* 头部 */
-#hd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0 12px; border-bottom:2px dashed #D9C6A5; }
-#hd .who { font-weight:bold; }
-#hd .stat { background:#fff; border-radius:999px; padding:4px 12px; font-size:13px; }
-#hd .stat b { color:#B03A2E; }
-#hd .sp { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+/* 头部：单行紧凑条，主内容优先 */
+#hd { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:2px dashed #D9C6A5; flex-wrap:wrap; }
+#hd .who { font-weight:bold; font-size:14px; white-space:nowrap; }
+#hd .hd-ver { font-size:11px; color:#8C7B6B; font-weight:normal; margin-left:4px; }
+#hd .mini-stats { font-size:12px; color:#7A6A5B; background:#fff; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+#hd .mini-stats b { color:#B03A2E; }
+#hd .mini-stats .flame { color:#E67E22; animation:flicker .7s infinite alternate; display:inline-block; }
+#hd nav.sp { margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; }
+#hd nav.sp button { background:none; border:none; color:#8C7B6B; font-size:12.5px; padding:4px 8px; border-radius:8px; }
+#hd nav.sp button:hover { color:#B03A2E; background:#F9EFE4; }
 .view-title { margin:16px 0 6px; }
 
 /* 向导诗灵 + 任务面板 */

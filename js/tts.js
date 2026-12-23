@@ -1,6 +1,6 @@
 // 听读模块：优先播放预生成的神经语音 MP3（audio/<版本>/d<N>-l<i>.mp3），逐句高亮；
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
-import { stripTags } from './dom.js';
+import { stripTags } from './dom.js?v=20261223b';
 
 let speaking = false;
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
