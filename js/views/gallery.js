@@ -1,5 +1,5 @@
 // 图鉴：收集进度 + 充能状态（点亮/金色）
-import { S, V, lessons } from '../engine.js?v=20261223g';
+import { S, V, lessons } from '../engine.js?v=20261224a';
 
 export function renderGallery(root, go){
   const L7 = lessons();

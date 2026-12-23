@@ -1,7 +1,9 @@
 // 地图主页：蜿蜒闯关地图（场景感）+ 向导诗灵 + 今日任务面板 + Boss 入口 + 守护符/奖励券
-import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261223g';
-import { showModal, hideModal } from '../app.js?v=20261223g';
-import { sfx } from '../juice.js?v=20261223g';
+import { S, V, lessons, curDay, dueReviews, todayTasks, save, buyShield, redeemCoupon } from '../engine.js?v=20261224a';
+import { showModal, hideModal } from '../app.js?v=20261224a';
+import { sfx } from '../juice.js?v=20261224a';
+import { regionOf } from '../scene.js?v=20261224a';
+import { mountMap3D, webglOK, disposeMap3D } from './map3d.js?v=20261224a';
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
 const SVG_POS = [[70,80],[230,80],[390,80],[550,80],[550,250],[390,250],[230,250]];
@@ -48,11 +50,8 @@ export function renderMap(root, go){
     <div class="task-panel">${taskCell(tasks.learn,'学新关')} ${taskCell(tasks.charge,'给诗灵充能')} ${taskCell(tasks.speak,'朗读挑战')}</div>
     <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
     <h2 class="view-title kai">七天挑战地图</h2>
-    <div class="svgmap-wrap"><svg class="svgmap" viewBox="0 0 720 340">
-      <path d="M 70 80 H 550 Q 592 80 592 122 L 592 208 Q 592 250 550 250 H 230" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
-      ${svgNodes}
-    </svg></div>
-    <div class="vmap"><div class="vmap-spine"></div>${nodes}</div>
+    ${webglOK() ? '<div class="map3d-mount" style="height:520px;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(46,94,74,.18);cursor:pointer;"></div>'
+                : '<div class="vmap"><div class="vmap-spine"></div>' + nodes + '</div>'}
     <div style="display:flex;gap:3mm;margin:4px 0 8px;">
       <div class="task-cell" style="border:1px solid #E3D7C3;"><b>过关标准</b>递减背出＝3★</div>
       <div class="task-cell" style="border:1px solid #E3D7C3;"><b>每关过关</b>${ver.unit}入图鉴</div>
@@ -67,6 +66,16 @@ export function renderMap(root, go){
       <button class="btn ghost mini" id="btnCoupon">🎁 奖励券（10 诗星兑换）</button>
     </div>`;
 
+  if(webglOK()){
+    disposeMap3D();
+    mountMap3D(root.querySelector('.map3d-mount'), {
+      lessons: lessons(), done: S.done, stars: S.starsByDay, today: cd,
+      avatar: S.avatar || '#177E6B', region: regionOf(cd),
+      onNodeClick: d => { if(d <= cd){ sfx('click'); go('lesson', d); } else alert('还没解锁，到那天再来！'); }
+    });
+    return;
+  }
+  root.querySelectorAll('.svgmap-wrap').forEach(el=>el.remove());
   const meepleHTML = `<div class="meeple" style="--av:${S.avatar||'#177E6B'}">🧒</div>`;
   root.querySelectorAll('.vnode.today').forEach(el=>{ el.insertAdjacentHTML('beforeend', meepleHTML); });
   root.querySelectorAll('.mapnode, .vnode').forEach(el=>el.onclick=()=>{

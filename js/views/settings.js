@@ -1,7 +1,7 @@
 // 设置：改名/起始日 · 休战日 · 奖励券 · 朗读声音 · 清空重开
-import { S, lessons, save, addDays } from '../engine.js?v=20261223g';
-import { clearState } from '../storage.js?v=20261223g';
-import { getZhVoices, speakOnce } from '../tts.js?v=20261223g';
+import { S, lessons, save, addDays } from '../engine.js?v=20261224a';
+import { clearState } from '../storage.js?v=20261224a';
+import { getZhVoices, speakOnce } from '../tts.js?v=20261224a';
 
 export function renderSettings(root, go){
   const restChecks = lessons().map(x=>{
