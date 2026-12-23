@@ -15,6 +15,20 @@ const overlay = document.getElementById('overlay');
 const ovPanel = document.getElementById('ovPanel');
 const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, boss:renderBoss, week:renderWeek, settings:renderSettings };
 
+/* 远程诊断：任何脚本错误都显示成顶部红条（朋友截图即可反馈） */
+function showErrBar(m){
+  let b = document.getElementById('errbar');
+  if(!b){
+    b = document.createElement('div');
+    b.id = 'errbar';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:#B03A2E;color:#fff;font-size:12px;padding:6px 10px;word-break:break-all;';
+    document.body.appendChild(b);
+  }
+  b.textContent = '出错了：' + m + '（请截图发给我们）';
+}
+window.addEventListener('error', e => showErrBar(e.message || '脚本错误'));
+window.addEventListener('unhandledrejection', e => showErrBar(String((e.reason && e.reason.message) || e.reason || 'Promise 异常')));
+
 export function showModal(html){ ovPanel.innerHTML = html; overlay.hidden = false; }
 export function hideModal(){ overlay.hidden = true; }
 
@@ -67,6 +81,8 @@ export function dailyReport(){
 }
 
 /* 启动 */
+const bootFb = document.getElementById('boot-fallback');
+if(bootFb) bootFb.remove();
 const existing = init();
 if(existing){ enterMain(); }
 else { renderStart(view, enterMain); }

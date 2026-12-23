@@ -1,4 +1,4 @@
-// 开局：选版本 · 名字 · 起始日期
+// 开局：选版本 · 名字 · 起始日期（选中态强化 + 行内提示，不用 alert）
 import { VERSIONS } from '../../data/index.js';
 import { startNew, todayStr } from '../engine.js';
 
@@ -12,17 +12,34 @@ export function renderStart(root, onDone){
     <div class="ver-row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">${rows}</div>
     <div class="form-row" style="max-width:360px;margin:10px auto;"><label>孩子的名字（写进证书）</label><input id="inName" placeholder="小侠的名字" style="width:100%;"></div>
     <div class="form-row" style="max-width:360px;margin:10px auto;"><label>开始日期（第 1 天 = 这一天）</label><input type="date" id="inStart" value="${todayStr()}" style="width:100%;"></div>
-    <div style="text-align:center;margin-top:18px;"><button class="btn" id="btnStart" style="padding:12px 40px;font-size:17px;">开 始 闯 关</button></div>
-    <div class="small" style="text-align:center;margin-top:14px;">数据只存在这台设备上，无账号不上传 · 支持手机/平板/电脑</div>
+    <div id="startHint" style="min-height:20px;text-align:center;font-size:13px;color:#B03A2E;"></div>
+    <div style="text-align:center;margin-top:6px;"><button class="btn" id="btnStart" style="padding:12px 40px;font-size:17px;">开 始 闯 关</button></div>
+    <div class="small" style="text-align:center;margin-top:14px;">数据只存在这台设备上，无账号不上传 · 支持手机/平板/电脑<br>微信内打开卡住？点右上角「...」选「在浏览器打开」</div>
   </div>`;
   let pick = null;
   root.querySelectorAll('.ver-pick').forEach(el=>el.onclick = ()=>{
-    root.querySelectorAll('.ver-pick').forEach(x=>x.classList.remove('sel'));
-    el.classList.add('sel'); pick = el.dataset.v;
+    root.querySelectorAll('.ver-pick').forEach(x=>{
+      x.classList.remove('sel');
+      const b = x.querySelector('b');
+      b.textContent = b.textContent.replace(' ✓', '');
+    });
+    el.classList.add('sel');
+    const b = el.querySelector('b');
+    b.textContent = b.textContent + ' ✓';
+    pick = el.dataset.v;
+    const hint = root.querySelector('#startHint');
+    if(hint) hint.textContent = '';
   });
   root.querySelector('#btnStart').onclick = ()=>{
-    if(!pick){ alert('先选一个版本'); return; }
-    startNew({ ver:pick, name:root.querySelector('#inName').value.trim()||'小诗侠', start:root.querySelector('#inStart').value||todayStr() });
+    if(!pick){
+      const hint = root.querySelector('#startHint');
+      if(hint) hint.textContent = '请先点选上面一个版本卡片（选中会变红并出现勾）';
+      else alert('先选一个版本');
+      return;
+    }
+    const nm = root.querySelector('#inName').value.trim() || '小诗侠';
+    const st = root.querySelector('#inStart').value || todayStr();
+    startNew({ ver:pick, name:nm, start:st });
     onDone();
   };
 }
