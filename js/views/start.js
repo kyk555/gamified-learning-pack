@@ -7,7 +7,7 @@ export function renderStart(root, onDone){
     <div class="ver-pick" data-v="${v.key}"><b>${v.name}</b><span class="small">${v.lessons.length} 首 · ${v.key==='junior'?'全诗注音·圈一圈·画一画':(v.key==='senior'?'词与言志·理解题·默写挑战':'应季七首·填空·情境题')}</span></div>`).join('');
   root.innerHTML = `
   <div id="v-start">
-    <div class="logo kai" style="font-family:'KaiTi','楷体',serif;font-size:44px;letter-spacing:8px;color:#B03A2E;text-align:center;">古诗闯关记</div>
+    <div class="logo kai" style="font-family:'KaiTi','楷体',serif;font-size:44px;letter-spacing:8px;color:#177E6B;text-align:center;">古诗闯关记</div>
     <div style="text-align:center;color:#7A6A5B;letter-spacing:3px;margin:8px 0 20px;">7 天 · 7 首 · 在线闯关版</div>
     <div class="ver-row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0;">${rows}</div>
     <div class="form-row" style="max-width:360px;margin:10px auto;"><label>孩子的名字（写进证书）</label><input id="inName" placeholder="小侠的名字" style="width:100%;"></div>

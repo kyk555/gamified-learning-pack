@@ -35,7 +35,7 @@ function setStep(n, root, go){
 }
 function headHTML(){
   return `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 6px;">
-    <span style="background:#B03A2E;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;">Day ${cur.d}</span>
+    <span style="background:#177E6B;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;">Day ${cur.d}</span>
     <span class="small">${V().unit}：${cur.spirit} ${cur.emo} · ${'★'.repeat(cur.rare)}</span></div>`;
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }

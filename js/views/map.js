@@ -4,6 +4,23 @@ import { showModal, hideModal } from '../app.js?v=20261223b';
 import { sfx } from '../juice.js?v=20261223b';
 
 const POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
+const SVG_POS = [[60,400],[250,300],[420,200],[600,110],[130,150],[320,80],[510,40]];
+
+
+  const svgNodes = lessons().map(x=>{
+    const [px,py] = SVG_POS[x.d-1];
+    const st = S.done[x.d];
+    const cls = st ? 'done' : (x.d<=cd ? 'today' : 'locked');
+    const fill = st ? '#DFF0E9' : (x.d<=cd ? '#fff' : '#DDEBE4');
+    const stroke = st ? '#1F8A6F' : (x.d<=cd ? '#177E6B' : '#9FB8AE');
+    return `<g class="mapnode ${cls}" data-d="${x.d}">
+      ${x.d===cd ? `<circle cx="${px}" cy="${py}" r="42" fill="#177E6B" opacity=".14"/>` : ''}
+      <circle cx="${px}" cy="${py}" r="31" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+      <text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="${st?'#1F8A6F':'#177E6B'}">${st?'✓':x.d}</text>
+      <text x="${px}" y="${py+52}" text-anchor="middle" font-size="14" fill="#2F4038">${x.t}</text>
+      <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
+    </g>`;
+  }).join('');
 
 export function renderMap(root, go){
   const ver = V();
@@ -32,6 +49,11 @@ export function renderMap(root, go){
     <div class="task-panel">${taskCell(tasks.learn,'学新关')} ${taskCell(tasks.charge,'给诗灵充能')} ${taskCell(tasks.speak,'朗读挑战')}</div>
     <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
     <h2 class="view-title kai">七天挑战地图</h2>
+    <div class="svgmap-wrap"><svg class="svgmap" viewBox="0 0 720 480">
+      <path d="M 60 400 C 150 400 160 300 250 300 C 340 300 330 200 420 200 C 500 200 520 120 600 110" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
+      <path d="M 130 150 C 220 150 240 80 320 80 C 400 80 430 42 510 40" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
+      ${svgNodes}
+    </svg></div>
     <div class="vmap"><div class="vmap-spine"></div>${nodes}</div>
     <div style="display:flex;gap:3mm;margin:4px 0 8px;">
       <div class="task-cell" style="border:1px solid #E3D7C3;"><b>过关标准</b>递减背出＝3★</div>
