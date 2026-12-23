@@ -1158,6 +1158,10 @@ function bindRecite(B, go){
     B.querySelector('#stampArea').innerHTML = `
       <div style="text-align:center;font-size:30px;">✅</div>
       <div style="text-align:center;color:#1F8A6F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
+      <div class="flip-wrap"><div class="flip-card" style="--rar:${cur.rare>=3?'#D4A017':(cur.rare===2?'#5F74B0':'#1F8A6F')}">
+        <div class="face back">❓</div>
+        <div class="face front"><span class="e">${cur.emo}</span><span class="n">${cur.spirit}</span><span class="r">${'★'.repeat(cur.rare)} ${cur.rare>=3?'传说':''}</span><span class="small">${cur.t} · ${cur.a}</span></div>
+      </div></div>
       <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
     B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
   };
