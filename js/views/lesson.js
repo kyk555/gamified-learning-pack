@@ -82,8 +82,10 @@ function bindLearn(B, root, go){
   B.querySelector('#btnStopTTS').onclick = stopSpeak;
   B.querySelector('#btnTTS').onclick = ()=>{
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
-    const ok = playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName);
-    if(!ok) alert('这台浏览器没有中文朗读声音——跟家长一起大声读 3 遍，效果一样！');
+    const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
+      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    });
   };
 }
 /* —— 练 —— */
