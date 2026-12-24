@@ -1,16 +1,16 @@
 // 入口：路由 + 头部 + 日报结算 + 向导诗灵
-import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=1224-153748';
-import { detectAudioMode } from './tts.js?v=1224-153748';
-import { ensureScene, setRegion, regionOf } from './scene.js?v=1224-153748';
-import { renderStart } from './views/start.js?v=1224-153748';
-import { renderMap } from './views/map.js?v=1224-153748';
-import { renderLesson } from './views/lesson.js?v=1224-153748';
-import { renderCharge } from './views/charge.js?v=1224-153748';
-import { renderGallery } from './views/gallery.js?v=1224-153748';
-import { renderDialect } from './views/dialect.js?v=1224-153748';
-import { renderBoss } from './views/boss.js?v=1224-153748';
-import { renderWeek } from './views/week.js?v=1224-153748';
-import { renderSettings } from './views/settings.js?v=1224-153748';
+import { init, S, V, save, lessons, todayStr, curDay, dueReviews } from './engine.js?v=1224-154501';
+import { detectAudioMode } from './tts.js?v=1224-154501';
+import { ensureScene, setRegion, regionOf } from './scene.js?v=1224-154501';
+import { renderStart } from './views/start.js?v=1224-154501';
+import { renderMap } from './views/map.js?v=1224-154501';
+import { renderLesson } from './views/lesson.js?v=1224-154501';
+import { renderCharge } from './views/charge.js?v=1224-154501';
+import { renderGallery } from './views/gallery.js?v=1224-154501';
+import { renderDialect } from './views/dialect.js?v=1224-154501';
+import { renderBoss } from './views/boss.js?v=1224-154501';
+import { renderWeek } from './views/week.js?v=1224-154501';
+import { renderSettings } from './views/settings.js?v=1224-154501';
 
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');
@@ -53,7 +53,10 @@ function ourError(e){
 }
 window.addEventListener('error', e => {
   if(!ourError(e)) return;
-  showErrBar(e.message || '脚本错误');
+  const stack = (e.error && e.error.stack) || '';
+  const m = (stack.match(/js\/[^\s():]+:\d+:\d+/) || [''])[0];
+  showErrBar((e.message || '脚本错误') + (m ? ' ｜ 位置 ' + m : ''));
+  if(stack) console.log('[报错完整栈]', stack);
 });
 window.addEventListener('unhandledrejection', e => showErrBar(String((e.reason && e.reason.message) || e.reason || 'Promise 异常')));
 

@@ -1,9 +1,9 @@
 // 方言 PK 馆：独立模块随时玩——国内腔/国际腔两个 tab，
 // 每课卡片内常驻诗句（逐字单元），播放即 karaoke 高亮，投票选你家冠军（本设备记忆）
-import { S, lessons } from '../engine.js?v=1224-153748';
-import { sfx, confetti } from '../juice.js?v=1224-153748';
-import { DIA_TABS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-153748';
-import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-153748';
+import { S, lessons } from '../engine.js?v=1224-154501';
+import { sfx, confetti } from '../juice.js?v=1224-154501';
+import { DIA_TABS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-154501';
+import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-154501';
 
 let curAudio = null;
 let curKey = null;

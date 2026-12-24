@@ -2170,7 +2170,10 @@ function ourError(e){
 }
 window.addEventListener('error', e => {
   if(!ourError(e)) return;
-  showErrBar(e.message || '脚本错误');
+  const stack = (e.error && e.error.stack) || '';
+  const m = (stack.match(/js\/[^\s():]+:\d+:\d+/) || [''])[0];
+  showErrBar((e.message || '脚本错误') + (m ? ' ｜ 位置 ' + m : ''));
+  if(stack) console.log('[报错完整栈]', stack);
 });
 window.addEventListener('unhandledrejection', e => showErrBar(String((e.reason && e.reason.message) || e.reason || 'Promise 异常')));
 

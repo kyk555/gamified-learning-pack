@@ -1,9 +1,9 @@
 // 充能站：上方=今天到期的充能任务（可点）；下方=全部诗灵的复习计划路径
 // 计划路径口径：学过的关按实际通关日期推 D+1/D+3；没学的显示「第 N 关 · 还没学到」
-import { S, V, byDay, lessons, dueReviews, chargeDone, markChargeAll, doneDate, todayStr, addDays, diffDays } from '../engine.js?v=1224-153748';
-import { dailyReport } from '../app.js?v=1224-153748';
-import { renderReciteInline } from './lesson-inline.js?v=1224-153748';
-import { sfx, confetti } from '../juice.js?v=1224-153748';
+import { S, V, byDay, lessons, dueReviews, chargeDone, markChargeAll, doneDate, todayStr, addDays, diffDays } from '../engine.js?v=1224-154501';
+import { dailyReport } from '../app.js?v=1224-154501';
+import { renderReciteInline } from './lesson-inline.js?v=1224-154501';
+import { sfx, confetti } from '../juice.js?v=1224-154501';
 
 export function renderCharge(root, go){
   const due = dueReviews();

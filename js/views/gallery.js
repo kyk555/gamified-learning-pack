@@ -1,5 +1,5 @@
 // 图鉴：大卡霸气版——收集的诗灵大幅点亮，没收集的灰剪影做悬念
-import { S, V, lessons } from '../engine.js?v=1224-153748';
+import { S, V, lessons } from '../engine.js?v=1224-154501';
 
 export function renderGallery(root, go){
   const L7 = lessons();
