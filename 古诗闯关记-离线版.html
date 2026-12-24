@@ -2016,6 +2016,7 @@ function playVoice(root, cur, ch){
   const bar = root.querySelector('#pkBar');
   if(bar){
     bar.hidden = false; paused = false;
+    root.querySelector('#pkPP').onclick = togglePause;
     root.querySelector('#pkPP').textContent = '⏸';
     root.querySelector('#pkNow').textContent = `${voiceLabel(id)} · ${plainOf(cur.lines[0]).slice(0,12)}…`;
     root.querySelector('#pkFill').style.width = '0%';

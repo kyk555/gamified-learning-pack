@@ -1,11 +1,11 @@
 // 百变诗声 · PK 台（方案一舞台式 + 方案二吸底播放条）：
 // 诗 pill 横滑选诗 → 舞台恒在（诗句 karaoke + 国家/地域小人 + 国际腔译文小字）
 // → 声控条点谁谁上台换装 → 吸底播放条（播放/暂停+进度）→ chip 角标投票选你家冠军
-import { S, lessons, curDay } from '../engine.js?v=1224-171826';
-import { sfx, confetti } from '../juice.js?v=1224-171826';
-import { DIA_TABS, DIA_TAG, pkGet, pkSet, mapSVG } from '../dialects.js?v=1224-171826';
-import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-171826';
-import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=1224-171826';
+import { S, lessons, curDay } from '../engine.js?v=1224-172122';
+import { sfx, confetti } from '../juice.js?v=1224-172122';
+import { DIA_TABS, DIA_TAG, pkGet, pkSet, mapSVG } from '../dialects.js?v=1224-172122';
+import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-172122';
+import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=1224-172122';
 
 const DOMESTIC = DIA_TABS[0].items;
 const WORLD = DIA_TABS[1].items;
@@ -132,6 +132,7 @@ function playVoice(root, cur, ch){
   const bar = root.querySelector('#pkBar');
   if(bar){
     bar.hidden = false; paused = false;
+    root.querySelector('#pkPP').onclick = togglePause;
     root.querySelector('#pkPP').textContent = '⏸';
     root.querySelector('#pkNow').textContent = `${voiceLabel(id)} · ${plainOf(cur.lines[0]).slice(0,12)}…`;
     root.querySelector('#pkFill').style.width = '0%';
