@@ -336,3 +336,10 @@ button:active { transform: scale(.95); }
 .pk-head b { font-size:18px; color:#177E6B; }
 .pk-row { display:flex; gap:12px; flex-wrap:wrap; }
 .pk-item { display:flex; flex-direction:column; gap:5px; }
+
+/* —— 方言馆 v2：tab + 卡内诗句 karaoke —— */
+.dia-tabs { display:flex; gap:8px; margin:10px 0; }
+.dia-tab { flex:1; background:#fff; border:2px solid #BFDCD1; border-radius:12px; padding:10px 8px; font-size:15px; color:#5E7A70; }
+.dia-tab.on { border-color:#177E6B; background:#DFF0E9; color:#116350; font-weight:bold; }
+.pk-poem { padding:12px 10px; }
+.pk-poem .poem-line { font-size:20px; line-height:1.9; }

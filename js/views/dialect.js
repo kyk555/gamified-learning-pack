@@ -1,25 +1,54 @@
-// 方言 PK 馆：独立模块，随时可玩——任意一课 × 三种腔调，试听 + 投票选你家冠军
-import { S, V, lessons } from '../engine.js?v=1224-1701';
+// 方言 PK 馆：独立模块随时玩——国内腔/国际腔两个 tab，
+// 每课卡片内常驻诗句（逐字单元），播放即 karaoke 高亮，投票选你家冠军（本设备记忆）
+import { S, lessons } from '../engine.js?v=1224-1701';
 import { sfx, confetti } from '../juice.js?v=1224-1701';
-import { DIALECTS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-1701';
+import { DIA_TABS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-1701';
+import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-1701';
 
 let curAudio = null;
 let curKey = null;
+let tab = 'domestic';
 
 export function renderDialect(root, go){
-  const les = lessons();
+  curAudio = null; curKey = null; tab = 'domestic';
   root.innerHTML = `<h2 class="view-title kai">🎭 方言 PK 馆</h2>
-    <div class="map-note">同一条诗，三种腔调——台湾腔 · 陕西腔 · 东北腔。都听完，投出你家冠军，随时可改票！</div>
-    ${les.map(x=>card(x)).join('')}
+    <div class="dia-tabs">
+      ${DIA_TABS.map(t=>`<button class="dia-tab ${t.key===tab?'on':''}" data-t="${t.key}">${t.label}</button>`).join('')}
+    </div>
+    <div class="map-note" id="diaNote"></div>
+    <div id="pkList"></div>
     <div class="small" style="text-align:center;margin-top:16px;">冠军只记在这台设备上——换台设备，重新开战。</div>`;
+  root.querySelectorAll('.dia-tab').forEach(b=>b.onclick=()=>{
+    sfx('click');
+    tab = b.dataset.t;
+    root.querySelectorAll('.dia-tab').forEach(x=>x.classList.toggle('on', x.dataset.t===tab));
+    renderList(root);
+  });
+  renderList(root);
+}
+
+function note(root){
+  const t = DIA_TABS.find(t=>t.key===tab);
+  root.querySelector('#diaNote').textContent = t.key==='domestic'
+    ? '同一条诗，四种腔调——台湾腔（闽南系）· 粤语 · 陕西腔 · 东北腔。都听完，投出你家冠军！'
+    : '外国声音读中国诗——英语 · 日语（汉字音读）· 韩语。听听谁读得最有味道！';
+}
+
+function renderList(root){
+  note(root);
+  const items = DIA_TABS.find(t=>t.key===tab).items;
+  root.querySelector('#pkList').innerHTML = lessons().map(x=>card(x, items)).join('');
   bind(root);
 }
 
-function card(x){
+function card(x, items){
   const my = pkGet(S.ver, x.d);
   return `<div class="card pk-card" data-d="${x.d}">
     <div class="pk-head"><b class="kai">《${x.t}》</b><span class="small">${x.spirit} ${x.emo}</span></div>
-    <div class="pk-row">${DIALECTS.map(d=>`
+    <div class="poem-box pk-poem" id="pkpoem_${x.d}">
+      ${x.lines.map(l=>`<div class="poem-line">${l}</div>`).join('')}
+    </div>
+    <div class="pk-row">${items.map(d=>`
       <div class="pk-item">
         <button class="btn ghost mini dia-play" data-d="${x.d}" data-id="${d.id}">${d.label}</button>
         <button class="btn ghost mini dia-vote ${my===d.id?'sel':''}" data-d="${x.d}" data-id="${d.id}">${my===d.id?'👑 冠军':'🗳 投票'}</button>
@@ -29,21 +58,47 @@ function card(x){
 }
 
 function bind(root){
+  const items = DIA_TABS.find(t=>t.key===tab).items;
+  /* 每张卡的诗句逐字单元（karaoke 用），进页建一次 */
+  const unitsBy = {};
+  root.querySelectorAll('.pk-card').forEach(c=>{
+    const d = c.dataset.d;
+    unitsBy[d] = [...c.querySelectorAll('.poem-line')].map(el=>charUnits(el));
+  });
   const stop = ()=>{
     if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio = null; curKey = null;
-      root.querySelectorAll('.dia-play').forEach(b=>b.textContent = DIALECTS.find(d=>d.id===b.dataset.id).label);
+      root.querySelectorAll('.dia-play').forEach(b=>b.textContent = items.find(d=>d.id===b.dataset.id).label);
+      root.querySelectorAll('.pk-poem .pchar').forEach(u=>u.classList.remove('said','cur'));
     }
   };
   root.querySelectorAll('.dia-play').forEach(b=>b.onclick=()=>{
     const key = b.dataset.d + ':' + b.dataset.id;
-    const label = DIALECTS.find(d=>d.id===b.dataset.id).label;
+    const label = items.find(d=>d.id===b.dataset.id).label;
     if(curKey === key){ stop(); return; }          // 点正在播的 → 停止
-    stop();                                         // 换播别的
+    stop();
+    const units = unitsBy[b.dataset.d] || [];
+    units.forEach(u=>u.classList.remove('said','cur'));
     const a = new Audio(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.mp3?v=${DIA_TAG}`);
     curAudio = a; curKey = key;
     b.textContent = '⏹ ' + label;
-    a.onended = a.onerror = ()=>{ if(curAudio === a){ curAudio = null; curKey = null; } b.textContent = label; };
-    a.play();
+    /* karaoke：优先词边界时间戳，缺 json 退化比例点亮 */
+    fetch(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.json?v=${DIA_TAG}`)
+      .then(r=>r.ok ? r.json() : null).catch(()=>null)
+      .then(times=>{
+        const w = times && times.w && times.w.length ? times.w : null;
+        const all = units.flat();
+        a.ontimeupdate = ()=>{
+          if(curAudio !== a) return;
+          if(w) karaokeByTime(all, w, a.currentTime * 1000);
+          else if(a.duration) setLineChars(all, a.currentTime / a.duration);
+        };
+        a.onended = a.onerror = ()=>{
+          if(curAudio === a){ curAudio = null; curKey = null; }
+          b.textContent = label;
+          if(w) karaokeByTime(all, w, 1e9); else setLineChars(all, 1);
+        };
+        a.play();
+      });
   });
   root.querySelectorAll('.dia-vote').forEach(b=>b.onclick=()=>{
     pkSet(S.ver, b.dataset.d, b.dataset.id);

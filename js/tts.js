@@ -1,6 +1,7 @@
 // 听读模块：优先播放预生成的神经语音 MP3（audio/<版本>/d<N>-l<i>.mp3），逐句高亮；
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
 import { stripTags } from './dom.js?v=1224-1701';
+import { setLineChars, karaokeByTime } from './karaoke.js?v=1224-1701';
 
 let speaking = false;
 const AUDIO_TAG = 'hsiaoyu3';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
@@ -59,27 +60,6 @@ function playFiles(lineEls, urls, onDone, chars, times){
   };
   next();
   return true;
-}
-/* 词边界时间戳版 karaoke：w=[[unitIdx,startMs,endMs],...]，按真实发音时间点亮 */
-function karaokeByTime(units, w, t){
-  let k = -1;
-  for(let i = 0; i < w.length; i++){ if(w[i][1] <= t) k = i; else break; }
-  if(k < 0){ units.forEach(u=>u.classList.remove('said','cur')); return; }
-  const from = w[k][0];
-  const to = k + 1 < w.length ? w[k+1][0] : units.length;
-  units.forEach((u, ui)=>{
-    u.classList.toggle('said', ui < from);
-    u.classList.toggle('cur', ui >= from && ui < Math.max(to, from + 1));
-  });
-}
-/* 逐字点亮（无时间戳时的比例兜底）：p∈[0,1] → 前段 .said、当前 .cur、未读浅色 */
-function setLineChars(units, p){
-  const k = Math.max(0, Math.min(units.length - 1, Math.floor(p * units.length)));
-  units.forEach((u, idx)=>{
-    u.classList.toggle('said', idx < k);
-    u.classList.toggle('cur', idx === k && p < 1);
-  });
-  if(p >= 1) units.forEach(u=>{ u.classList.remove('cur'); u.classList.add('said'); });
 }
 
 /* —— TTS 兜底 —— */

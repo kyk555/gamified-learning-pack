@@ -7,6 +7,7 @@ import { stripTags } from '../dom.js?v=1224-1701';
 import { sfx, floatStar, confetti } from '../juice.js?v=1224-1701';
 import { FollowRecorder } from '../recorder.js?v=1224-1701';
 import { POEM_SCENES, sceneKey, sceneHTML } from '../poem-scenes.js?v=1224-1701';
+import { charUnits, probeURL } from '../karaoke.js?v=1224-1701';
 
 const STAGES = [
   { key:'shi',  label:'识', name:'诗境导入' },
@@ -111,31 +112,6 @@ function bindTing(B, root, go){
   };
   btn.onclick = startPlay;
   startPlay();   // 刚点过「听一听这首诗」，进页直接播，不再要第二次点击
-}
-/* 逐字单元：行内非标点字符包成 .pchar（ruby 整体为一个单元），标点不高亮不参与 */
-const PUNCT_RE = /[，。、！？；：“”‘’（）《》〈〉…—·\u3000\s,.!?;:()"]/;
-function charUnits(el){
-  const units = [];
-  (function walk(node){
-    [...node.childNodes].forEach(ch=>{
-      if(ch.nodeType === 3){
-        const frag = document.createDocumentFragment();
-        [...ch.textContent].forEach(c=>{
-          if(PUNCT_RE.test(c)){ frag.appendChild(document.createTextNode(c)); return; }
-          const s = document.createElement('span');
-          s.className = 'pchar';
-          s.textContent = c;
-          frag.appendChild(s);
-          units.push(s);
-        });
-        node.replaceChild(frag, ch);
-      } else if(ch.nodeType === 1){
-        if(ch.tagName === 'RUBY'){ ch.classList.add('pchar'); units.push(ch); }
-        else walk(ch);
-      }
-    });
-  })(el);
-  return units;
 }
 /* —— 讲 · 诗意趣解（讲解旁白 + 解读全量注音） —— */
 function viewJiang(){
@@ -408,16 +384,6 @@ function rubyText(text){
     const arr = P.pinyin(text, { toneType:'symbol', type:'array' });
     return [...text].map((ch,i)=> /[\u4e00-\u9fff]/.test(ch) ? `<ruby>${ch}<rt>${arr[i]}</rt></ruby>` : ch).join('');
   }catch(e){ return text; }
-}
-function probeURL(url){
-  return new Promise(res=>{
-    const a = new Audio(); let done = false;
-    const fin = v => { if(!done){ done = true; res(v); } };
-    a.onloadedmetadata = () => fin(true);
-    a.onerror = () => fin(false);
-    setTimeout(()=>fin(false), 2500);
-    a.src = url;
-  });
 }
 /* —— 共用 —— */
 function stageHead(label, name){

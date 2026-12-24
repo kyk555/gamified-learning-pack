@@ -347,6 +347,13 @@ button:active { transform: scale(.95); }
 .pk-row { display:flex; gap:12px; flex-wrap:wrap; }
 .pk-item { display:flex; flex-direction:column; gap:5px; }
 
+/* —— 方言馆 v2：tab + 卡内诗句 karaoke —— */
+.dia-tabs { display:flex; gap:8px; margin:10px 0; }
+.dia-tab { flex:1; background:#fff; border:2px solid #BFDCD1; border-radius:12px; padding:10px 8px; font-size:15px; color:#5E7A70; }
+.dia-tab.on { border-color:#177E6B; background:#DFF0E9; color:#116350; font-weight:bold; }
+.pk-poem { padding:12px 10px; }
+.pk-poem .poem-line { font-size:20px; line-height:1.9; }
+
 </style>
 </head>
 <body>
@@ -738,6 +745,7 @@ function confetti(count=40){
 // 听读模块：优先播放预生成的神经语音 MP3（audio/<版本>/d<N>-l<i>.mp3），逐句高亮；
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
 
+
 let speaking = false;
 const AUDIO_TAG = 'hsiaoyu3';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
@@ -795,27 +803,6 @@ function playFiles(lineEls, urls, onDone, chars, times){
   };
   next();
   return true;
-}
-/* 词边界时间戳版 karaoke：w=[[unitIdx,startMs,endMs],...]，按真实发音时间点亮 */
-function karaokeByTime(units, w, t){
-  let k = -1;
-  for(let i = 0; i < w.length; i++){ if(w[i][1] <= t) k = i; else break; }
-  if(k < 0){ units.forEach(u=>u.classList.remove('said','cur')); return; }
-  const from = w[k][0];
-  const to = k + 1 < w.length ? w[k+1][0] : units.length;
-  units.forEach((u, ui)=>{
-    u.classList.toggle('said', ui < from);
-    u.classList.toggle('cur', ui >= from && ui < Math.max(to, from + 1));
-  });
-}
-/* 逐字点亮（无时间戳时的比例兜底）：p∈[0,1] → 前段 .said、当前 .cur、未读浅色 */
-function setLineChars(units, p){
-  const k = Math.max(0, Math.min(units.length - 1, Math.floor(p * units.length)));
-  units.forEach((u, idx)=>{
-    u.classList.toggle('said', idx < k);
-    u.classList.toggle('cur', idx === k && p < 1);
-  });
-  if(p >= 1) units.forEach(u=>{ u.classList.remove('cur'); u.classList.add('said'); });
 }
 
 /* —— TTS 兜底 —— */
@@ -987,12 +974,88 @@ function sceneHTML(sc){
 }
 
 
+/* ==== js/karaoke.js ==== */
+// karaoke 共享层：逐字单元构建 + 点亮（时间戳版/比例兜底） + 音频探测
+// lesson.js 与 dialect.js（方言馆）共用
+
+const PUNCT_RE = /[，。、！？；：“”‘’（）《》〈〉…—·\u3000\s,.!?;:()"]/;
+
+/* 逐字单元：行内非标点字符包成 .pchar（ruby 整体为一个单元），标点不高亮不参与 */
+function charUnits(el){
+  const units = [];
+  (function walk(node){
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        [...ch.textContent].forEach(c=>{
+          if(PUNCT_RE.test(c)){ frag.appendChild(document.createTextNode(c)); return; }
+          const s = document.createElement('span');
+          s.className = 'pchar';
+          s.textContent = c;
+          frag.appendChild(s);
+          units.push(s);
+        });
+        node.replaceChild(frag, ch);
+      } else if(ch.nodeType === 1){
+        if(ch.tagName === 'RUBY'){ ch.classList.add('pchar'); units.push(ch); }
+        else walk(ch);
+      }
+    });
+  })(el);
+  return units;
+}
+
+/* 词边界时间戳版 karaoke：w=[[unitIdx,startMs,endMs],...]，按真实发音时间点亮 */
+function karaokeByTime(units, w, t){
+  let k = -1;
+  for(let i = 0; i < w.length; i++){ if(w[i][1] <= t) k = i; else break; }
+  if(k < 0){ units.forEach(u=>u.classList.remove('said','cur')); return; }
+  const from = w[k][0];
+  const to = k + 1 < w.length ? w[k+1][0] : units.length;
+  units.forEach((u, ui)=>{
+    u.classList.toggle('said', ui < from);
+    u.classList.toggle('cur', ui >= from && ui < Math.max(to, from + 1));
+  });
+}
+
+/* 逐字点亮（无时间戳时的比例兜底）：p∈[0,1] */
+function setLineChars(units, p){
+  const k = Math.max(0, Math.min(units.length - 1, Math.floor(p * units.length)));
+  units.forEach((u, idx)=>{
+    u.classList.toggle('said', idx < k);
+    u.classList.toggle('cur', idx === k && p < 1);
+  });
+  if(p >= 1) units.forEach(u=>{ u.classList.remove('cur'); u.classList.add('said'); });
+}
+
+/* 音频存在性探测（2.5s 超时） */
+function probeURL(url){
+  return new Promise(res=>{
+    const a = new Audio(); let done = false;
+    const fin = v => { if(!done){ done = true; res(v); } };
+    a.onloadedmetadata = () => fin(true);
+    a.onerror = () => fin(false);
+    setTimeout(()=>fin(false), 2500);
+    a.src = url;
+  });
+}
+
+
 /* ==== js/dialects.js ==== */
-// 方言共享层：腔调清单 + PK 投票存取（本设备 localStorage，不进存档 schema）
-const DIALECTS = [
-  { id:'xiaochen', label:'🌀 台湾腔' },
-  { id:'xiaoni',   label:'🌶️ 陕西腔' },
-  { id:'xiaobei',  label:'⛄ 东北腔' },
+// 方言共享层：国内腔/国际腔两组 + PK 投票存取（本设备 localStorage，不进存档 schema）
+// 国内腔：edge 免费端点四组（台湾腔=闽南系近似；四川/闽南原生/福州免费端点无声源，四川话付费源 backlog）
+const DIA_TABS = [
+  { key:'domestic', label:'🀄 国内腔', items:[
+    { id:'xiaochen', label:'🌀 台湾腔' },
+    { id:'hiugaai',  label:'🏮 粤语' },
+    { id:'xiaoni',   label:'🌶️ 陕西腔' },
+    { id:'xiaobei',  label:'⛄ 东北腔' },
+  ]},
+  { key:'world', label:'🌏 国际腔', items:[
+    { id:'emma',    label:'🇺🇸 英语' },
+    { id:'nanami',  label:'🇯🇵 日语' },
+    { id:'hyunsu',  label:'🇰🇷 韩语' },
+  ]},
 ];
 const DIA_TAG = 'd1';   // 方言音频重生成时递增
 
@@ -1235,6 +1298,7 @@ function showCoupons(go){
 
 
 
+
 const STAGES = [
   { key:'shi',  label:'识', name:'诗境导入' },
   { key:'ting', label:'听', name:'听读正音' },
@@ -1338,31 +1402,6 @@ function bindTing(B, root, go){
   };
   btn.onclick = startPlay;
   startPlay();   // 刚点过「听一听这首诗」，进页直接播，不再要第二次点击
-}
-/* 逐字单元：行内非标点字符包成 .pchar（ruby 整体为一个单元），标点不高亮不参与 */
-const PUNCT_RE = /[，。、！？；：“”‘’（）《》〈〉…—·\u3000\s,.!?;:()"]/;
-function charUnits(el){
-  const units = [];
-  (function walk(node){
-    [...node.childNodes].forEach(ch=>{
-      if(ch.nodeType === 3){
-        const frag = document.createDocumentFragment();
-        [...ch.textContent].forEach(c=>{
-          if(PUNCT_RE.test(c)){ frag.appendChild(document.createTextNode(c)); return; }
-          const s = document.createElement('span');
-          s.className = 'pchar';
-          s.textContent = c;
-          frag.appendChild(s);
-          units.push(s);
-        });
-        node.replaceChild(frag, ch);
-      } else if(ch.nodeType === 1){
-        if(ch.tagName === 'RUBY'){ ch.classList.add('pchar'); units.push(ch); }
-        else walk(ch);
-      }
-    });
-  })(el);
-  return units;
 }
 /* —— 讲 · 诗意趣解（讲解旁白 + 解读全量注音） —— */
 function viewJiang(){
@@ -1636,16 +1675,6 @@ function rubyText(text){
     return [...text].map((ch,i)=> /[\u4e00-\u9fff]/.test(ch) ? `<ruby>${ch}<rt>${arr[i]}</rt></ruby>` : ch).join('');
   }catch(e){ return text; }
 }
-function probeURL(url){
-  return new Promise(res=>{
-    const a = new Audio(); let done = false;
-    const fin = v => { if(!done){ done = true; res(v); } };
-    a.onloadedmetadata = () => fin(true);
-    a.onerror = () => fin(false);
-    setTimeout(()=>fin(false), 2500);
-    a.src = url;
-  });
-}
 /* —— 共用 —— */
 function stageHead(label, name){
   return `<div style="display:flex;align-items:center;gap:12px;margin:16px 0 10px;">
@@ -1744,27 +1773,56 @@ function renderGallery(root, go){
 
 
 /* ==== js/views/dialect.js ==== */
-// 方言 PK 馆：独立模块，随时可玩——任意一课 × 三种腔调，试听 + 投票选你家冠军
+// 方言 PK 馆：独立模块随时玩——国内腔/国际腔两个 tab，
+// 每课卡片内常驻诗句（逐字单元），播放即 karaoke 高亮，投票选你家冠军（本设备记忆）
+
 
 
 
 let curAudio = null;
 let curKey = null;
+let tab = 'domestic';
 
 function renderDialect(root, go){
-  const les = lessons();
+  curAudio = null; curKey = null; tab = 'domestic';
   root.innerHTML = `<h2 class="view-title kai">🎭 方言 PK 馆</h2>
-    <div class="map-note">同一条诗，三种腔调——台湾腔 · 陕西腔 · 东北腔。都听完，投出你家冠军，随时可改票！</div>
-    ${les.map(x=>card(x)).join('')}
+    <div class="dia-tabs">
+      ${DIA_TABS.map(t=>`<button class="dia-tab ${t.key===tab?'on':''}" data-t="${t.key}">${t.label}</button>`).join('')}
+    </div>
+    <div class="map-note" id="diaNote"></div>
+    <div id="pkList"></div>
     <div class="small" style="text-align:center;margin-top:16px;">冠军只记在这台设备上——换台设备，重新开战。</div>`;
+  root.querySelectorAll('.dia-tab').forEach(b=>b.onclick=()=>{
+    sfx('click');
+    tab = b.dataset.t;
+    root.querySelectorAll('.dia-tab').forEach(x=>x.classList.toggle('on', x.dataset.t===tab));
+    renderList(root);
+  });
+  renderList(root);
+}
+
+function note(root){
+  const t = DIA_TABS.find(t=>t.key===tab);
+  root.querySelector('#diaNote').textContent = t.key==='domestic'
+    ? '同一条诗，四种腔调——台湾腔（闽南系）· 粤语 · 陕西腔 · 东北腔。都听完，投出你家冠军！'
+    : '外国声音读中国诗——英语 · 日语（汉字音读）· 韩语。听听谁读得最有味道！';
+}
+
+function renderList(root){
+  note(root);
+  const items = DIA_TABS.find(t=>t.key===tab).items;
+  root.querySelector('#pkList').innerHTML = lessons().map(x=>card(x, items)).join('');
   bind(root);
 }
 
-function card(x){
+function card(x, items){
   const my = pkGet(S.ver, x.d);
   return `<div class="card pk-card" data-d="${x.d}">
     <div class="pk-head"><b class="kai">《${x.t}》</b><span class="small">${x.spirit} ${x.emo}</span></div>
-    <div class="pk-row">${DIALECTS.map(d=>`
+    <div class="poem-box pk-poem" id="pkpoem_${x.d}">
+      ${x.lines.map(l=>`<div class="poem-line">${l}</div>`).join('')}
+    </div>
+    <div class="pk-row">${items.map(d=>`
       <div class="pk-item">
         <button class="btn ghost mini dia-play" data-d="${x.d}" data-id="${d.id}">${d.label}</button>
         <button class="btn ghost mini dia-vote ${my===d.id?'sel':''}" data-d="${x.d}" data-id="${d.id}">${my===d.id?'👑 冠军':'🗳 投票'}</button>
@@ -1774,21 +1832,47 @@ function card(x){
 }
 
 function bind(root){
+  const items = DIA_TABS.find(t=>t.key===tab).items;
+  /* 每张卡的诗句逐字单元（karaoke 用），进页建一次 */
+  const unitsBy = {};
+  root.querySelectorAll('.pk-card').forEach(c=>{
+    const d = c.dataset.d;
+    unitsBy[d] = [...c.querySelectorAll('.poem-line')].map(el=>charUnits(el));
+  });
   const stop = ()=>{
     if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio = null; curKey = null;
-      root.querySelectorAll('.dia-play').forEach(b=>b.textContent = DIALECTS.find(d=>d.id===b.dataset.id).label);
+      root.querySelectorAll('.dia-play').forEach(b=>b.textContent = items.find(d=>d.id===b.dataset.id).label);
+      root.querySelectorAll('.pk-poem .pchar').forEach(u=>u.classList.remove('said','cur'));
     }
   };
   root.querySelectorAll('.dia-play').forEach(b=>b.onclick=()=>{
     const key = b.dataset.d + ':' + b.dataset.id;
-    const label = DIALECTS.find(d=>d.id===b.dataset.id).label;
+    const label = items.find(d=>d.id===b.dataset.id).label;
     if(curKey === key){ stop(); return; }          // 点正在播的 → 停止
-    stop();                                         // 换播别的
+    stop();
+    const units = unitsBy[b.dataset.d] || [];
+    units.forEach(u=>u.classList.remove('said','cur'));
     const a = new Audio(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.mp3?v=${DIA_TAG}`);
     curAudio = a; curKey = key;
     b.textContent = '⏹ ' + label;
-    a.onended = a.onerror = ()=>{ if(curAudio === a){ curAudio = null; curKey = null; } b.textContent = label; };
-    a.play();
+    /* karaoke：优先词边界时间戳，缺 json 退化比例点亮 */
+    fetch(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.json?v=${DIA_TAG}`)
+      .then(r=>r.ok ? r.json() : null).catch(()=>null)
+      .then(times=>{
+        const w = times && times.w && times.w.length ? times.w : null;
+        const all = units.flat();
+        a.ontimeupdate = ()=>{
+          if(curAudio !== a) return;
+          if(w) karaokeByTime(all, w, a.currentTime * 1000);
+          else if(a.duration) setLineChars(all, a.currentTime / a.duration);
+        };
+        a.onended = a.onerror = ()=>{
+          if(curAudio === a){ curAudio = null; curKey = null; }
+          b.textContent = label;
+          if(w) karaokeByTime(all, w, 1e9); else setLineChars(all, 1);
+        };
+        a.play();
+      });
   });
   root.querySelectorAll('.dia-vote').forEach(b=>b.onclick=()=>{
     pkSet(S.ver, b.dataset.d, b.dataset.id);
