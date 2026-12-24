@@ -1,7 +1,7 @@
 // 证书：屏显 + 打印版 + 考考家长彩蛋（费曼效应：孩子出题家长答）
-import { S, V, lessons } from '../engine.js?v=1224-165802';
-import { showModal } from '../app.js?v=1224-165802';
-import { sfx, confetti } from '../juice.js?v=1224-165802';
+import { S, V, lessons } from '../engine.js?v=1224-171826';
+import { showModal } from '../app.js?v=1224-171826';
+import { sfx, confetti } from '../juice.js?v=1224-171826';
 
 export function renderCert(root, go, { full, first, miss }){
   sfx('fanfare'); confetti(90);
