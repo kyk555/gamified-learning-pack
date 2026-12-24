@@ -343,3 +343,10 @@ button:active { transform: scale(.95); }
 .dia-tab.on { border-color:#177E6B; background:#DFF0E9; color:#116350; font-weight:bold; }
 .pk-poem { padding:12px 10px; }
 .pk-poem .poem-line { font-size:20px; line-height:1.9; }
+
+/* —— 国际腔国家小人 —— */
+.pk-poem { position:relative; }
+.world-actor { position:absolute; right:6px; bottom:2px; text-align:center; pointer-events:none; animation:actorPop .5s cubic-bezier(.34,1.56,.64,1) both; z-index:2; }
+.world-actor .wa-emo { font-size:56px; line-height:1.1; display:block; filter:drop-shadow(0 4px 10px rgba(0,0,0,.25)); animation:meepleBob 2s ease-in-out infinite; }
+.world-actor .wa-hi { display:inline-block; font-size:11px; color:#5E7A70; background:rgba(255,255,255,.9); border-radius:999px; padding:1px 8px; margin-top:2px; }
+@keyframes actorPop { from { transform:scale(0) rotate(-14deg); } to { transform:scale(1) rotate(0); } }

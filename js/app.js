@@ -17,18 +17,31 @@ const overlay = document.getElementById('overlay');
 const ovPanel = document.getElementById('ovPanel');
 const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, dialect:renderDialect, boss:renderBoss, week:renderWeek, settings:renderSettings };
 
-/* 远程诊断：任何脚本错误都显示成顶部红条（朋友截图即可反馈） */
+/* 远程诊断：只背自己源的错——浏览器插件/资源加载失败不弹（朋友截图即可反馈，点 ✕ 可关闭） */
 function showErrBar(m){
   let b = document.getElementById('errbar');
   if(!b){
     b = document.createElement('div');
     b.id = 'errbar';
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:#B03A2E;color:#fff;font-size:12px;padding:6px 10px;word-break:break-all;';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:#B03A2E;color:#fff;font-size:12px;padding:6px 34px 6px 10px;word-break:break-all;';
+    const x = document.createElement('span');
+    x.textContent = '✕';
+    x.style.cssText = 'position:absolute;right:10px;top:6px;cursor:pointer;font-size:14px;';
+    x.onclick = ()=>b.remove();
+    b.appendChild(x);
+    const t = document.createElement('span');
+    b.appendChild(t);
+    b._text = t;
     document.body.appendChild(b);
   }
-  b.textContent = '出错了：' + m + '（请截图发给我们）';
+  b._text.textContent = '出错了：' + m + '（请截图发给我们，点 ✕ 可关闭）';
 }
-window.addEventListener('error', e => showErrBar(e.message || '脚本错误'));
+window.addEventListener('error', e => {
+  const f = e.filename || '';
+  if(/chrome-extension|moz-extension|safari-extension|edge-extension|about:/.test(f)) return;  // 插件的错，不背锅
+  if(!f && e.target && e.target !== window) return;                                            // 资源加载失败，非脚本错
+  showErrBar(e.message || '脚本错误');
+});
 window.addEventListener('unhandledrejection', e => showErrBar(String((e.reason && e.reason.message) || e.reason || 'Promise 异常')));
 
 export function showModal(html){ ovPanel.innerHTML = html; overlay.hidden = false; }

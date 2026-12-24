@@ -9,6 +9,13 @@ let curAudio = null;
 let curKey = null;
 let tab = 'domestic';
 
+/* 国际腔国家小人：播放即蹦出（固定角色换装，一眼认国） */
+const WORLD_ACTORS = {
+  emma:   { emo:'🤠', hi:'Howdy!' },
+  nanami: { emo:'🎎', hi:'こんにちは' },
+  hyunsu: { emo:'🥋', hi:'안녕하세요' },
+};
+
 export function renderDialect(root, go){
   curAudio = null; curKey = null; tab = 'domestic';
   root.innerHTML = `<h2 class="view-title kai">🎭 方言 PK 馆</h2>
@@ -69,6 +76,7 @@ function bind(root){
     if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio = null; curKey = null;
       root.querySelectorAll('.dia-play').forEach(b=>b.textContent = items.find(d=>d.id===b.dataset.id).label);
       root.querySelectorAll('.pk-poem .pchar').forEach(u=>u.classList.remove('said','cur'));
+      root.querySelectorAll('.world-actor').forEach(x=>x.remove());
     }
   };
   root.querySelectorAll('.dia-play').forEach(b=>b.onclick=()=>{
@@ -81,6 +89,15 @@ function bind(root){
     const a = new Audio(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.mp3?v=${DIA_TAG}`);
     curAudio = a; curKey = key;
     b.textContent = '⏹ ' + label;
+    /* 国家小人蹦场 */
+    const act = WORLD_ACTORS[b.dataset.id];
+    if(act){
+      const box = b.closest('.pk-card').querySelector('.pk-poem');
+      const actor = document.createElement('div');
+      actor.className = 'world-actor';
+      actor.innerHTML = `<span class="wa-emo">${act.emo}</span><span class="wa-hi">${act.hi}</span>`;
+      box.appendChild(actor);
+    }
     /* karaoke：优先词边界时间戳，缺 json 退化比例点亮 */
     fetch(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.json?v=${DIA_TAG}`)
       .then(r=>r.ok ? r.json() : null).catch(()=>null)
@@ -96,6 +113,7 @@ function bind(root){
           if(curAudio === a){ curAudio = null; curKey = null; }
           b.textContent = label;
           if(w) karaokeByTime(all, w, 1e9); else setLineChars(all, 1);
+          root.querySelectorAll('.world-actor').forEach(x=>x.remove());
         };
         a.play();
       });
