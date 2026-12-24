@@ -55,7 +55,10 @@ function go(id, params){
   const fn = ROUTES[id] || renderMap;
   fn(view, go);
 }
-function stopAll(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopAll(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  window.dispatchEvent(new CustomEvent('route-stop'));   // 页内独立音频（方言/示范/讲解）统一收口
+}
 
 function renderHd(){
   document.getElementById('hdName').textContent = S.name;

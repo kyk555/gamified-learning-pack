@@ -18,6 +18,7 @@ const WORLD_ACTORS = {
 
 export function renderDialect(root, go){
   curAudio = null; curKey = null; tab = 'domestic';
+  window.addEventListener('route-stop', stop);   // 切页面时收音频（幽灵音修复）
   root.innerHTML = `<h2 class="view-title kai">🎭 方言 PK 馆</h2>
     <div class="dia-tabs">
       ${DIA_TABS.map(t=>`<button class="dia-tab ${t.key===tab?'on':''}" data-t="${t.key}">${t.label}</button>`).join('')}
@@ -42,6 +43,7 @@ function note(root){
 }
 
 function renderList(root){
+  stop();   // 切 tab 先收音频，防幽灵音
   note(root);
   const items = DIA_TABS.find(t=>t.key===tab).items;
   root.querySelector('#pkList').innerHTML = lessons().map(x=>card(x, items)).join('');

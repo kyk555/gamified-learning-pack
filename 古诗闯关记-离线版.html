@@ -361,6 +361,9 @@ button:active { transform: scale(.95); }
 .world-actor .wa-hi { display:inline-block; font-size:11px; color:#5E7A70; background:rgba(255,255,255,.9); border-radius:999px; padding:1px 8px; margin-top:2px; }
 @keyframes actorPop { from { transform:scale(0) rotate(-14deg); } to { transform:scale(1) rotate(0); } }
 
+/* —— 方言卡与听读页一致的未读浅色 —— */
+.pk-poem .pchar:not(.said):not(.cur) { color:#AECBBD; }
+
 </style>
 </head>
 <body>
@@ -1369,11 +1372,14 @@ function viewShi(){
     <div class="ps-parts"></div>
   </div>
   ${(sc.keys && sc.keys.length) ? `<div class="ps-keys">${sc.keys.map(k=>`<span class="ps-key">${k}</span>`).join('')}</div>` : ''}
-  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b><span class="py-body">${cur.bio}</span></div>
   <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">听一听这首诗 →</button></div>`;
 }
 function bindShi(B, root, go){
   B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  loadPinyin().then(()=>{
+    B.querySelectorAll('.py-body').forEach(sp=>{ sp.innerHTML = rubyText(sp.textContent); });
+  }).catch(()=>{});
 }
 /* —— 听 · 听读正音（听完整首才解锁「继续」） —— */
 function viewTing(){
@@ -1689,6 +1695,7 @@ function stageHead(label, name){
     <span style="font-size:15px;color:#5E7A70;">${name}</span></div>`;
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
+window.addEventListener('route-stop', stopSide);   // 退出学习页时收页内独立音频（幽灵音修复）
 
 
 /* ==== js/views/charge.js ==== */
@@ -1799,6 +1806,7 @@ const WORLD_ACTORS = {
 
 function renderDialect(root, go){
   curAudio = null; curKey = null; tab = 'domestic';
+  window.addEventListener('route-stop', stop);   // 切页面时收音频（幽灵音修复）
   root.innerHTML = `<h2 class="view-title kai">🎭 方言 PK 馆</h2>
     <div class="dia-tabs">
       ${DIA_TABS.map(t=>`<button class="dia-tab ${t.key===tab?'on':''}" data-t="${t.key}">${t.label}</button>`).join('')}
@@ -1823,6 +1831,7 @@ function note(root){
 }
 
 function renderList(root){
+  stop();   // 切 tab 先收音频，防幽灵音
   note(root);
   const items = DIA_TABS.find(t=>t.key===tab).items;
   root.querySelector('#pkList').innerHTML = lessons().map(x=>card(x, items)).join('');
@@ -2159,7 +2168,10 @@ function go(id, params){
   const fn = ROUTES[id] || renderMap;
   fn(view, go);
 }
-function stopAll(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopAll(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  window.dispatchEvent(new CustomEvent('route-stop'));   // 页内独立音频（方言/示范/讲解）统一收口
+}
 
 function renderHd(){
   document.getElementById('hdName').textContent = S.name;

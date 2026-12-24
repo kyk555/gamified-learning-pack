@@ -72,11 +72,14 @@ function viewShi(){
     <div class="ps-parts"></div>
   </div>
   ${(sc.keys && sc.keys.length) ? `<div class="ps-keys">${sc.keys.map(k=>`<span class="ps-key">${k}</span>`).join('')}</div>` : ''}
-  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b><span class="py-body">${cur.bio}</span></div>
   <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">听一听这首诗 →</button></div>`;
 }
 function bindShi(B, root, go){
   B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  loadPinyin().then(()=>{
+    B.querySelectorAll('.py-body').forEach(sp=>{ sp.innerHTML = rubyText(sp.textContent); });
+  }).catch(()=>{});
 }
 /* —— 听 · 听读正音（听完整首才解锁「继续」） —— */
 function viewTing(){
@@ -392,3 +395,4 @@ function stageHead(label, name){
     <span style="font-size:15px;color:#5E7A70;">${name}</span></div>`;
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
+window.addEventListener('route-stop', stopSide);   // 退出学习页时收页内独立音频（幽灵音修复）
