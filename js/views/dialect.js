@@ -1,9 +1,9 @@
 // 方言 PK 馆：独立模块随时玩——国内腔/国际腔双 tab（按钮带国家地图剪影），
 // 卡内诗句常驻逐字 karaoke（国内=词边界，国际=比例），国际腔播放显示译文小字，投票选你家冠军
-import { S, lessons } from '../engine.js?v=1224-164306';
-import { sfx, confetti } from '../juice.js?v=1224-164306';
-import { DIA_TABS, DIA_TAG, pkGet, pkSet, mapSVG } from '../dialects.js?v=1224-164306';
-import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-164306';
+import { S, lessons } from '../engine.js?v=1224-165802';
+import { sfx, confetti } from '../juice.js?v=1224-165802';
+import { DIA_TABS, DIA_TAG, pkGet, pkSet, mapSVG } from '../dialects.js?v=1224-165802';
+import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-165802';
 
 let curAudio = null;
 let curKey = null;
