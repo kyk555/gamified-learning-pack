@@ -4,7 +4,7 @@ import { stripTags } from './dom.js?v=1224-1701';
 import { setLineChars, karaokeByTime } from './karaoke.js?v=1224-1701';
 
 let speaking = false;
-const AUDIO_TAG = 'hsiaoyu3';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
+const AUDIO_TAG = 'hsiaoyu4';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
 let currentAudio = null;
 

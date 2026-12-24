@@ -17,8 +17,8 @@ const STAGES = [
   { key:'lian', label:'练', name:'练习闯关' },
   { key:'bei',  label:'背', name:'背诵验收' },
 ];
-const NARR_TAG = 'n3';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
-const LES_TAG = 'hsiaoyu3';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
+const NARR_TAG = 'n4';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
+const LES_TAG = 'hsiaoyu4';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
 
 let cur = null, stage = 0, gateMode = null;
 let drillState = [];
@@ -105,7 +105,7 @@ function bindTing(B, root, go){
     /* 词边界时间戳（逐字精准同步）；拿不到就退化比例高亮 */
     const times = await Promise.all(cur.lines.map((_,i)=>
       fetch(`audio/${S.ver}/d${cur.d}-l${i}.json`).then(r=>r.ok ? r.json() : null).catch(()=>null)));
-    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.75:0.85, S.voiceName, urls, ()=>{
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls, ()=>{
       btn.textContent = '🔊 再听一遍';
       const nx = B.querySelector('#btnNext');
       const hint = B.querySelector('#tingHint');

@@ -364,6 +364,10 @@ button:active { transform: scale(.95); }
 /* —— 方言卡与听读页一致的未读浅色 —— */
 .pk-poem .pchar:not(.said):not(.cur) { color:#AECBBD; }
 
+/* —— 方言馆核心内容放大（灿歌反馈） —— */
+.pk-poem .poem-line { font-size:clamp(24px,5vw,32px); line-height:2.1; }
+.pk-head b { font-size:22px; letter-spacing:2px; }
+
 </style>
 </head>
 <body>
@@ -757,7 +761,7 @@ function confetti(count=40){
 
 
 let speaking = false;
-const AUDIO_TAG = 'hsiaoyu3';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
+const AUDIO_TAG = 'hsiaoyu4';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
 let currentAudio = null;
 
@@ -1317,8 +1321,8 @@ const STAGES = [
   { key:'lian', label:'练', name:'练习闯关' },
   { key:'bei',  label:'背', name:'背诵验收' },
 ];
-const NARR_TAG = 'n3';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
-const LES_TAG = 'hsiaoyu3';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
+const NARR_TAG = 'n4';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
+const LES_TAG = 'hsiaoyu4';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
 
 let cur = null, stage = 0, gateMode = null;
 let drillState = [];
@@ -1405,7 +1409,7 @@ function bindTing(B, root, go){
     /* 词边界时间戳（逐字精准同步）；拿不到就退化比例高亮 */
     const times = await Promise.all(cur.lines.map((_,i)=>
       fetch(`audio/${S.ver}/d${cur.d}-l${i}.json`).then(r=>r.ok ? r.json() : null).catch(()=>null)));
-    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.75:0.85, S.voiceName, urls, ()=>{
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls, ()=>{
       btn.textContent = '🔊 再听一遍';
       const nx = B.querySelector('#btnNext');
       const hint = B.querySelector('#tingHint');
@@ -2130,17 +2134,20 @@ const overlay = document.getElementById('overlay');
 const ovPanel = document.getElementById('ovPanel');
 const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, dialect:renderDialect, boss:renderBoss, week:renderWeek, settings:renderSettings };
 
-/* 远程诊断：只背自己源的错——浏览器插件/资源加载失败不弹（朋友截图即可反馈，点 ✕ 可关闭） */
+/* 远程诊断：只背自己脚本的错——插件注入/资源失败不弹；同错只弹一次；10s 自动淡出，✕ 可关 */
+let errShown = {};
 function showErrBar(m){
+  if(errShown[m]) return;
+  errShown[m] = 1;
   let b = document.getElementById('errbar');
   if(!b){
     b = document.createElement('div');
     b.id = 'errbar';
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:#B03A2E;color:#fff;font-size:12px;padding:6px 34px 6px 10px;word-break:break-all;';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;background:#B03A2E;color:#fff;font-size:12px;padding:6px 34px 6px 10px;word-break:break-all;transition:opacity .6s;';
     const x = document.createElement('span');
     x.textContent = '✕';
     x.style.cssText = 'position:absolute;right:10px;top:6px;cursor:pointer;font-size:14px;';
-    x.onclick = ()=>b.remove();
+    x.onclick = ()=>{ b.style.opacity = 0; setTimeout(()=>b.remove(), 700); };
     b.appendChild(x);
     const t = document.createElement('span');
     b.appendChild(t);
@@ -2148,11 +2155,21 @@ function showErrBar(m){
     document.body.appendChild(b);
   }
   b._text.textContent = '出错了：' + m + '（请截图发给我们，点 ✕ 可关闭）';
+  b.style.opacity = 1;
+  setTimeout(()=>{ b.style.opacity = 0; setTimeout(()=>b.remove(), 700); }, 10000);
+}
+function ourError(e){
+  const f = e.filename || '';
+  if(/chrome-extension|moz-extension|safari-extension|edge-extension|extensions::|about:/.test(f)) return false;
+  if(!f && e.target && e.target !== window) return false;                 // 资源加载失败
+  if(!f){                                                                  // 无源文件：看调用栈里有没有我们的 js
+    const stack = (e.error && e.error.stack) || '';
+    return /\/js\//.test(stack);
+  }
+  return true;
 }
 window.addEventListener('error', e => {
-  const f = e.filename || '';
-  if(/chrome-extension|moz-extension|safari-extension|edge-extension|about:/.test(f)) return;  // 插件的错，不背锅
-  if(!f && e.target && e.target !== window) return;                                            // 资源加载失败，非脚本错
+  if(!ourError(e)) return;
   showErrBar(e.message || '脚本错误');
 });
 window.addEventListener('unhandledrejection', e => showErrBar(String((e.reason && e.reason.message) || e.reason || 'Promise 异常')));
