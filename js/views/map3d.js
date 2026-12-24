@@ -11,6 +11,7 @@ const REGION3D = {
 export function regionKey(day){ return day<=7?'w1':day<=14?'w2':day<=21?'w3':'w4'; }
 
 let live = null;
+let sharedRenderer = null;
 
 export function webglOK(){
   try {
@@ -71,8 +72,11 @@ export function mountMap3D(container, opts){
   camera.position.set(0, 13.5, 21);
   camera.lookAt(0, 0, -3);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  if(!sharedRenderer){
+    sharedRenderer = new THREE.WebGLRenderer({ antialias: true });
+    sharedRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  }
+  const renderer = sharedRenderer;
   renderer.setSize(container.clientWidth, Math.max(container.clientHeight, 480));
   container.appendChild(renderer.domElement);
 
@@ -243,7 +247,6 @@ export function mountMap3D(container, opts){
     dispose(){
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
-      renderer.dispose();
       if(renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
       scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if(m.map) m.map.dispose(); m.dispose(); }); } });
       live = null;

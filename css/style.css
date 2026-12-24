@@ -206,3 +206,5 @@ button:active { transform: scale(.95); }
 .ps-ember { animation-name:psRise; }
 @keyframes psFall { to { transform:translateY(240px) rotate(200deg); opacity:.2; } }
 @keyframes psRise { from { transform:translateY(0); opacity:1; } to { transform:translateY(-160px); opacity:0; } }
+
+.mapnode.today .meeple-svg { animation:meepleBob 1.6s ease-in-out infinite; }
