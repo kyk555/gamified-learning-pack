@@ -1,123 +1,269 @@
-// 学练测视图：学（听读跟读）→ 练（过关小题）→ 测（提示递减背诵验收）
+// 学练测视图：六步成诵法（识→听→讲→跟→练→背）
+// 沉浸规则（灿歌定）：学习时单一目标——除「退出」外导航全部隐藏；
+// 每步只呈现一个大动作按钮，「继续」在该步核心动作完成后才出现（按进程引导）。
 import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-1701';
-import { playPoem, stopSpeak } from '../tts.js?v=1224-1701';
+import { playPoem, stopSpeak, isSpeaking } from '../tts.js?v=1224-1701';
 import { stripTags } from '../dom.js?v=1224-1701';
 import { sfx, floatStar, confetti } from '../juice.js?v=1224-1701';
 import { FollowRecorder } from '../recorder.js?v=1224-1701';
-import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=1224-1701';
+import { POEM_SCENES, sceneKey, sceneHTML } from '../poem-scenes.js?v=1224-1701';
 
-let cur = null, step = 1, gateMode = null;
+const STAGES = [
+  { key:'shi',  label:'识', name:'诗境导入' },
+  { key:'ting', label:'听', name:'听读正音' },
+  { key:'jiang',label:'讲', name:'诗意趣解' },
+  { key:'gen',  label:'跟', name:'录音跟读' },
+  { key:'lian', label:'练', name:'练习闯关' },
+  { key:'bei',  label:'背', name:'背诵验收' },
+];
+const NARR_TAG = 'n3';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
+const LES_TAG = 'hsiaoyu3';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
+
+let cur = null, stage = 0, gateMode = null;
 let drillState = [];
 let blankOK = {};
+let rec = null;
+let sideAudio = null;   // 页内独立音频（讲解/方言/跟读示范），翻页即停
+function stopSide(){ if(sideAudio){ try{ sideAudio.pause(); }catch(e){} sideAudio = null; } }
 
 export function renderLesson(root, go, d){
-  cur = byDay(d); step = 1; gateMode = null;
+  cur = byDay(d); stage = 0; gateMode = null;
   drillState = cur.drills.map(()=>false);
   blankOK = {};
+  rec = new FollowRecorder();
   root.innerHTML = `
-    <div class="steps" id="stepTabs">
-      <div class="step-tab" data-s="1">① 学 · 听读跟读</div>
-      <div class="step-tab" data-s="2">② 练 · 过关小题</div>
-      <div class="step-tab" data-s="3">③ 测 · 背诵验收</div>
+    <div class="lesson-top">
+      <button class="exit-btn" id="btnExit">← 退出</button>
+      <div class="stage-dots">${STAGES.map((_,i)=>`<span class="sdot" id="sd${i}"></span>`).join('')}</div>
+      <span class="sp"></span>
     </div>
-    <div id="lessonBody"></div>`;
-  root.querySelectorAll('.step-tab').forEach(t=>t.onclick=()=>{ if(+t.dataset.s<=step) setStep(+t.dataset.s, root, go); });
-  setStep(1, root, go);
+    <div id="stageBody"></div>`;
+  document.getElementById('btnExit').onclick = ()=>{ sfx('click'); stopSpeak(); go('map'); };
+  setStage(0, root, go);
 }
-function setStep(n, root, go){
-  step = n;
-  root.querySelectorAll('.step-tab').forEach(t=>{
-    t.classList.toggle('on', +t.dataset.s===n);
-    t.classList.toggle('ok', +t.dataset.s < n);
+function setStage(n, root, go){
+  stage = n;
+  STAGES.forEach((_,i)=>{
+    const dot = root.querySelector('#sd'+i);
+    if(dot){ dot.classList.toggle('on', i===n); dot.classList.toggle('done', i<n); }
   });
-  const B = root.querySelector('#lessonBody');
+  const B = root.querySelector('#stageBody');
   stopSpeak();
-  if(n===1){ B.innerHTML = viewLearn(); bindLearn(B, root, go); }
-  if(n===2){ B.innerHTML = viewDrill(); bindDrill(B, go); }
-  if(n===3){ B.innerHTML = viewRecite(); bindRecite(B, go); }
+  stopSide();
+  if(n===0){ B.innerHTML = viewShi(); bindShi(B, root, go); }
+  if(n===1){ B.innerHTML = viewTing(); bindTing(B, root, go); }
+  if(n===2){ B.innerHTML = viewJiang(); bindJiang(B, root, go); }
+  if(n===3){ B.innerHTML = viewGen(); bindGen(B, root, go); }
+  if(n===4){ B.innerHTML = viewLian(); bindLian(B, go); }
+  if(n===5){ B.innerHTML = viewBei(); bindBei(B, go); }
+  B.scrollIntoView({ behavior:'smooth', block:'start' });
 }
-function headHTML(){
-  return `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 6px;">
-    <span style="background:#177E6B;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;">Day ${cur.d}</span>
-    <span class="small">${V().unit}：${cur.spirit} ${cur.emo} · ${'★'.repeat(cur.rare)}</span></div>`;
-}
-function spawnParticles(sc){
-  const type = sc.dataset.part;
-  if(!type || type === 'none') return;
-  const kind = type === 'ember' ? 'ps-ember' : (type === 'petal' ? 'ps-petal' : 'ps-snow');
-  const n = type === 'ember' ? 10 : 14;
-  for(let i = 0; i < n; i++){
-    const p = document.createElement('span');
-    p.className = 'ps-p ' + kind;
-    p.style.left = Math.random()*100 + '%';
-    p.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
-    p.style.animationDuration = (4 + Math.random()*3).toFixed(2) + 's';
-    const sz = 4 + Math.random()*5;
-    p.style.width = sz + 'px'; p.style.height = sz + 'px';
-    sc.appendChild(p);
-  }
-}
-/* —— 学 —— */
-function viewLearn(){
-  const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
-  const band = `<div class="poem-scene" data-part="${scKey.part}" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
-    <span class="ps-big">${scKey.big}</span>
-    <div class="ps-title"><div class="poem-title kai">${cur.t.split('').join('　')}</div>
-    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
+function nextStage(B, root, go){ if(stage < STAGES.length-1) setStage(stage+1, root, go); }
+
+/* —— 识 · 场景导入：会动的小世界 + 作者印章款 + 意象标签 —— */
+function viewShi(){
+  const sc = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], part:'none', keys:[] };
+  return stageHead('识', '推开门，走进这首诗') + `
+  <div class="poem-scene big-mode" data-part="${sc.part}" style="background:linear-gradient(${sc.sky[0]}, ${sc.sky[1]});">
+    ${sceneHTML(sc)}
+    <div class="ps-title"><div class="poem-title kai">${cur.t.split('').join('　')}</div></div>
+    <div class="ps-poet"><span class="seal kai">${cur.a}</span><span class="pt">${cur.dy} · ${cur.grade}</span></div>
     <div class="ps-parts"></div>
-  </div>`;
-  return headHTML() + band + `
+  </div>
+  ${(sc.keys && sc.keys.length) ? `<div class="ps-keys">${sc.keys.map(k=>`<span class="ps-key">${k}</span>`).join('')}</div>` : ''}
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
+  <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">听一听这首诗 →</button></div>`;
+}
+function bindShi(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+}
+/* —— 听 · 听读正音（听完整首才解锁「继续」） —— */
+function viewTing(){
+  return stageHead('听', '听读正音 · 跟着念 3 遍') + `
   <div class="poem-box" id="poemBox">
     ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}
   </div>
-  <div style="text-align:center;margin:10px 0;">
-    <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
-    <button class="btn ghost" id="btnStopTTS">停</button>
+  <div style="text-align:center;margin:16px 0;">
+    <button class="btn big" id="btnTTS">🔊 听一听</button>
+    <div class="small" id="tingHint" style="margin-top:8px;">听完一首，「继续」按钮会自己亮起来</div>
   </div>
-  <div class="card" id="followCard">
-    <b style="color:#177E6B;">🎤 录音跟读　</b><span class="small">点录音，跟着晓晓读这首诗，读完听听自己的声音</span>
-    <div id="followUI" style="margin-top:10px;text-align:center;">
-      <button class="btn" id="btnRec">🎤 开始录音跟读</button>
-    </div>
-  </div>
-  <div class="card"><b style="color:#177E6B;">这一句是啥意思　</b>${cur.meaning}</div>
-  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
-  <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
+  <div style="text-align:center;margin:14px;"><button class="btn" id="btnNext" hidden>读熟了 → 了解诗意</button></div>`;
 }
-function bindLearn(B, root, go){
-  const rec = new FollowRecorder();
-  B.querySelector('#btnRec').onclick = async ()=>{
-    const ui = B.querySelector('#followUI');
-    try {
-      await rec.start();
-      ui.innerHTML = '<span style="color:#B03A2E;font-weight:bold;">● 录音中…跟晓晓一起读！</span> <button class="btn ghost" id="btnRecStop">读完点我</button>';
-      B.querySelector('#btnRecStop').onclick = async ()=>{
-        const r = await rec.stop();
-        markSpeak(); bumpHd();
-        ui.innerHTML = `
-          <div style="text-align:center;margin:6px 0;">
-            <button class="btn" id="btnSelf">▶ 播放你自己的声音</button>
-          </div>
-          <div class="small" style="text-align:center;margin-top:4px;">对比晓晓的原声，像不像？录音不保存，换页即消失。</div>`;
-        const self = new Audio(URL.createObjectURL(r.blob));
-        document.getElementById('btnSelf').onclick = ()=> self.play();
-      };
-    } catch(e){
-      ui.innerHTML = '<div class="small">麦克风没打开（浏览器会弹授权提示，选「允许」）。</div>';
-    }
-  };
-  B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
-  B.querySelector('#btnStopTTS').onclick = stopSpeak;
-  B.querySelector('#btnTTS').onclick = ()=>{
+function bindTing(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  const btn = B.querySelector('#btnTTS');
+  const units = cur.lines.map((_,i)=>charUnits(B.querySelector('#pl'+i)));
+  const startPlay = async ()=>{
+    if(isSpeaking()){ stopSpeak(); btn.textContent = '🔊 听一听'; return; }
+    btn.textContent = '⏹ 停一下';
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
     const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
-    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
-      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    /* 词边界时间戳（逐字精准同步）；拿不到就退化比例高亮 */
+    const times = await Promise.all(cur.lines.map((_,i)=>
+      fetch(`audio/${S.ver}/d${cur.d}-l${i}.json`).then(r=>r.ok ? r.json() : null).catch(()=>null)));
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.75:0.85, S.voiceName, urls, ()=>{
+      btn.textContent = '🔊 再听一遍';
+      const nx = B.querySelector('#btnNext');
+      const hint = B.querySelector('#tingHint');
+      if(nx) nx.hidden = false;
+      if(hint) hint.textContent = '✓ 听完了！多听几遍更好，准备好了就继续';
+    }, units, times);
+  };
+  btn.onclick = startPlay;
+  startPlay();   // 刚点过「听一听这首诗」，进页直接播，不再要第二次点击
+}
+/* 逐字单元：行内非标点字符包成 .pchar（ruby 整体为一个单元），标点不高亮不参与 */
+const PUNCT_RE = /[，。、！？；：“”‘’（）《》〈〉…—·\u3000\s,.!?;:()"]/;
+function charUnits(el){
+  const units = [];
+  (function walk(node){
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        [...ch.textContent].forEach(c=>{
+          if(PUNCT_RE.test(c)){ frag.appendChild(document.createTextNode(c)); return; }
+          const s = document.createElement('span');
+          s.className = 'pchar';
+          s.textContent = c;
+          frag.appendChild(s);
+          units.push(s);
+        });
+        node.replaceChild(frag, ch);
+      } else if(ch.nodeType === 1){
+        if(ch.tagName === 'RUBY'){ ch.classList.add('pchar'); units.push(ch); }
+        else walk(ch);
+      }
     });
+  })(el);
+  return units;
+}
+/* —— 讲 · 诗意趣解（讲解旁白 + 解读全量注音） —— */
+function viewJiang(){
+  return stageHead('讲', '诗意趣解 · 听一听诗里的故事') + `
+  <div style="text-align:center;margin:2px 0 12px;"><button class="btn ghost" id="btnNarr">🔊 听讲解</button></div>
+  <div class="card"><b style="color:#177E6B;">这首诗说　</b><span class="py-body">${cur.meaning}</span></div>
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b><span class="py-body">${cur.bio}</span></div>
+  <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">懂了 → 录音跟读</button></div>`;
+}
+function bindJiang(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  const nb = B.querySelector('#btnNarr');
+  const url = `audio/narr/${S.ver}/d${cur.d}.mp3?v=${NARR_TAG}`;
+  probeURL(url).then(ok=>{ if(!ok) nb.hidden = true; });
+  nb.onclick = function(){
+    if(sideAudio){ stopSide(); this.textContent = '🔊 听讲解'; return; }
+    const a = new Audio(url);
+    sideAudio = a;
+    this.textContent = '⏹ 停';
+    a.onended = a.onerror = ()=>{ if(sideAudio === a) sideAudio = null; this.textContent = '🔊 听讲解'; };
+    a.play();
+  };
+  /* 注音升级：词库加载成功后把解读替换成带拼音的 ruby（失败保持纯文本） */
+  loadPinyin().then(()=>{
+    B.querySelectorAll('.py-body').forEach(sp=>{ sp.innerHTML = rubyText(sp.textContent); });
+  }).catch(()=>{});
+}
+/* —— 跟 · 录音跟读：小句粒度（逗号一句，每课约 4 步；听示范→自动开录→录完自动下一句） —— */
+function genClauses(){
+  const raw = [];
+  cur.lines.forEach(l=>stripTags(l).split(/(?<=[，。！？；、])/).forEach(s=>{ if(s.trim()) raw.push(s); }));
+  const out = [];
+  raw.forEach(seg=>{
+    const core = seg.replace(/[，。！？；、\u3000\s]/g,'');
+    if(core.length < 2 && out.length) out[out.length-1] += seg;
+    else out.push(seg);
+  });
+  return out;
+}
+function viewGen(){
+  const cls = genClauses();
+  return stageHead('跟', '录音跟读 · 一句一句来') + `
+  <div class="poem-box mini-box" id="genBox">
+    ${cls.map((c,j)=>`<div class="poem-line cl" id="cl${j}">${c}</div>`).join('')}
+  </div>
+  <div style="text-align:center;margin:12px 0;">
+    <div class="small" id="genPos" style="margin-bottom:12px;">第 1 / ${cls.length} 句</div>
+    <button class="btn big" id="btnLine">🎤 第 1 句 · 听完跟着读</button>
+    <div class="small" id="followHint" style="margin-top:10px;">点按钮 → 先听这句 → 自动开始录音，跟着大声读 → 读完点「读完了」</div>
+    <div id="followResult"></div>
+  </div>
+  <div style="text-align:center;margin:14px;"><button class="btn" id="btnNext" hidden>跟读完成 → 练习闯关</button></div>`;
+}
+function bindGen(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  const btn = B.querySelector('#btnLine');
+  const hint = B.querySelector('#followHint');
+  const pos = B.querySelector('#genPos');
+  const res = B.querySelector('#followResult');
+  const CLS = genClauses();
+  let li = 0, recCount = 0, recording = false, busy = false, selfAudio = null;
+
+  const hi = ()=>CLS.forEach((_,i)=>{ const e = B.querySelector('#cl'+i); if(e) e.classList.toggle('cur', i===li); });
+  const advance = ()=>{
+    if(selfAudio){ selfAudio.pause(); selfAudio = null; }
+    res.innerHTML = '';
+    li++;
+    if(li >= CLS.length){ finishAll(); return; }
+    pos.textContent = `第 ${li+1} / ${CLS.length} 句`;
+    hi();
+    btn.textContent = `🎤 第 ${li+1} 句 · 听完跟着读`;
+    btn.hidden = false; btn.disabled = false;
+    if(hint) hint.textContent = '准备好了就点下一句';
+  };
+  const finishAll = ()=>{
+    stopSide();
+    hi();
+    btn.hidden = true;
+    B.querySelector('#btnNext').hidden = false;
+    if(recCount > 0){ markSpeak(); bumpHd(); if(hint) hint.textContent = '✓ 全部跟读完成，真棒！'; }
+    else if(hint) hint.textContent = '录音没开成——可以直接继续，下次再试也行';
+  };
+
+  btn.onclick = async function(){
+    if(busy) return;
+    /* 跳过态（麦克风开失败后出现） */
+    if(!recording && this.textContent.indexOf('⏭') === 0){ advance(); return; }
+    busy = true; this.disabled = true;
+    if(recording){
+      recording = false;
+      const r = await rec.stop();
+      recCount++;
+      const el = B.querySelector('#cl'+li);
+      if(el) el.classList.add('did');
+      res.innerHTML = `<div style="margin-top:8px;"><button class="btn ghost mini" id="btnSelf">▶ 听听自己这句</button></div>`;
+      const sa = new Audio(URL.createObjectURL(r.blob)); selfAudio = sa;
+      const bSelf = res.querySelector('#btnSelf');
+      if(bSelf) bSelf.onclick = ()=>sa.play();
+      btn.textContent = '✓ 这句录好了';
+      if(hint) hint.textContent = '✓ 好！马上到下一句…';
+      setTimeout(()=>{ busy = false; advance(); }, 1300);
+      return;
+    }
+    /* 听示范 → 自动开录 */
+    hi();
+    if(hint) hint.textContent = '🔊 先听这句示范，听完自动开始录…';
+    stopSide();
+    const demo = new Audio(`audio/clause/${S.ver}/d${cur.d}-c${li}.mp3?v=c1`);
+    sideAudio = demo;
+    const startRec = async ()=>{
+      try { await rec.start(); }
+      catch(e){
+        busy = false;
+        if(hint) hint.textContent = '麦克风没开（浏览器弹授权时选「允许」）';
+        btn.textContent = '⏭ 跳过这句'; btn.disabled = false;
+        return;
+      }
+      recording = true; busy = false;
+      btn.textContent = '⏹ 读完了'; btn.disabled = false;
+      if(hint) hint.innerHTML = '<span style="color:#B03A2E;font-weight:bold;">● 录音中，跟着大声读！读亮点「读完了」</span>';
+    };
+    demo.onended = startRec;
+    demo.onerror = startRec;
+    try { await demo.play(); } catch(e){ startRec(); }
   };
 }
-/* —— 练 —— */
-function viewDrill(){
+/* —— 练 · 练习闯关（全过自动进背，不再停在原地） —— */
+function viewLian(){
   const all = cur.drills.map((dr,i)=>{
     if(dr.type==='circle'){
       return `<div class="drill-q" data-i="${i}">${dr.label}<br>${dr.opts.map((o,j)=>`<span class="opt-btn" data-i="${i}" data-j="${j}">${o}</span>`).join('')} <span class="fb"></span></div>`;
@@ -126,8 +272,9 @@ function viewDrill(){
       let h = '';
       dr.parts.forEach((p,k)=>{
         h += p;
-        if(k < dr.parts.length-1 && k < dr.ans.length) h += `<input data-i="${i}" data-k="${k}" style="width:${Math.max(64,dr.ans[k].length*22)}px">`;
+        if(k < dr.parts.length-1 && k < dr.ans.length) h += `<span class="blank" id="bk${i}_${k}">　</span>`;
       });
+      h += `<div class="chip-row">${fillChips(dr).map(c=>`<span class="chip" data-i="${i}" data-c="${c}">${c}</span>`).join('')}</div>`;
       return `<div class="drill-q" data-i="${i}">${h} <span class="fb"></span></div>`;
     }
     if(dr.type==='open'){
@@ -135,20 +282,21 @@ function viewDrill(){
     }
     return `<div class="drill-q" data-i="${i}">🗣 ${dr.label}<br><button class="btn ghost mini speak-ok" data-i="${i}">完成了 ✓</button></div>`;
   }).join('');
-  const allDone = drillState.every(Boolean);
-  return `<div class="card"><b style="color:#177E6B;">练一练</b><div class="small">选一选/填一填，答对立刻知道；说一说完成打勾就行。</div>${all}
-    <div style="text-align:center;margin-top:14px;"><button class="btn" id="btnTo3" ${allDone?'':'disabled'}>题目完成 → 去背诵验收</button></div></div>`;
+  return stageHead('练', '练习闯关 · 过关小题') + `
+  <div class="card">${all}
+    <div class="small" id="lianDone" hidden style="text-align:center;margin-top:14px;"></div></div>`;
 }
-function bindDrill(B, go){
+function bindLian(B, go){
   const fb = el => el.closest('.drill-q').querySelector('.fb');
-  const setBtn = ()=>{
-    const b = B.querySelector('#btnTo3');
-    if(b) b.disabled = !drillState.every(Boolean);
-  };
   const completeItem = i=>{
     if(drillState[i]) return;
     drillState[i] = true; S.stars += 1; save(); bumpHd();
-    setBtn();
+    if(drillState.every(Boolean)){
+      sfx('collect');
+      const tip = B.querySelector('#lianDone');
+      if(tip){ tip.hidden = false; tip.textContent = '✨ 小题全过！马上进入背诵验收…'; }
+      setTimeout(()=>setStage(5, B.closest('#view'), go), 1500);
+    }
   };
   B.querySelectorAll('.opt-btn').forEach(b=>b.onclick=(e)=>{
     const i = +b.dataset.i, j = +b.dataset.j, dr = cur.drills[i];
@@ -158,42 +306,47 @@ function bindDrill(B, go){
     if(ok){ sfx('correct'); floatStar(e.clientX, e.clientY); fb(b).innerHTML='<span class="drill-ok">✓ 对！诗星+1</span>'; completeItem(i); }
     else { sfx('wrong'); fb(b).innerHTML='<span class="drill-no">再想想～</span>'; }
   });
-  B.querySelectorAll('.drill-q input').forEach(inp=>{
-    const judge = ()=>{
-      const i = +inp.dataset.i, k = +inp.dataset.k, dr = cur.drills[i];
-      if(blankOK[i] && blankOK[i].has(k)) return;
-      if(inp.value.trim() === dr.ans[k]){
-        blankOK[i] = blankOK[i] || new Set();
-        blankOK[i].add(k);
-        inp.disabled = true; inp.style.color = '#1F8A6F';
-        sfx('correct');
-        const r = inp.getBoundingClientRect();
-        floatStar(r.left + r.width/2, r.top);
-        const need = dr.ans.length, got = blankOK[i].size;
-        fb(inp).innerHTML = got>=need
-          ? '<span class="drill-ok">✓ 全对！诗星+1</span>'
-          : `<span class="drill-ok">✓ 对了一个（${got}/${need}）</span>`;
-        if(got>=need) completeItem(i);
-      }
-    };
-    inp.addEventListener('input', judge);
-    inp.addEventListener('change', judge);
+  /* 选字块：点字填下一格，对了锁绿，错了抖一下（不打字） */
+  B.querySelectorAll('.chip').forEach(ch=>ch.onclick=(e)=>{
+    const i = +ch.dataset.i, c = ch.dataset.c, dr = cur.drills[i];
+    blankOK[i] = blankOK[i] || new Set();
+    const k = dr.ans.findIndex((_,kk)=>!blankOK[i].has(kk));
+    if(k < 0) return;
+    if(c === dr.ans[k]){
+      blankOK[i].add(k);
+      const bk = B.querySelector(`#bk${i}_${k}`);
+      if(bk){ bk.textContent = c; bk.classList.add('ok'); }
+      sfx('correct');
+      const rr = ch.getBoundingClientRect();
+      floatStar(rr.left + rr.width/2, rr.top);
+      const need = dr.ans.length, got = blankOK[i].size;
+      fb(ch).innerHTML = got>=need
+        ? '<span class="drill-ok">✓ 全对！诗星+1</span>'
+        : `<span class="drill-ok">✓ 对了一个（${got}/${need}）</span>`;
+      if(got>=need) completeItem(i);
+    } else {
+      sfx('wrong');
+      ch.classList.add('shake');
+      setTimeout(()=>ch.classList.remove('shake'), 420);
+      fb(ch).innerHTML = '<span class="drill-no">再想想～</span>';
+    }
   });
-  B.querySelectorAll('.open-ok').forEach(b=>b.onclick=()=>{
+  B.querySelectorAll('.open-ok,.speak-ok').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('speak-ok')) markSpeak();
     sfx('click');
-    b.outerHTML='<span class="drill-ok">✓ 说得真好</span>'; completeItem(+b.dataset.i);
-  });
-  B.querySelectorAll('.speak-ok').forEach(b=>b.onclick=()=>{
-    markSpeak(); sfx('click');
     b.outerHTML='<span class="drill-ok">✓ 完成</span>'; completeItem(+b.dataset.i);
   });
-  B.querySelector('#btnTo3').onclick = ()=>setStep(3, B.closest('#view'), go);
 }
-/* —— 测：提示递减 —— */
-function viewRecite(){
-  return headHTML() + `
+/* —— 背 · 背诵验收：玩法说明三步走，避免突兀 —— */
+function viewBei(){
+  return stageHead('背', '背诵验收 · 最后一步') + `
+  <div class="howto card">
+    <b>怎么玩</b><br>
+    1️⃣ 下面选一个挑战档——遮得越多，星星越多<br>
+    2️⃣ 看着屏幕上的提示，大声背给家长听<br>
+    3️⃣ 背完一整首，喊家长点「验收盖章」
+  </div>
   <div class="poem-box" id="reciteBox"><div class="poem-title">${cur.t}</div>
-    <div class="small">选一个挑战档，看着屏幕背给家长听</div>
     ${cur.lines.map(l=>`<div class="poem-line">${l}</div>`).join('')}</div>
   <div class="gate-btns">
     <button class="gate-btn" data-g="full">👁 看全句背（1★）</button>
@@ -203,7 +356,7 @@ function viewRecite(){
   <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnStamp" disabled>🙋 喊家长来验收盖章</button></div>
   <div id="stampArea"></div>`;
 }
-function bindRecite(B, go){
+function bindBei(B, go){
   const box = B.querySelector('#reciteBox');
   B.querySelectorAll('.gate-btn').forEach(b=>b.onclick=()=>{
     sfx('click');
@@ -229,12 +382,47 @@ function bindRecite(B, go){
     B.querySelector('#stampArea').innerHTML = `
       <div style="text-align:center;font-size:30px;">✅</div>
       <div style="text-align:center;color:#1F8A6F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
-      <div class="flip-wrap"><div class="flip-card" style="--rar:${cur.rare>=3?'#D4A017':(cur.rare===2?'#5F74B0':'#1F8A6F')}">
-        <div class="face back">❓</div>
-        <div class="face front"><span class="e">${cur.emo}</span><span class="n">${cur.spirit}</span><span class="r">${'★'.repeat(cur.rare)} ${cur.rare>=3?'传说':''}</span><span class="small">${cur.t} · ${cur.a}</span></div>
-      </div></div>
-      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
+      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>
+      <div class="small" style="text-align:center;margin-top:10px;">还有余力？顶栏「方言」馆里，三腔 PK 随时开战</div>`;
     B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
   };
+}
+/* —— 解读注音（pinyin-pro 本地词库，多音字按语境；经典 script 注入，加载失败静默退纯文本） —— */
+let pyLoading = null;
+function loadPinyin(){
+  if(globalThis.pinyinPro) return Promise.resolve();
+  if(pyLoading) return pyLoading;
+  pyLoading = new Promise((res, rej)=>{
+    const s = document.createElement('script');
+    s.src = 'vendor/pinyin-pro/umd.js?v=pp1';
+    s.onload = res;
+    s.onerror = ()=>rej(new Error('pinyin lib 加载失败'));
+    document.head.appendChild(s);
+  });
+  return pyLoading;
+}
+function rubyText(text){
+  const P = globalThis.pinyinPro;
+  if(!P) return text;
+  try{
+    const arr = P.pinyin(text, { toneType:'symbol', type:'array' });
+    return [...text].map((ch,i)=> /[\u4e00-\u9fff]/.test(ch) ? `<ruby>${ch}<rt>${arr[i]}</rt></ruby>` : ch).join('');
+  }catch(e){ return text; }
+}
+function probeURL(url){
+  return new Promise(res=>{
+    const a = new Audio(); let done = false;
+    const fin = v => { if(!done){ done = true; res(v); } };
+    a.onloadedmetadata = () => fin(true);
+    a.onerror = () => fin(false);
+    setTimeout(()=>fin(false), 2500);
+    a.src = url;
+  });
+}
+/* —— 共用 —— */
+function stageHead(label, name){
+  return `<div style="display:flex;align-items:center;gap:12px;margin:16px 0 10px;">
+    <span style="background:#177E6B;color:#fff;border-radius:12px;padding:6px 16px;font-weight:bold;font-size:18px;">${label}</span>
+    <span style="font-size:15px;color:#5E7A70;">${name}</span></div>`;
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }

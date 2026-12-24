@@ -17,13 +17,13 @@ body { font-family:"Microsoft YaHei","微软雅黑",sans-serif; color:#2F4038; b
 .kai { font-family:"KaiTi","楷体","STKaiti",serif; }
 h1,h2,h3 { color:#177E6B; }
 button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; }
-.btn { background:#177E6B; color:#fff; padding:10px 18px; font-size:15px; }
+.btn { background:#177E6B; color:#fff; padding:11px 20px; font-size:16px; }
 .btn.ghost { background:#fff; color:#177E6B; border:1.5px solid #177E6B; }
 .btn.mini { padding:6px 12px; font-size:13px; }
 .btn:disabled { opacity:.4; cursor:default; }
-.card { background:#fff; border-radius:12px; padding:14px 16px; margin:10px 0; }
-.small { font-size:12px; color:#7A938A; }
-input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; border:1.5px solid #BFDCD1; border-radius:8px; background:#fff; }
+.card { background:#fff; border-radius:14px; padding:18px 22px; margin:14px 0; font-size:16.5px; line-height:1.9; }
+.small { font-size:13px; color:#7A938A; }
+input,select,textarea { font-family:inherit; font-size:16px; padding:8px 10px; border:1.5px solid #BFDCD1; border-radius:8px; background:#fff; }
 
 /* 头部：单行紧凑条，主内容优先 */
 #hd { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:2px dashed #BFDCD1; flex-wrap:wrap; }
@@ -60,13 +60,18 @@ input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; b
 .day-card .t .small { margin-top:2px; }
 .day-card .st { font-size:13px; color:#177E6B; }
 
-/* 诗卡 */
-.poem-box { background:#fff; border-radius:12px; padding:14px 12px; text-align:center; margin:10px 0; }
-.poem-title { font-family:"KaiTi","楷体",serif; font-size:24px; letter-spacing:4px; }
-.poem-author { font-size:12px; color:#8C7B6B; margin:6px 0 10px; }
-.poem-line { font-family:"KaiTi","楷体",serif; font-size:20px; line-height:2; letter-spacing:1px; transition:opacity .3s; }
-.poem-line rt { font-size:10px; color:#B03A2E; font-family:"Microsoft YaHei",sans-serif; }
+/* 诗卡（沉浸后学习区放大版） */
+.poem-box { background:#fff; border-radius:16px; padding:clamp(20px,4vw,36px) clamp(14px,3vw,30px); text-align:center; margin:14px 0; }
+.poem-title { font-family:"KaiTi","楷体",serif; font-size:clamp(26px,5.5vw,38px); letter-spacing:5px; }
+.poem-author { font-size:13px; color:#8C7B6B; margin:6px 0 12px; }
+.poem-line { font-family:"KaiTi","楷体",serif; font-size:clamp(26px,6vw,40px); line-height:2.2; letter-spacing:2px; transition:opacity .3s; }
+.poem-line rt { font-size:clamp(12px,2.4vw,15px); color:#B03A2E; font-family:"Microsoft YaHei",sans-serif; }
 .poem-line.cur { background:#DFF0E9; border-radius:8px; }
+/* 听读逐字 karaoke：未读浅、已读深、当前字药丸 */
+.pchar { border-radius:8px; padding:0 1px; transition:background .15s; }
+#poemBox .pchar:not(.said):not(.cur) { color:#AECBBD; }
+.pchar.said { color:#116350; }
+.pchar.cur { background:#DFF0E9; color:#116350; }
 .masked .poem-line { color:transparent; background:repeating-linear-gradient(45deg,#DFEDE7,#DFEDE7 8px,#D2E7DE 8px,#D2E7DE 16px); border-radius:8px; }
 .masked .poem-line rt { visibility:hidden; }
 .hint-first .poem-line .hd0 { color:#B03A2E; }
@@ -224,6 +229,124 @@ button:active { transform: scale(.95); }
 @keyframes recPulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
 #followCard audio { width:100%; max-width:360px; }
 
+/* —— 学程沉浸顶条：退出 + 极简进度点 —— */
+.lesson-top { display:flex; align-items:center; padding:10px 2px 0; }
+.exit-btn { background:none; border:none; color:#5E7A70; font-size:14px; font-family:inherit; cursor:pointer; padding:4px 10px; border-radius:8px; }
+.exit-btn:active { background:#E4F0EA; }
+.stage-dots { flex:1; display:flex; justify-content:center; gap:9px; }
+.sdot { width:9px; height:9px; border-radius:50%; background:#D5E6DD; transition:all .35s; }
+.sdot.done { background:#9CCDBB; }
+.sdot.on { background:#177E6B; transform:scale(1.3); box-shadow:0 0 0 3px #DCEDE5; }
+.lesson-top .sp { width:64px; }
+.btn.big { font-size:17px; padding:13px 36px; border-radius:999px; }
+.mini-box .poem-line { font-size:17px; line-height:1.9; }
+
+/* ===== 沉浸学习区放大（界面简化后空间释放） ===== */
+#stageBody { min-height:calc(100vh - 120px); min-height:calc(100dvh - 120px); display:flex; flex-direction:column; justify-content:center; justify-content:safe center; }
+.poem-scene { border-radius:16px; padding:28px 18px 24px; margin:12px 0 10px; min-height:150px; }
+.poem-scene .ps-big { font-size:110px; opacity:.14; }
+.poem-scene .poem-title { font-size:clamp(28px,6vw,42px); letter-spacing:6px; }
+.poem-scene .poem-author { font-size:13px; }
+.mini-box .poem-line { font-size:clamp(22px,5vw,30px); line-height:2; }
+.drill-q { margin:10px 0; font-size:17px; line-height:1.9; }
+.drill-q input { width:110px; font-size:20px; }
+.opt-btn { padding:9px 24px; margin:5px 7px; font-size:22px; }
+.gate-btn { min-width:130px; padding:14px 10px; font-size:16px; }
+
+/* —— 选字块（替代手打填空） —— */
+.blank { display:inline-block; min-width:1.8em; border-bottom:3px solid #BFDCD1; text-align:center; font-family:"KaiTi","楷体",serif; font-size:1.2em; line-height:1.3; color:#116350; margin:0 3px; vertical-align:-2px; }
+.blank.ok { border-color:#3E7C4F; }
+.chip-row { margin-top:12px; display:flex; flex-wrap:wrap; gap:9px; justify-content:center; }
+.chip { display:inline-block; border:2.5px solid #BFDCD1; background:#fff; border-radius:12px; padding:7px 20px; font-family:"KaiTi","楷体",serif; font-size:24px; cursor:pointer; }
+.chip:active { transform:scale(.93); }
+.chip.shake { animation:chipShake .4s; border-color:#B03A2E; color:#B03A2E; }
+@keyframes chipShake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+/* —— 充能站复习计划路径节点 —— */
+.plan-node { display:inline-block; border-radius:999px; padding:2px 10px; margin-left:6px; background:#EEF5F1; color:#7A938A; font-size:12px; }
+.plan-node.p-done { background:#DFF0E9; color:#3E7C4F; }
+.plan-node.p-today { background:#177E6B; color:#fff; font-weight:bold; }
+.plan-node.p-late { background:#FBEAE7; color:#B03A2E; font-weight:bold; }
+.chg-card.plan-locked { opacity:.55; }
+
+/* —— 图鉴霸气大卡 —— */
+.gal-hero-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; margin-top:16px; }
+.gal-hero { position:relative; background:linear-gradient(165deg,#FFFFFF,#F0F7F3); border:3px solid #DCEDE5; border-radius:20px; padding:30px 12px 20px; text-align:center; }
+.gal-hero .e { font-size:76px; line-height:1.25; filter:grayscale(1) opacity(.16); }
+.gal-hero.got { border-color:#9CCDBB; }
+.gal-hero.got .e { filter:none; text-shadow:0 8px 22px rgba(23,126,107,.28); }
+.gal-hero.got .n { color:#116350; }
+.gal-hero.g3 { border-color:#D4A017; background:linear-gradient(165deg,#FFFAEC,#FFF2D2); box-shadow:0 8px 26px rgba(212,160,23,.35); }
+.gal-hero.g3 .e { animation:goldShine 2.4s ease-in-out infinite; }
+@keyframes goldShine { 0%,100%{filter:drop-shadow(0 0 3px rgba(212,160,23,.45));} 50%{filter:drop-shadow(0 0 16px rgba(212,160,23,.9));} }
+.gal-hero .n { font-family:"KaiTi","楷体",serif; font-size:22px; font-weight:bold; color:#2F4038; margin-top:10px; }
+.gal-hero:not(.got) .n { color:#B9CCC4; }
+.gal-hero .t { font-size:12.5px; color:#7A938A; margin-top:5px; }
+.gal-hero.got .t { color:#177E6B; }
+
+/* ===== 识·沉浸场景层（远山/水面/角色/印章/意象标签） ===== */
+.poem-scene { min-height:300px; }
+.ps-hill { position:absolute; left:-8%; width:116%; bottom:16%; height:56%; z-index:0; }
+.ps-hill.h1 { animation:hillDrift 70s ease-in-out infinite alternate; }
+.ps-hill.h2 { bottom:12%; height:44%; animation:hillDrift 50s ease-in-out infinite alternate-reverse; }
+@keyframes hillDrift { from{transform:translateX(-3%);} to{transform:translateX(3%);} }
+.ps-hill.green path { fill:rgba(46,110,92,.28); }
+.ps-hill.cold path { fill:rgba(90,110,135,.30); }
+.ps-hill.warm path { fill:rgba(180,120,60,.26); }
+.ps-hill.night path { fill:rgba(20,30,50,.42); }
+.ps-hill.h2.green path { fill:rgba(46,110,92,.42); }
+.ps-hill.h2.cold path { fill:rgba(90,110,135,.46); }
+.ps-hill.h2.warm path { fill:rgba(180,120,60,.40); }
+.ps-hill.h2.night path { fill:rgba(15,25,45,.6); }
+.ps-water { position:absolute; left:0; right:0; bottom:0; height:20%; z-index:0; overflow:hidden; }
+.ps-water.green { background:linear-gradient(180deg,#BFE3D6,#DFF2EA); }
+.ps-water.cold { background:linear-gradient(180deg,#B9CFDD,#DCEBF2); }
+.ps-water i { position:absolute; left:0; right:0; height:3px; border-radius:999px; background:rgba(255,255,255,.55); animation:waveSlide 7s linear infinite; }
+.ps-water i:nth-child(1){ top:22%; animation-delay:0s; }
+.ps-water i:nth-child(2){ top:52%; animation-delay:-2.4s; opacity:.7; }
+.ps-water i:nth-child(3){ top:78%; animation-delay:-4.6s; opacity:.5; }
+@keyframes waveSlide { from{transform:translateX(-12%);} to{transform:translateX(12%);} }
+.ps-actor { position:absolute; z-index:1; transform:translate(-50%,-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,.18)); opacity:.94; }
+.ps-actor.a-bob { animation:actorBob 2.8s ease-in-out infinite; }
+.ps-actor.a-float { animation:actorFloat 6s ease-in-out infinite alternate; }
+.ps-actor.a-float2 { animation:actorFloat 8s ease-in-out infinite alternate-reverse; }
+.ps-actor.a-sway { animation:actorSway 4.2s ease-in-out infinite; transform-origin:bottom center; }
+.ps-actor.a-sway2 { animation:actorSway 7s ease-in-out infinite; }
+.ps-actor.a-glow { animation:actorGlow 3.2s ease-in-out infinite; }
+.ps-actor.a-fly { animation:actorFly 26s linear infinite; }
+@keyframes actorBob { 0%,100%{transform:translate(-50%,-50%) translateY(0);} 50%{transform:translate(-50%,-50%) translateY(-7px);} }
+@keyframes actorFloat { from{transform:translate(-50%,-50%) translateX(-8px);} to{transform:translate(-50%,-50%) translateX(8px);} }
+@keyframes actorSway { 0%,100%{transform:translate(-50%,-50%) rotate(-4deg);} 50%{transform:translate(-50%,-50%) rotate(5deg);} }
+@keyframes actorGlow { 0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,90,.4));} 50%{filter:drop-shadow(0 0 16px rgba(255,214,90,.95));} }
+@keyframes actorFly { from{transform:translate(-50%,-50%) translateX(-16vw);} to{transform:translate(-50%,-50%) translateX(52vw);} }
+.ps-title { position:relative; z-index:2; padding-top:26px; }
+.ps-poet { position:absolute; left:14px; bottom:12px; z-index:2; display:flex; align-items:flex-end; gap:8px; }
+.ps-poet .seal { writing-mode:vertical-rl; background:#B03A2E; color:#fff; font-size:15px; letter-spacing:2px; padding:7px 4px; border-radius:5px; max-height:72px; line-height:1.15; box-shadow:0 2px 8px rgba(176,58,46,.4); }
+.ps-poet .pt { font-size:11px; color:#5E7A70; background:rgba(255,255,255,.72); border-radius:999px; padding:2px 8px; margin-bottom:2px; }
+.ps-keys { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:12px 0 4px; }
+.ps-key { background:#fff; border:1.5px solid #BFDCD1; border-radius:999px; padding:5px 14px; font-size:14px; color:#2F4038; }
+
+/* —— 背页玩法说明 / 小句完成态 / 解读注音 / 颁奖台 —— */
+.howto { background:#E4F2EC; border-radius:14px; padding:16px 20px; margin:12px 0 4px; font-size:15.5px; line-height:2; color:#2F4038; }
+.howto b { color:#116350; }
+.poem-line.cl { padding:6px 10px; border-radius:10px; transition:all .3s; }
+.poem-line.cl.did { opacity:.45; }
+.poem-line.cl.did::after { content:' ✓'; color:#3E7C4F; font-weight:bold; }
+#lianDone { font-size:15px; color:#116350; font-weight:bold; }
+.card rt { font-size:10.5px; color:#5E7A70; font-family:"Microsoft YaHei",sans-serif; }
+.mapnode.boss-node { cursor:pointer; }
+.mapnode.boss-node text:last-of-type { animation:meepleBob 1.8s ease-in-out infinite; }
+
+/* —— 方言 PK 投票行 —— */
+.dia-row { display:flex; gap:8px; justify-content:center; align-items:center; margin:6px 0; }
+.dia-vote.sel { border-color:#D4A017; background:#FFF6DF; color:#8A6A10; font-weight:bold; }
+
+/* —— 方言 PK 馆（独立模块） —— */
+.pk-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.pk-head b { font-size:18px; color:#177E6B; }
+.pk-row { display:flex; gap:12px; flex-wrap:wrap; }
+.pk-item { display:flex; flex-direction:column; gap:5px; }
+
 </style>
 </head>
 <body>
@@ -240,6 +363,7 @@ button:active { transform: scale(.95); }
       <button class="mini" data-go="map">地图</button>
       <button class="mini" data-go="charge">充能</button>
       <button class="mini" data-go="gallery">图鉴</button>
+      <button class="mini" data-go="dialect">方言</button>
       <button class="mini" data-go="week">周报</button>
       <button class="mini" data-go="settings">设置</button>
     </nav>
@@ -488,12 +612,16 @@ function buyShield(){
   return { ok:true, msg:`守护符到手！断签那天会自动用掉一张（现有 ${S.shields} 张）` };
 }
 
-/* 充能排程：每课 D+1 / D+3 */
+/* 充能排程：每课 D+1 / D+3（按实际通关日期推算；老存档回退开始日期推算） */
+function doneDate(d){
+  const v = S.done[d];
+  return typeof v === 'string' ? v : (v ? addDays(S.start, d-1) : null);
+}
 function dueReviews(){
   const t = todayStr(); const out = [];
   lessons().forEach(x=>{
-    if(!S.done[x.d]) return;
-    const dayDate = addDays(S.start, x.d-1);
+    const dayDate = doneDate(x.d);
+    if(!dayDate) return;
     const gap = diffDays(dayDate, t);
     if((gap===1 || gap===3) && !S.reviewDone[x.d+':'+gap]) out.push({ les:x, gap });
   });
@@ -533,11 +661,11 @@ function redeemCoupon(idx){
   return { ok:true, msg:`兑换成功：${c}！找家长兑现吧 🎁` };
 }
 
-/* 通关 */
+/* 通关（S.done 存实际通关日期，充能与周报按它推算） */
 function finishLesson(les, star){
   const prev = S.starsByDay[les.d] || 0;
   if(star > prev){ S.stars += (star - prev); S.starsByDay[les.d] = star; }
-  if(!S.done[les.d]){ S.done[les.d] = true; }
+  if(!S.done[les.d]){ S.done[les.d] = todayStr(); }
   touchActive(); save();
 }
 function collectedCount(){ return lessons().filter(x=>S.done[x.d]).length; }
@@ -611,7 +739,7 @@ function confetti(count=40){
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
 
 let speaking = false;
-const AUDIO_TAG = 'hsiaoyu1';   // 晓雨 v1：重生成语音时递增此标签
+const AUDIO_TAG = 'hsiaoyu3';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
 let currentAudio = null;
 
@@ -638,26 +766,56 @@ function probeAudio(url){
   });
 }
 
-/* —— 预生成音频播放 —— */
-function playFiles(lineEls, urls){
+/* —— 预生成音频播放（onDone：自然播完才回调；chars=逐字单元；times=词边界时间戳 json） —— */
+function playFiles(lineEls, urls, onDone, chars, times){
   speaking = true;
   currentAudio = currentAudio || new Audio();
   let i = 0;
   const next = () => {
     if(!speaking || i >= urls.length){
+      const finished = speaking && i >= urls.length;
       lineEls.forEach(e=>e&&e.classList.remove('cur'));
       speaking = false;
+      if(finished && onDone) onDone();
       return;
     }
-    lineEls.forEach(e=>e&&e.classList.remove('cur'));
-    if(lineEls[i]) lineEls[i].classList.add('cur');
+    const w = times && times[i] && times[i].w && times[i].w.length ? times[i].w : null;
+    if(chars && chars[i]){ setLineChars(chars[i], 0); }
+    else { lineEls.forEach(e=>e&&e.classList.remove('cur')); if(lineEls[i]) lineEls[i].classList.add('cur'); }
     currentAudio.src = urls[i] + '?v=' + AUDIO_TAG;
-    currentAudio.onended = () => { i++; next(); };
+    currentAudio.ontimeupdate = () => {
+      if(!speaking || !chars || !chars[i]) return;
+      if(w){ karaokeByTime(chars[i], w, currentAudio.currentTime * 1000); return; }
+      const d = currentAudio.duration;
+      if(d) setLineChars(chars[i], currentAudio.currentTime / d);
+    };
+    currentAudio.onended = () => { if(chars && chars[i]) setLineChars(chars[i], 1); i++; next(); };
     currentAudio.onerror = () => { i++; next(); };
     currentAudio.play().catch(()=>{ speaking = false; });
   };
   next();
   return true;
+}
+/* 词边界时间戳版 karaoke：w=[[unitIdx,startMs,endMs],...]，按真实发音时间点亮 */
+function karaokeByTime(units, w, t){
+  let k = -1;
+  for(let i = 0; i < w.length; i++){ if(w[i][1] <= t) k = i; else break; }
+  if(k < 0){ units.forEach(u=>u.classList.remove('said','cur')); return; }
+  const from = w[k][0];
+  const to = k + 1 < w.length ? w[k+1][0] : units.length;
+  units.forEach((u, ui)=>{
+    u.classList.toggle('said', ui < from);
+    u.classList.toggle('cur', ui >= from && ui < Math.max(to, from + 1));
+  });
+}
+/* 逐字点亮（无时间戳时的比例兜底）：p∈[0,1] → 前段 .said、当前 .cur、未读浅色 */
+function setLineChars(units, p){
+  const k = Math.max(0, Math.min(units.length - 1, Math.floor(p * units.length)));
+  units.forEach((u, idx)=>{
+    u.classList.toggle('said', idx < k);
+    u.classList.toggle('cur', idx === k && p < 1);
+  });
+  if(p >= 1) units.forEach(u=>{ u.classList.remove('cur'); u.classList.add('said'); });
 }
 
 /* —— TTS 兜底 —— */
@@ -695,10 +853,10 @@ function speakOnce(text, voiceName=null, rate=1){
   return true;
 }
 
-/* —— 统一入口：音频优先，TTS 兜底 —— */
-async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+/* —— 统一入口：音频优先，TTS 兜底（onDone：自然播完才回调；chars=逐字单元；times=词边界时间戳） —— */
+async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null, onDone=null, chars=null, times=null){
   await Promise.race([detectPromise || Promise.resolve(), new Promise(r=>setTimeout(r,4000))]);
-  if(urls && audioMode === 'audio') return playFiles(lineEls, urls);
+  if(urls && audioMode === 'audio') return playFiles(lineEls, urls, onDone, chars, times);
   if(!('speechSynthesis' in window)) return false;
   stopSpeak();
   const v = (voiceName && voiceByName(voiceName)) || bestVoice();
@@ -707,15 +865,20 @@ async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null
   let i = 0;
   const next = () => {
     if(!speaking || i >= plainLines.length){
+      const finished = speaking && i >= plainLines.length;
       lineEls.forEach(e=>e&&e.classList.remove('cur'));
       speaking = false;
+      if(finished && onDone) onDone();
       return;
     }
-    lineEls.forEach(e=>e&&e.classList.remove('cur'));
-    if(lineEls[i]) lineEls[i].classList.add('cur');
+    if(chars && chars[i]){ setLineChars(chars[i], 0); }
+    else { lineEls.forEach(e=>e&&e.classList.remove('cur')); if(lineEls[i]) lineEls[i].classList.add('cur'); }
     const u = new SpeechSynthesisUtterance(plainLines[i]);
     u.voice = v; u.lang = v.lang; u.rate = rate; u.pitch = 1;
-    u.onend = () => { i++; next(); };
+    if(chars && chars[i]) u.onboundary = ev => {
+      if(typeof ev.charIndex === 'number') setLineChars(chars[i], ev.charIndex / Math.max(plainLines[i].length, 1));
+    };
+    u.onend = () => { if(chars && chars[i]) setLineChars(chars[i], 1); i++; next(); };
     u.onerror = () => { speaking = false; };
     speechSynthesis.speak(u);
   };
@@ -732,36 +895,117 @@ if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = ()=>{};
 
 
 /* ==== js/poem-scenes.js ==== */
-// 每首诗的氛围场景：天空渐变 + 主题剪影 + 粒子（雪/花瓣/火星）——双重编码+情境记忆
-// key: `${ver}:${d}`；part: snow 飘雪 / petal 落瓣 / ember 上浮火星 / none
+// 每首诗的沉浸场景：天空渐变 + 远山/水面层 + 会动的角色（emoji 剪影自创，零版权）
+// + 主题粒子（雪/花瓣/火星）+ 关键意象标签（双重编码+情境记忆）
+// key: `${ver}:${d}`；part: snow/petal/ember/none
+// actors: [emoji, 动画(bob浮动|float漂移|sway摇曳|glow呼吸光|fly飞过), x%, y%, 缩放]
 const POEM_SCENES = {
   // —— 一二年级版 ——
-  'junior:1': { sky: ['#BFE0D8', '#EDF7F3'], big: '🦢', part: 'none' },
-  'junior:2': { sky: ['#F0DCA8', '#FAF2DC'], big: '🌾', part: 'none' },
-  'junior:3': { sky: ['#2E3A5C', '#8492B5'], big: '🌙', part: 'none' },
-  'junior:4': { sky: ['#F4D9E2', '#FBF0F4'], big: '🌸', part: 'petal' },
-  'junior:5': { sky: ['#CFE8DC', '#EFF8F3'], big: '🪷', part: 'none' },
-  'junior:6': { sky: ['#F4C99A', '#FBEBD8'], big: '🌄', part: 'none' },
-  'junior:7': { sky: ['#F6D7B8', '#FDF1E3'], big: '🧨', part: 'ember' },
+  'junior:1': { sky:['#BFE0D8','#EDF7F3'], hills:'green', water:'green',
+    actors:[['🦢','bob',44,66,1.5],['☁️','float',14,12,1],['☁️','float2',72,8,1.2]],
+    part:'none', keys:['🦢 白毛浮绿水','💧 红掌拨清波','🎵 曲项向天歌'] },
+  'junior:2': { sky:['#F0DCA8','#FAF2DC'], hills:'warm',
+    actors:[['☀️','glow',80,14,1.5],['🌾','sway',26,66,1.6],['🌾','sway',48,72,1.2],['👨‍🌾','float',68,58,1.2]],
+    part:'none', keys:['☀️ 锄禾日当午','🌾 粒粒皆辛苦','😋 汗滴禾下土'] },
+  'junior:3': { sky:['#2E3A5C','#8492B5'], hills:'night',
+    actors:[['🌕','glow',20,14,1.7],['🪟','sway2',76,58,1.6]],
+    part:'none', keys:['🌕 床前明月光','🪟 疑是地上霜','🗺 低头思故乡'] },
+  'junior:4': { sky:['#F4D9E2','#FBF0F4'], hills:'green',
+    actors:[['🐦','fly',0,18,1.1],['🌸','sway',24,62,1.4],['🌸','sway',58,68,1.1],['☁️','float',66,10,1.2]],
+    part:'petal', keys:['🌸 花落知多少','🐦 处处闻啼鸟','🌧 夜来风雨声'] },
+  'junior:5': { sky:['#CFE8DC','#EFF8F3'], water:'green',
+    actors:[['🪷','sway',22,62,1.5],['🪷','sway',68,68,1.2],['🛶','bob',44,80,1.4]],
+    part:'none', keys:['🪷 小娃撑小艇','🤫 偷采白莲回','🌿 浮萍一道开'] },
+  'junior:6': { sky:['#F4C99A','#FBEBD8'], hills:'warm',
+    actors:[['🏯','sway2',50,42,1.8],['☀️','glow',80,22,1.3],['🕊️','fly',0,14,1]],
+    part:'none', keys:['🌅 白日依山尽','🌊 黄河入海流','🏔 更上一层楼'] },
+  'junior:7': { sky:['#F6D7B8','#FDF1E3'], hills:'warm',
+    actors:[['🏮','glow',18,24,1.4],['🏮','glow',82,28,1.2],['🧨','bob',50,68,1.4],['✨','glow',64,18,1]],
+    part:'ember', keys:['🧨 爆竹声中一岁除','🍶 春风送暖入屠苏','🌸 新桃换旧符'] },
   // —— 三四年级版 ——
-  'middle:1': { sky: ['#AEBDD2', '#E9EFF5'], big: '🎣', part: 'snow' },
-  'middle:2': { sky: ['#F2D8B8', '#FAF0DF'], big: '🍊', part: 'none' },
-  'middle:3': { sky: ['#D9E4EE', '#F2F7FB'], big: '🌸', part: 'snow' },
-  'middle:4': { sky: ['#D8CBB6', '#EFE8DC'], big: '🦢', part: 'snow' },
-  'middle:5': { sky: ['#3E4E63', '#8B9BB0'], big: '🏹', part: 'snow' },
-  'middle:6': { sky: ['#C9E4EF', '#EEF7FB'], big: '🧊', part: 'none' },
-  'middle:7': { sky: ['#F6D7B8', '#FDF1E3'], big: '🧨', part: 'ember' },
+  'middle:1': { sky:['#AEBDD2','#E9EFF5'], hills:'cold', water:'cold',
+    actors:[['🚣','bob',44,78,1.6],['🏔','sway2',74,42,1.6],['🐦','fly',0,14,0.9]],
+    part:'snow', keys:['❄ 千山鸟飞绝','🎣 独钓寒江雪','🚣 孤舟蓑笠翁'] },
+  'middle:2': { sky:['#F2D8B8','#FAF0DF'], hills:'warm',
+    actors:[['🍊','sway',26,62,1.4],['🍊','sway',52,68,1.1],['🥀','sway',74,64,1.2],['☀️','glow',16,16,1.2]],
+    part:'none', keys:['🍊 最是橙黄橘绿时','🥀 荷尽已无擎雨盖','🍺 菊残犹有傲霜枝'] },
+  'middle:3': { sky:['#D9E4EE','#F2F7FB'], hills:'cold',
+    actors:[['🌸','sway',30,56,1.5],['🌸','sway',58,64,1.1],['☁️','float',74,12,1.2]],
+    part:'snow', keys:['🌸 梅须逊雪三分白','❄ 雪却输梅一段香','⚖️ 骚人阁笔费评章'] },
+  'middle:4': { sky:['#D8CBB6','#EFE8DC'], hills:'cold',
+    actors:[['🦢','fly',0,20,1.2],['🏠','sway2',78,52,1.5],['🍶','float',50,66,1.1]],
+    part:'snow', keys:['❄ 千里黄云白日曛','🦢 雁飞雪纷纷','🤝 天下谁人不识君'] },
+  'middle:5': { sky:['#3E4E63','#8B9BB0'], hills:'night',
+    actors:[['🌙','glow',18,14,1.5],['🏹','float',68,56,1.5],['🦅','fly',0,20,1]],
+    part:'snow', keys:['🌙 月黑雁飞高','🏹 单于夜遁逃','🏔 大雪满弓刀'] },
+  'middle:6': { sky:['#C9E4EF','#EEF7FB'], water:'cold',
+    actors:[['🧊','bob',44,72,1.5],['🧒','float',60,58,1.3],['🔔','glow',38,40,1.1]],
+    part:'none', keys:['🧊 稚子金盆脱晓冰','🔔 敲成玉磬穿林响','🪨 忽作玻璃碎地声'] },
+  'middle:7': { sky:['#F6D7B8','#FDF1E3'], hills:'warm',
+    actors:[['🏮','glow',18,24,1.4],['🏮','glow',82,28,1.2],['🧨','bob',50,68,1.4]],
+    part:'ember', keys:['🧨 爆竹声中一岁除','🍶 春风送暖入屠苏','🌸 新桃换旧符'] },
   // —— 五六年级版 ——
-  'senior:1': { sky: ['#2E3A50', '#7C8DA6'], big: '🔔', part: 'none' },
-  'senior:2': { sky: ['#31415C', '#9AAFC7'], big: '🏮', part: 'snow' },
-  'senior:3': { sky: ['#C9B38A', '#EFE6D2'], big: '🛡', part: 'none' },
-  'senior:4': { sky: ['#DCE3E8', '#F4F7F9'], big: '🖌', part: 'none' },
-  'senior:5': { sky: ['#D5E5D2', '#F0F7EE'], big: '🎋', part: 'none' },
-  'senior:6': { sky: ['#E2E2E2', '#F7F7F7'], big: '⛰', part: 'none' },
-  'senior:7': { sky: ['#F6D7B8', '#FDF1E3'], big: '🧨', part: 'ember' },
+  'senior:1': { sky:['#2E3A50','#7C8DA6'], hills:'night', water:'cold',
+    actors:[['🚣','bob',40,80,1.5],['🌕','glow',76,14,1.4],['🛕','sway2',78,48,1.5],['🐦‍⬛','fly',0,18,0.9]],
+    part:'none', keys:['🔔 夜半钟声到客船','🚣 江枫渔火对愁眠','🌙 月落乌啼霜满天'] },
+  'senior:2': { sky:['#31415C','#9AAFC7'], hills:'night',
+    actors:[['🏮','glow',78,30,1.4],['🚶','float',34,62,1.3],['⛺','sway2',56,56,1.3]],
+    part:'snow', keys:['❄ 风一更，雪一更','🏮 聒碎乡心梦不成','🚶 山一程，水一程'] },
+  'senior:3': { sky:['#C9B38A','#EFE6D2'], hills:'warm',
+    actors:[['🛡','float',50,58,1.6],['🚩','sway',72,44,1.3],['🦅','fly',0,16,1.1]],
+    part:'none', keys:['🛡 黄沙百战穿金甲','🏔 不破楼兰终不还','🚩 孤城遥望玉门关'] },
+  'senior:4': { sky:['#DCE3E8','#F4F7F9'],
+    actors:[['🖌','float',36,52,1.6],['🌸','sway',62,56,1.4],['📖','sway2',20,62,1.2]],
+    part:'none', keys:['🖌 只留清气满乾坤','🌸 不要人夸好颜色','⚪ 只流清气满乾坤'] },
+  'senior:5': { sky:['#D5E5D2','#F0F7EE'], hills:'green',
+    actors:[['🎋','sway',22,38,1.8],['🎋','sway',44,50,1.4],['🪨','sway2',58,74,1.5]],
+    part:'none', keys:['🎋 咬定青山不放松','🪨 立根原在破岩中','🌬 任尔东西南北风'] },
+  'senior:6': { sky:['#E2E2E2','#F7F7F7'], hills:'cold',
+    actors:[['⛏','float',30,60,1.4],['🔥','glow',52,64,1.5],['⬜','float',72,36,1.2]],
+    part:'none', keys:['🔥 烈火焚烧若等闲','⛏ 千锤万凿出深山','🤍 要留清白在人间'] },
+  'senior:7': { sky:['#F6D7B8','#FDF1E3'], hills:'warm',
+    actors:[['🏮','glow',18,24,1.4],['🏮','glow',82,28,1.2],['🧨','bob',50,68,1.4]],
+    part:'ember', keys:['🧨 爆竹声中一岁除','🍶 春风送暖入屠苏','🌸 新桃换旧符'] },
 };
 
 function sceneKey(ver, d){ return `${ver}:${d}`; }
+
+const HILL_D1 = 'M0 34 L0 16 Q14 5 30 12 Q46 19 62 9 Q80 1 100 13 L100 34 Z';
+const HILL_D2 = 'M0 34 L0 23 Q18 13 40 21 Q66 29 84 19 Q92 16 100 21 L100 34 Z';
+
+/* 场景内部 DOM：远山两层 + 水面 + 动态角色（不含标题/印章/粒子，由视图层叠放） */
+function sceneHTML(sc){
+  if(!sc) return '';
+  const hills = sc.hills ? `
+    <svg class="ps-hill h1 ${sc.hills}" viewBox="0 0 100 34" preserveAspectRatio="none"><path d="${HILL_D1}"/></svg>
+    <svg class="ps-hill h2 ${sc.hills}" viewBox="0 0 100 34" preserveAspectRatio="none"><path d="${HILL_D2}"/></svg>` : '';
+  const water = sc.water ? `<div class="ps-water ${sc.water}"><i></i><i></i><i></i></div>` : '';
+  const actors = (sc.actors || []).map(a =>
+    `<span class="ps-actor a-${a[1]}" style="left:${a[2]}%;top:${a[3]}%;font-size:${Math.round((a[4]||1)*30)}px;">${a[0]}</span>`
+  ).join('');
+  return hills + water + actors;
+}
+
+
+/* ==== js/dialects.js ==== */
+// 方言共享层：腔调清单 + PK 投票存取（本设备 localStorage，不进存档 schema）
+const DIALECTS = [
+  { id:'xiaochen', label:'🌀 台湾腔' },
+  { id:'xiaoni',   label:'🌶️ 陕西腔' },
+  { id:'xiaobei',  label:'⛄ 东北腔' },
+];
+const DIA_TAG = 'd1';   // 方言音频重生成时递增
+
+const PK_KEY = 'gushi_dialect_pk';
+function pkAll(){ try { return JSON.parse(localStorage.getItem(PK_KEY) || '{}'); } catch(e){ return {}; } }
+function pkGet(ver, d){ return pkAll()[ver+':'+d] || null; }
+function pkSet(ver, d, id){
+  try {
+    const o = pkAll();
+    o[ver+':'+d] = id;
+    localStorage.setItem(PK_KEY, JSON.stringify(o));
+  } catch(e){}
+}
 
 
 /* ==== js/views/lesson-inline.js ==== */
@@ -903,7 +1147,20 @@ function renderMap(root, go){
       <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
       ${x.d===cd ? `<text class="meeple-svg" x="${px+46}" y="${py-40}" font-size="22">🧒</text>` : ''}
     </g>`;
-  }).join('');
+  }).join('')
+  /* 颁奖节点：第 7 关后的终点位——第 7 天解锁，授勋后亮金杯 */
+  + (()=>{
+    const [bx,by] = [70,250];
+    const got = !!S.grade;
+    const open = cd >= 7;
+    return `<g class="mapnode boss-node" data-boss="1">
+      ${open && !got ? `<circle cx="${bx}" cy="${by}" r="42" fill="#E67E22" opacity=".16"/>` : ''}
+      <circle cx="${bx}" cy="${by}" r="31" fill="${got?'#FFF4E8':(open?'#fff':'#DDEBE4')}" stroke="${(got||open)?'#E67E22':'#B9AC98'}" stroke-width="3"/>
+      <text x="${bx}" y="${by+9}" text-anchor="middle" font-size="24">${got?'🏆':(open?'🎖':'🔒')}</text>
+      <text x="${bx}" y="${by+52}" text-anchor="middle" font-size="14" fill="#2F4038">颁奖台</text>
+      <text x="${bx}" y="${by+70}" text-anchor="middle" font-size="14">${got?'✨':(open?'去授勋':'7 天后')}</text>
+    </g>`;
+  })();
   root.querySelectorAll('.vmap, .svgmap-wrap').forEach(el=>el.setAttribute('data-region', regionOf(cd)));
   const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
     : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
@@ -916,7 +1173,7 @@ function renderMap(root, go){
     <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
     <h2 class="view-title kai">七天挑战地图</h2>
     <div class="svgmap-wrap"><svg class="svgmap" viewBox="0 0 720 340">
-      <path d="M 70 80 H 550 Q 592 80 592 122 L 592 208 Q 592 250 550 250 H 230" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
+      <path d="M 70 80 H 550 Q 592 80 592 122 L 592 208 Q 592 250 550 250 H 110" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
       ${svgNodes}
     </svg></div>
     <div style="display:flex;gap:3mm;margin:4px 0 8px;">
@@ -934,6 +1191,11 @@ function renderMap(root, go){
     </div>`;
 
   root.querySelectorAll('.mapnode').forEach(el=>el.onclick=()=>{
+    if(el.dataset.boss){
+      if(cd>=7 || S.grade){ sfx('click'); go('boss'); }
+      else alert('七关全部拿下后，颁奖台为你开放！');
+      return;
+    }
     const d = +el.dataset.d;
     if(d<=cd){ sfx('click'); go('lesson', d); } else alert('还没解锁，到那天再来！');
   });
@@ -964,125 +1226,271 @@ function showCoupons(go){
 
 
 /* ==== js/views/lesson.js ==== */
-// 学练测视图：学（听读跟读）→ 练（过关小题）→ 测（提示递减背诵验收）
+// 学练测视图：六步成诵法（识→听→讲→跟→练→背）
+// 沉浸规则（灿歌定）：学习时单一目标——除「退出」外导航全部隐藏；
+// 每步只呈现一个大动作按钮，「继续」在该步核心动作完成后才出现（按进程引导）。
 
 
 
 
 
 
-let cur = null, step = 1, gateMode = null;
+const STAGES = [
+  { key:'shi',  label:'识', name:'诗境导入' },
+  { key:'ting', label:'听', name:'听读正音' },
+  { key:'jiang',label:'讲', name:'诗意趣解' },
+  { key:'gen',  label:'跟', name:'录音跟读' },
+  { key:'lian', label:'练', name:'练习闯关' },
+  { key:'bei',  label:'背', name:'背诵验收' },
+];
+const NARR_TAG = 'n3';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
+const LES_TAG = 'hsiaoyu3';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
+
+let cur = null, stage = 0, gateMode = null;
 let drillState = [];
 let blankOK = {};
+let rec = null;
+let sideAudio = null;   // 页内独立音频（讲解/方言/跟读示范），翻页即停
+function stopSide(){ if(sideAudio){ try{ sideAudio.pause(); }catch(e){} sideAudio = null; } }
 
 function renderLesson(root, go, d){
-  cur = byDay(d); step = 1; gateMode = null;
+  cur = byDay(d); stage = 0; gateMode = null;
   drillState = cur.drills.map(()=>false);
   blankOK = {};
+  rec = new FollowRecorder();
   root.innerHTML = `
-    <div class="steps" id="stepTabs">
-      <div class="step-tab" data-s="1">① 学 · 听读跟读</div>
-      <div class="step-tab" data-s="2">② 练 · 过关小题</div>
-      <div class="step-tab" data-s="3">③ 测 · 背诵验收</div>
+    <div class="lesson-top">
+      <button class="exit-btn" id="btnExit">← 退出</button>
+      <div class="stage-dots">${STAGES.map((_,i)=>`<span class="sdot" id="sd${i}"></span>`).join('')}</div>
+      <span class="sp"></span>
     </div>
-    <div id="lessonBody"></div>`;
-  root.querySelectorAll('.step-tab').forEach(t=>t.onclick=()=>{ if(+t.dataset.s<=step) setStep(+t.dataset.s, root, go); });
-  setStep(1, root, go);
+    <div id="stageBody"></div>`;
+  document.getElementById('btnExit').onclick = ()=>{ sfx('click'); stopSpeak(); go('map'); };
+  setStage(0, root, go);
 }
-function setStep(n, root, go){
-  step = n;
-  root.querySelectorAll('.step-tab').forEach(t=>{
-    t.classList.toggle('on', +t.dataset.s===n);
-    t.classList.toggle('ok', +t.dataset.s < n);
+function setStage(n, root, go){
+  stage = n;
+  STAGES.forEach((_,i)=>{
+    const dot = root.querySelector('#sd'+i);
+    if(dot){ dot.classList.toggle('on', i===n); dot.classList.toggle('done', i<n); }
   });
-  const B = root.querySelector('#lessonBody');
+  const B = root.querySelector('#stageBody');
   stopSpeak();
-  if(n===1){ B.innerHTML = viewLearn(); bindLearn(B, root, go); }
-  if(n===2){ B.innerHTML = viewDrill(); bindDrill(B, go); }
-  if(n===3){ B.innerHTML = viewRecite(); bindRecite(B, go); }
+  stopSide();
+  if(n===0){ B.innerHTML = viewShi(); bindShi(B, root, go); }
+  if(n===1){ B.innerHTML = viewTing(); bindTing(B, root, go); }
+  if(n===2){ B.innerHTML = viewJiang(); bindJiang(B, root, go); }
+  if(n===3){ B.innerHTML = viewGen(); bindGen(B, root, go); }
+  if(n===4){ B.innerHTML = viewLian(); bindLian(B, go); }
+  if(n===5){ B.innerHTML = viewBei(); bindBei(B, go); }
+  B.scrollIntoView({ behavior:'smooth', block:'start' });
 }
-function headHTML(){
-  return `<div style="display:flex;align-items:center;gap:10px;margin:12px 0 6px;">
-    <span style="background:#177E6B;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;">Day ${cur.d}</span>
-    <span class="small">${V().unit}：${cur.spirit} ${cur.emo} · ${'★'.repeat(cur.rare)}</span></div>`;
-}
-function spawnParticles(sc){
-  const type = sc.dataset.part;
-  if(!type || type === 'none') return;
-  const kind = type === 'ember' ? 'ps-ember' : (type === 'petal' ? 'ps-petal' : 'ps-snow');
-  const n = type === 'ember' ? 10 : 14;
-  for(let i = 0; i < n; i++){
-    const p = document.createElement('span');
-    p.className = 'ps-p ' + kind;
-    p.style.left = Math.random()*100 + '%';
-    p.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
-    p.style.animationDuration = (4 + Math.random()*3).toFixed(2) + 's';
-    const sz = 4 + Math.random()*5;
-    p.style.width = sz + 'px'; p.style.height = sz + 'px';
-    sc.appendChild(p);
-  }
-}
-/* —— 学 —— */
-function viewLearn(){
-  const scKey = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], big:'', part:'none' };
-  const band = `<div class="poem-scene" data-part="${scKey.part}" style="background:linear-gradient(${scKey.sky[0]}, ${scKey.sky[1]});">
-    <span class="ps-big">${scKey.big}</span>
-    <div class="ps-title"><div class="poem-title kai">${cur.t.split('').join('　')}</div>
-    <div class="poem-author">〔${cur.dy}〕${cur.a} · ${cur.grade}</div></div>
+function nextStage(B, root, go){ if(stage < STAGES.length-1) setStage(stage+1, root, go); }
+
+/* —— 识 · 场景导入：会动的小世界 + 作者印章款 + 意象标签 —— */
+function viewShi(){
+  const sc = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'], part:'none', keys:[] };
+  return stageHead('识', '推开门，走进这首诗') + `
+  <div class="poem-scene big-mode" data-part="${sc.part}" style="background:linear-gradient(${sc.sky[0]}, ${sc.sky[1]});">
+    ${sceneHTML(sc)}
+    <div class="ps-title"><div class="poem-title kai">${cur.t.split('').join('　')}</div></div>
+    <div class="ps-poet"><span class="seal kai">${cur.a}</span><span class="pt">${cur.dy} · ${cur.grade}</span></div>
     <div class="ps-parts"></div>
-  </div>`;
-  return headHTML() + band + `
+  </div>
+  ${(sc.keys && sc.keys.length) ? `<div class="ps-keys">${sc.keys.map(k=>`<span class="ps-key">${k}</span>`).join('')}</div>` : ''}
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
+  <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">听一听这首诗 →</button></div>`;
+}
+function bindShi(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+}
+/* —— 听 · 听读正音（听完整首才解锁「继续」） —— */
+function viewTing(){
+  return stageHead('听', '听读正音 · 跟着念 3 遍') + `
   <div class="poem-box" id="poemBox">
     ${cur.lines.map((l,i)=>`<div class="poem-line" id="pl${i}">${l}</div>`).join('')}
   </div>
-  <div style="text-align:center;margin:10px 0;">
-    <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
-    <button class="btn ghost" id="btnStopTTS">停</button>
+  <div style="text-align:center;margin:16px 0;">
+    <button class="btn big" id="btnTTS">🔊 听一听</button>
+    <div class="small" id="tingHint" style="margin-top:8px;">听完一首，「继续」按钮会自己亮起来</div>
   </div>
-  <div class="card" id="followCard">
-    <b style="color:#177E6B;">🎤 录音跟读　</b><span class="small">点录音，跟着晓晓读这首诗，读完听听自己的声音</span>
-    <div id="followUI" style="margin-top:10px;text-align:center;">
-      <button class="btn" id="btnRec">🎤 开始录音跟读</button>
-    </div>
-  </div>
-  <div class="card"><b style="color:#177E6B;">这一句是啥意思　</b>${cur.meaning}</div>
-  <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
-  <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
+  <div style="text-align:center;margin:14px;"><button class="btn" id="btnNext" hidden>读熟了 → 了解诗意</button></div>`;
 }
-function bindLearn(B, root, go){
-  const rec = new FollowRecorder();
-  B.querySelector('#btnRec').onclick = async ()=>{
-    const ui = B.querySelector('#followUI');
-    try {
-      await rec.start();
-      ui.innerHTML = '<span style="color:#B03A2E;font-weight:bold;">● 录音中…跟晓晓一起读！</span> <button class="btn ghost" id="btnRecStop">读完点我</button>';
-      B.querySelector('#btnRecStop').onclick = async ()=>{
-        const r = await rec.stop();
-        markSpeak(); bumpHd();
-        ui.innerHTML = `
-          <div style="text-align:center;margin:6px 0;">
-            <button class="btn" id="btnSelf">▶ 播放你自己的声音</button>
-          </div>
-          <div class="small" style="text-align:center;margin-top:4px;">对比晓晓的原声，像不像？录音不保存，换页即消失。</div>`;
-        const self = new Audio(URL.createObjectURL(r.blob));
-        document.getElementById('btnSelf').onclick = ()=> self.play();
-      };
-    } catch(e){
-      ui.innerHTML = '<div class="small">麦克风没打开（浏览器会弹授权提示，选「允许」）。</div>';
-    }
-  };
-  B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
-  B.querySelector('#btnStopTTS').onclick = stopSpeak;
-  B.querySelector('#btnTTS').onclick = ()=>{
+function bindTing(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  const btn = B.querySelector('#btnTTS');
+  const units = cur.lines.map((_,i)=>charUnits(B.querySelector('#pl'+i)));
+  const startPlay = async ()=>{
+    if(isSpeaking()){ stopSpeak(); btn.textContent = '🔊 听一听'; return; }
+    btn.textContent = '⏹ 停一下';
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
     const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
-    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
-      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    /* 词边界时间戳（逐字精准同步）；拿不到就退化比例高亮 */
+    const times = await Promise.all(cur.lines.map((_,i)=>
+      fetch(`audio/${S.ver}/d${cur.d}-l${i}.json`).then(r=>r.ok ? r.json() : null).catch(()=>null)));
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.75:0.85, S.voiceName, urls, ()=>{
+      btn.textContent = '🔊 再听一遍';
+      const nx = B.querySelector('#btnNext');
+      const hint = B.querySelector('#tingHint');
+      if(nx) nx.hidden = false;
+      if(hint) hint.textContent = '✓ 听完了！多听几遍更好，准备好了就继续';
+    }, units, times);
+  };
+  btn.onclick = startPlay;
+  startPlay();   // 刚点过「听一听这首诗」，进页直接播，不再要第二次点击
+}
+/* 逐字单元：行内非标点字符包成 .pchar（ruby 整体为一个单元），标点不高亮不参与 */
+const PUNCT_RE = /[，。、！？；：“”‘’（）《》〈〉…—·\u3000\s,.!?;:()"]/;
+function charUnits(el){
+  const units = [];
+  (function walk(node){
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType === 3){
+        const frag = document.createDocumentFragment();
+        [...ch.textContent].forEach(c=>{
+          if(PUNCT_RE.test(c)){ frag.appendChild(document.createTextNode(c)); return; }
+          const s = document.createElement('span');
+          s.className = 'pchar';
+          s.textContent = c;
+          frag.appendChild(s);
+          units.push(s);
+        });
+        node.replaceChild(frag, ch);
+      } else if(ch.nodeType === 1){
+        if(ch.tagName === 'RUBY'){ ch.classList.add('pchar'); units.push(ch); }
+        else walk(ch);
+      }
     });
+  })(el);
+  return units;
+}
+/* —— 讲 · 诗意趣解（讲解旁白 + 解读全量注音） —— */
+function viewJiang(){
+  return stageHead('讲', '诗意趣解 · 听一听诗里的故事') + `
+  <div style="text-align:center;margin:2px 0 12px;"><button class="btn ghost" id="btnNarr">🔊 听讲解</button></div>
+  <div class="card"><b style="color:#177E6B;">这首诗说　</b><span class="py-body">${cur.meaning}</span></div>
+  <div class="card"><b style="color:#177E6B;">写诗的人　</b><span class="py-body">${cur.bio}</span></div>
+  <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">懂了 → 录音跟读</button></div>`;
+}
+function bindJiang(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  const nb = B.querySelector('#btnNarr');
+  const url = `audio/narr/${S.ver}/d${cur.d}.mp3?v=${NARR_TAG}`;
+  probeURL(url).then(ok=>{ if(!ok) nb.hidden = true; });
+  nb.onclick = function(){
+    if(sideAudio){ stopSide(); this.textContent = '🔊 听讲解'; return; }
+    const a = new Audio(url);
+    sideAudio = a;
+    this.textContent = '⏹ 停';
+    a.onended = a.onerror = ()=>{ if(sideAudio === a) sideAudio = null; this.textContent = '🔊 听讲解'; };
+    a.play();
+  };
+  /* 注音升级：词库加载成功后把解读替换成带拼音的 ruby（失败保持纯文本） */
+  loadPinyin().then(()=>{
+    B.querySelectorAll('.py-body').forEach(sp=>{ sp.innerHTML = rubyText(sp.textContent); });
+  }).catch(()=>{});
+}
+/* —— 跟 · 录音跟读：小句粒度（逗号一句，每课约 4 步；听示范→自动开录→录完自动下一句） —— */
+function genClauses(){
+  const raw = [];
+  cur.lines.forEach(l=>stripTags(l).split(/(?<=[，。！？；、])/).forEach(s=>{ if(s.trim()) raw.push(s); }));
+  const out = [];
+  raw.forEach(seg=>{
+    const core = seg.replace(/[，。！？；、\u3000\s]/g,'');
+    if(core.length < 2 && out.length) out[out.length-1] += seg;
+    else out.push(seg);
+  });
+  return out;
+}
+function viewGen(){
+  const cls = genClauses();
+  return stageHead('跟', '录音跟读 · 一句一句来') + `
+  <div class="poem-box mini-box" id="genBox">
+    ${cls.map((c,j)=>`<div class="poem-line cl" id="cl${j}">${c}</div>`).join('')}
+  </div>
+  <div style="text-align:center;margin:12px 0;">
+    <div class="small" id="genPos" style="margin-bottom:12px;">第 1 / ${cls.length} 句</div>
+    <button class="btn big" id="btnLine">🎤 第 1 句 · 听完跟着读</button>
+    <div class="small" id="followHint" style="margin-top:10px;">点按钮 → 先听这句 → 自动开始录音，跟着大声读 → 读完点「读完了」</div>
+    <div id="followResult"></div>
+  </div>
+  <div style="text-align:center;margin:14px;"><button class="btn" id="btnNext" hidden>跟读完成 → 练习闯关</button></div>`;
+}
+function bindGen(B, root, go){
+  B.querySelector('#btnNext').onclick = ()=>{ sfx('click'); nextStage(B, root, go); };
+  const btn = B.querySelector('#btnLine');
+  const hint = B.querySelector('#followHint');
+  const pos = B.querySelector('#genPos');
+  const res = B.querySelector('#followResult');
+  const CLS = genClauses();
+  let li = 0, recCount = 0, recording = false, busy = false, selfAudio = null;
+
+  const hi = ()=>CLS.forEach((_,i)=>{ const e = B.querySelector('#cl'+i); if(e) e.classList.toggle('cur', i===li); });
+  const advance = ()=>{
+    if(selfAudio){ selfAudio.pause(); selfAudio = null; }
+    res.innerHTML = '';
+    li++;
+    if(li >= CLS.length){ finishAll(); return; }
+    pos.textContent = `第 ${li+1} / ${CLS.length} 句`;
+    hi();
+    btn.textContent = `🎤 第 ${li+1} 句 · 听完跟着读`;
+    btn.hidden = false; btn.disabled = false;
+    if(hint) hint.textContent = '准备好了就点下一句';
+  };
+  const finishAll = ()=>{
+    stopSide();
+    hi();
+    btn.hidden = true;
+    B.querySelector('#btnNext').hidden = false;
+    if(recCount > 0){ markSpeak(); bumpHd(); if(hint) hint.textContent = '✓ 全部跟读完成，真棒！'; }
+    else if(hint) hint.textContent = '录音没开成——可以直接继续，下次再试也行';
+  };
+
+  btn.onclick = async function(){
+    if(busy) return;
+    /* 跳过态（麦克风开失败后出现） */
+    if(!recording && this.textContent.indexOf('⏭') === 0){ advance(); return; }
+    busy = true; this.disabled = true;
+    if(recording){
+      recording = false;
+      const r = await rec.stop();
+      recCount++;
+      const el = B.querySelector('#cl'+li);
+      if(el) el.classList.add('did');
+      res.innerHTML = `<div style="margin-top:8px;"><button class="btn ghost mini" id="btnSelf">▶ 听听自己这句</button></div>`;
+      const sa = new Audio(URL.createObjectURL(r.blob)); selfAudio = sa;
+      const bSelf = res.querySelector('#btnSelf');
+      if(bSelf) bSelf.onclick = ()=>sa.play();
+      btn.textContent = '✓ 这句录好了';
+      if(hint) hint.textContent = '✓ 好！马上到下一句…';
+      setTimeout(()=>{ busy = false; advance(); }, 1300);
+      return;
+    }
+    /* 听示范 → 自动开录 */
+    hi();
+    if(hint) hint.textContent = '🔊 先听这句示范，听完自动开始录…';
+    stopSide();
+    const demo = new Audio(`audio/clause/${S.ver}/d${cur.d}-c${li}.mp3?v=c1`);
+    sideAudio = demo;
+    const startRec = async ()=>{
+      try { await rec.start(); }
+      catch(e){
+        busy = false;
+        if(hint) hint.textContent = '麦克风没开（浏览器弹授权时选「允许」）';
+        btn.textContent = '⏭ 跳过这句'; btn.disabled = false;
+        return;
+      }
+      recording = true; busy = false;
+      btn.textContent = '⏹ 读完了'; btn.disabled = false;
+      if(hint) hint.innerHTML = '<span style="color:#B03A2E;font-weight:bold;">● 录音中，跟着大声读！读亮点「读完了」</span>';
+    };
+    demo.onended = startRec;
+    demo.onerror = startRec;
+    try { await demo.play(); } catch(e){ startRec(); }
   };
 }
-/* —— 练 —— */
-function viewDrill(){
+/* —— 练 · 练习闯关（全过自动进背，不再停在原地） —— */
+function viewLian(){
   const all = cur.drills.map((dr,i)=>{
     if(dr.type==='circle'){
       return `<div class="drill-q" data-i="${i}">${dr.label}<br>${dr.opts.map((o,j)=>`<span class="opt-btn" data-i="${i}" data-j="${j}">${o}</span>`).join('')} <span class="fb"></span></div>`;
@@ -1091,8 +1499,9 @@ function viewDrill(){
       let h = '';
       dr.parts.forEach((p,k)=>{
         h += p;
-        if(k < dr.parts.length-1 && k < dr.ans.length) h += `<input data-i="${i}" data-k="${k}" style="width:${Math.max(64,dr.ans[k].length*22)}px">`;
+        if(k < dr.parts.length-1 && k < dr.ans.length) h += `<span class="blank" id="bk${i}_${k}">　</span>`;
       });
+      h += `<div class="chip-row">${fillChips(dr).map(c=>`<span class="chip" data-i="${i}" data-c="${c}">${c}</span>`).join('')}</div>`;
       return `<div class="drill-q" data-i="${i}">${h} <span class="fb"></span></div>`;
     }
     if(dr.type==='open'){
@@ -1100,20 +1509,21 @@ function viewDrill(){
     }
     return `<div class="drill-q" data-i="${i}">🗣 ${dr.label}<br><button class="btn ghost mini speak-ok" data-i="${i}">完成了 ✓</button></div>`;
   }).join('');
-  const allDone = drillState.every(Boolean);
-  return `<div class="card"><b style="color:#177E6B;">练一练</b><div class="small">选一选/填一填，答对立刻知道；说一说完成打勾就行。</div>${all}
-    <div style="text-align:center;margin-top:14px;"><button class="btn" id="btnTo3" ${allDone?'':'disabled'}>题目完成 → 去背诵验收</button></div></div>`;
+  return stageHead('练', '练习闯关 · 过关小题') + `
+  <div class="card">${all}
+    <div class="small" id="lianDone" hidden style="text-align:center;margin-top:14px;"></div></div>`;
 }
-function bindDrill(B, go){
+function bindLian(B, go){
   const fb = el => el.closest('.drill-q').querySelector('.fb');
-  const setBtn = ()=>{
-    const b = B.querySelector('#btnTo3');
-    if(b) b.disabled = !drillState.every(Boolean);
-  };
   const completeItem = i=>{
     if(drillState[i]) return;
     drillState[i] = true; S.stars += 1; save(); bumpHd();
-    setBtn();
+    if(drillState.every(Boolean)){
+      sfx('collect');
+      const tip = B.querySelector('#lianDone');
+      if(tip){ tip.hidden = false; tip.textContent = '✨ 小题全过！马上进入背诵验收…'; }
+      setTimeout(()=>setStage(5, B.closest('#view'), go), 1500);
+    }
   };
   B.querySelectorAll('.opt-btn').forEach(b=>b.onclick=(e)=>{
     const i = +b.dataset.i, j = +b.dataset.j, dr = cur.drills[i];
@@ -1123,42 +1533,47 @@ function bindDrill(B, go){
     if(ok){ sfx('correct'); floatStar(e.clientX, e.clientY); fb(b).innerHTML='<span class="drill-ok">✓ 对！诗星+1</span>'; completeItem(i); }
     else { sfx('wrong'); fb(b).innerHTML='<span class="drill-no">再想想～</span>'; }
   });
-  B.querySelectorAll('.drill-q input').forEach(inp=>{
-    const judge = ()=>{
-      const i = +inp.dataset.i, k = +inp.dataset.k, dr = cur.drills[i];
-      if(blankOK[i] && blankOK[i].has(k)) return;
-      if(inp.value.trim() === dr.ans[k]){
-        blankOK[i] = blankOK[i] || new Set();
-        blankOK[i].add(k);
-        inp.disabled = true; inp.style.color = '#1F8A6F';
-        sfx('correct');
-        const r = inp.getBoundingClientRect();
-        floatStar(r.left + r.width/2, r.top);
-        const need = dr.ans.length, got = blankOK[i].size;
-        fb(inp).innerHTML = got>=need
-          ? '<span class="drill-ok">✓ 全对！诗星+1</span>'
-          : `<span class="drill-ok">✓ 对了一个（${got}/${need}）</span>`;
-        if(got>=need) completeItem(i);
-      }
-    };
-    inp.addEventListener('input', judge);
-    inp.addEventListener('change', judge);
+  /* 选字块：点字填下一格，对了锁绿，错了抖一下（不打字） */
+  B.querySelectorAll('.chip').forEach(ch=>ch.onclick=(e)=>{
+    const i = +ch.dataset.i, c = ch.dataset.c, dr = cur.drills[i];
+    blankOK[i] = blankOK[i] || new Set();
+    const k = dr.ans.findIndex((_,kk)=>!blankOK[i].has(kk));
+    if(k < 0) return;
+    if(c === dr.ans[k]){
+      blankOK[i].add(k);
+      const bk = B.querySelector(`#bk${i}_${k}`);
+      if(bk){ bk.textContent = c; bk.classList.add('ok'); }
+      sfx('correct');
+      const rr = ch.getBoundingClientRect();
+      floatStar(rr.left + rr.width/2, rr.top);
+      const need = dr.ans.length, got = blankOK[i].size;
+      fb(ch).innerHTML = got>=need
+        ? '<span class="drill-ok">✓ 全对！诗星+1</span>'
+        : `<span class="drill-ok">✓ 对了一个（${got}/${need}）</span>`;
+      if(got>=need) completeItem(i);
+    } else {
+      sfx('wrong');
+      ch.classList.add('shake');
+      setTimeout(()=>ch.classList.remove('shake'), 420);
+      fb(ch).innerHTML = '<span class="drill-no">再想想～</span>';
+    }
   });
-  B.querySelectorAll('.open-ok').forEach(b=>b.onclick=()=>{
+  B.querySelectorAll('.open-ok,.speak-ok').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('speak-ok')) markSpeak();
     sfx('click');
-    b.outerHTML='<span class="drill-ok">✓ 说得真好</span>'; completeItem(+b.dataset.i);
-  });
-  B.querySelectorAll('.speak-ok').forEach(b=>b.onclick=()=>{
-    markSpeak(); sfx('click');
     b.outerHTML='<span class="drill-ok">✓ 完成</span>'; completeItem(+b.dataset.i);
   });
-  B.querySelector('#btnTo3').onclick = ()=>setStep(3, B.closest('#view'), go);
 }
-/* —— 测：提示递减 —— */
-function viewRecite(){
-  return headHTML() + `
+/* —— 背 · 背诵验收：玩法说明三步走，避免突兀 —— */
+function viewBei(){
+  return stageHead('背', '背诵验收 · 最后一步') + `
+  <div class="howto card">
+    <b>怎么玩</b><br>
+    1️⃣ 下面选一个挑战档——遮得越多，星星越多<br>
+    2️⃣ 看着屏幕上的提示，大声背给家长听<br>
+    3️⃣ 背完一整首，喊家长点「验收盖章」
+  </div>
   <div class="poem-box" id="reciteBox"><div class="poem-title">${cur.t}</div>
-    <div class="small">选一个挑战档，看着屏幕背给家长听</div>
     ${cur.lines.map(l=>`<div class="poem-line">${l}</div>`).join('')}</div>
   <div class="gate-btns">
     <button class="gate-btn" data-g="full">👁 看全句背（1★）</button>
@@ -1168,7 +1583,7 @@ function viewRecite(){
   <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnStamp" disabled>🙋 喊家长来验收盖章</button></div>
   <div id="stampArea"></div>`;
 }
-function bindRecite(B, go){
+function bindBei(B, go){
   const box = B.querySelector('#reciteBox');
   B.querySelectorAll('.gate-btn').forEach(b=>b.onclick=()=>{
     sfx('click');
@@ -1194,38 +1609,92 @@ function bindRecite(B, go){
     B.querySelector('#stampArea').innerHTML = `
       <div style="text-align:center;font-size:30px;">✅</div>
       <div style="text-align:center;color:#1F8A6F;font-weight:bold;">家长已验收 · ${'★'.repeat(got)} · ${cur.spirit} ${cur.emo} 入${V().unit}图鉴！</div>
-      <div class="flip-wrap"><div class="flip-card" style="--rar:${cur.rare>=3?'#D4A017':(cur.rare===2?'#5F74B0':'#1F8A6F')}">
-        <div class="face back">❓</div>
-        <div class="face front"><span class="e">${cur.emo}</span><span class="n">${cur.spirit}</span><span class="r">${'★'.repeat(cur.rare)} ${cur.rare>=3?'传说':''}</span><span class="small">${cur.t} · ${cur.a}</span></div>
-      </div></div>
-      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>`;
+      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnDone">完成今日关卡 →</button></div>
+      <div class="small" style="text-align:center;margin-top:10px;">还有余力？顶栏「方言」馆里，三腔 PK 随时开战</div>`;
     B.querySelector('#btnDone').onclick = ()=>{ stopSpeak(); go('map'); };
   };
+}
+/* —— 解读注音（pinyin-pro 本地词库，多音字按语境；经典 script 注入，加载失败静默退纯文本） —— */
+let pyLoading = null;
+function loadPinyin(){
+  if(globalThis.pinyinPro) return Promise.resolve();
+  if(pyLoading) return pyLoading;
+  pyLoading = new Promise((res, rej)=>{
+    const s = document.createElement('script');
+    s.src = 'vendor/pinyin-pro/umd.js?v=pp1';
+    s.onload = res;
+    s.onerror = ()=>rej(new Error('pinyin lib 加载失败'));
+    document.head.appendChild(s);
+  });
+  return pyLoading;
+}
+function rubyText(text){
+  const P = globalThis.pinyinPro;
+  if(!P) return text;
+  try{
+    const arr = P.pinyin(text, { toneType:'symbol', type:'array' });
+    return [...text].map((ch,i)=> /[\u4e00-\u9fff]/.test(ch) ? `<ruby>${ch}<rt>${arr[i]}</rt></ruby>` : ch).join('');
+  }catch(e){ return text; }
+}
+function probeURL(url){
+  return new Promise(res=>{
+    const a = new Audio(); let done = false;
+    const fin = v => { if(!done){ done = true; res(v); } };
+    a.onloadedmetadata = () => fin(true);
+    a.onerror = () => fin(false);
+    setTimeout(()=>fin(false), 2500);
+    a.src = url;
+  });
+}
+/* —— 共用 —— */
+function stageHead(label, name){
+  return `<div style="display:flex;align-items:center;gap:12px;margin:16px 0 10px;">
+    <span style="background:#177E6B;color:#fff;border-radius:12px;padding:6px 16px;font-weight:bold;font-size:18px;">${label}</span>
+    <span style="font-size:15px;color:#5E7A70;">${name}</span></div>`;
 }
 function bumpHd(){ window.dispatchEvent(new CustomEvent('stars-changed')); }
 
 
 /* ==== js/views/charge.js ==== */
-// 充能站：到期复习（D+1/D+3）逐个充能；诗灵按充能次数点亮→金色
+// 充能站：上方=今天到期的充能任务（可点）；下方=全部诗灵的复习计划路径
+// 计划路径口径：学过的关按实际通关日期推 D+1/D+3；没学的显示「第 N 关 · 还没学到」
 
 
 
 
 function renderCharge(root, go){
   const due = dueReviews();
+  const t = todayStr();
   const el = root;
-  const done = lessons().filter(x=>S.done[x.d]);
   let html = `<h2 class="view-title kai">充能站</h2>
-    <div class="map-note">诗灵的记忆会慢慢变暗——按记忆规律，第 2 天和第 4 天各回来充能一次（背一遍，约 2 分钟）。充能满 3 次，诗灵升级金色 ✨</div>`;
-  if(!due.length){
-    html += '<div class="card" style="text-align:center;">今天没有到期的复习 ✅</div>';
-    html += done.map(x=>`<div class="chg-card"><span class="chg-emo ${chgCls(x.t)}">${x.emo}</span><div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">已充能 ${S.charges[x.t]||0}/3 次</div></div></div>`).join('')
-      || '<div class="small" style="text-align:center;">先去闯第 1 关吧！</div>';
-  } else {
-    html += due.map(r=>`<div class="chg-card"><span class="chg-emo">${r.les.emo}</span>
+    <div class="map-note">诗灵的记忆会慢慢变暗——通关后第 2 天和第 4 天各回来充能一次（背一遍，约 2 分钟）。充能满 3 次，诗灵升级金色 ✨</div>`;
+  if(due.length){
+    html += `<h3 style="margin:12px 0 8px;">⚡ 今天到期的充能</h3>` + due.map(r=>`<div class="chg-card"><span class="chg-emo">${r.les.emo}</span>
       <div style="flex:1;"><b>${r.les.t}</b> · ${r.les.spirit} <span class="small">（第 ${r.gap===1?2:4} 天复习）</span></div>
       <button class="btn mini" data-gap="${r.gap}" data-d="${r.les.d}">去充能</button></div>`).join('');
+  } else {
+    html += '<div class="card" style="text-align:center;">今天没有到期的复习 ✅</div>';
   }
+  html += `<h3 style="margin:16px 0 8px;">🗺 复习计划全路径</h3>`;
+  html += lessons().map(x=>{
+    const dd = doneDate(x.d);
+    const c = S.charges[x.t]||0;
+    if(!dd){
+      return `<div class="chg-card plan-locked"><span class="chg-emo">${x.emo}</span>
+        <div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">第 ${x.d} 关 · 还没学到，通关后自动排入</div></div></div>`;
+    }
+    const nodes = [1,3].map(gap=>{
+      const dt = addDays(dd, gap);
+      const done = !!S.reviewDone[x.d+':'+gap];
+      const late = !done && diffDays(dt, t) > 0;
+      const cls = done ? 'p-done' : (dt===t ? 'p-today' : (late ? 'p-late' : ''));
+      const txt = done ? '✓ 已充' : (dt===t ? '⚡ 今天' : (late ? '待补' : dt.slice(5)));
+      return `<span class="plan-node ${cls}">充${gap===1?'①':'②'} ${txt}</span>`;
+    }).join('');
+    const gold = c>=3 ? ' <b style="color:#D4A017;">✨ 金色诗灵</b>' : (c>0 ? `<span class="small">充能 ${c}/3</span>` : '');
+    return `<div class="chg-card"><span class="chg-emo ${chgCls(x.t)}">${x.emo}</span>
+      <div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">通关 ${dd.slice(5)}　${nodes}${gold}</div></div></div>`;
+  }).join('');
   el.innerHTML = html;
   el.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{
     const les = byDay(+b.dataset.d); const gap = +b.dataset.gap;
@@ -1251,21 +1720,86 @@ function chgCls(t){ const c = S.charges[t]||0; return c>=3?'gold':(c>0?'lit':'')
 
 
 /* ==== js/views/gallery.js ==== */
-// 图鉴：收集进度 + 充能状态（点亮/金色）
+// 图鉴：大卡霸气版——收集的诗灵大幅点亮，没收集的灰剪影做悬念
 
 function renderGallery(root, go){
   const L7 = lessons();
   const got = L7.filter(x=>S.done[x.d]).length;
   root.innerHTML = `<h2 class="view-title kai">${V().unit}图鉴</h2>
-    <div class="small" style="text-align:center;">点亮 = 学会 · 金色 = 充能满 3 次 · 收集进度 ${got}/7</div>
-    <div class="gal-grid">${L7.map(x=>{
+    <div class="small" style="text-align:center;">点亮 = 学会 · 金色 = 充能满 3 次 · 收集进度 <b>${got}/7</b></div>
+    <div class="gal-hero-grid">${L7.map(x=>{
       const c = S.charges[x.t]||0;
-      return `<div class="gal-cell ${S.done[x.d]?'got':''} ${c>=3?'g3':''}"><div class="e">${x.emo}</div>
-        <div class="n">${x.spirit}</div><div class="n small">${S.done[x.d]?(c>=3?'金色 ✨':(c>0?'已点亮':'已收服')):'未解锁'}</div></div>`;
+      const g = !!S.done[x.d];
+      const st = g ? (c>=3 ? '★ 金色诗灵 ✨' : (c>0 ? '已点亮 · 充能 '+c+'/3' : '已收服')) : `第 ${x.d} 关等你来收`;
+      return `<div class="gal-hero ${g?'got':''} ${c>=3?'g3':''}">
+        <div class="e">${x.emo}</div>
+        <div class="n">${g ? x.spirit : '？？？'}</div>
+        <div class="t">${st}</div>
+      </div>`;
     }).join('')}</div>
-    <div style="text-align:center;margin-top:18px;">${got===7?'<button class="btn" data-go="boss">🏆 去 Boss 检 · 授勋</button>':''}</div>`;
+    <div style="text-align:center;margin-top:20px;">${got===7?'<button class="btn" data-go="boss">🏆 去 Boss 检 · 授勋</button>':`<span class="small">收齐 7 位诗灵，解锁 Boss 检授勋仪式</span>`}</div>`;
   const b = root.querySelector('[data-go="boss"]');
   if(b) b.onclick = ()=>go('boss');
+}
+
+
+/* ==== js/views/dialect.js ==== */
+// 方言 PK 馆：独立模块，随时可玩——任意一课 × 三种腔调，试听 + 投票选你家冠军
+
+
+
+let curAudio = null;
+let curKey = null;
+
+function renderDialect(root, go){
+  const les = lessons();
+  root.innerHTML = `<h2 class="view-title kai">🎭 方言 PK 馆</h2>
+    <div class="map-note">同一条诗，三种腔调——台湾腔 · 陕西腔 · 东北腔。都听完，投出你家冠军，随时可改票！</div>
+    ${les.map(x=>card(x)).join('')}
+    <div class="small" style="text-align:center;margin-top:16px;">冠军只记在这台设备上——换台设备，重新开战。</div>`;
+  bind(root);
+}
+
+function card(x){
+  const my = pkGet(S.ver, x.d);
+  return `<div class="card pk-card" data-d="${x.d}">
+    <div class="pk-head"><b class="kai">《${x.t}》</b><span class="small">${x.spirit} ${x.emo}</span></div>
+    <div class="pk-row">${DIALECTS.map(d=>`
+      <div class="pk-item">
+        <button class="btn ghost mini dia-play" data-d="${x.d}" data-id="${d.id}">${d.label}</button>
+        <button class="btn ghost mini dia-vote ${my===d.id?'sel':''}" data-d="${x.d}" data-id="${d.id}">${my===d.id?'👑 冠军':'🗳 投票'}</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function bind(root){
+  const stop = ()=>{
+    if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio = null; curKey = null;
+      root.querySelectorAll('.dia-play').forEach(b=>b.textContent = DIALECTS.find(d=>d.id===b.dataset.id).label);
+    }
+  };
+  root.querySelectorAll('.dia-play').forEach(b=>b.onclick=()=>{
+    const key = b.dataset.d + ':' + b.dataset.id;
+    const label = DIALECTS.find(d=>d.id===b.dataset.id).label;
+    if(curKey === key){ stop(); return; }          // 点正在播的 → 停止
+    stop();                                         // 换播别的
+    const a = new Audio(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.mp3?v=${DIA_TAG}`);
+    curAudio = a; curKey = key;
+    b.textContent = '⏹ ' + label;
+    a.onended = a.onerror = ()=>{ if(curAudio === a){ curAudio = null; curKey = null; } b.textContent = label; };
+    a.play();
+  });
+  root.querySelectorAll('.dia-vote').forEach(b=>b.onclick=()=>{
+    pkSet(S.ver, b.dataset.d, b.dataset.id);
+    sfx('collect'); confetti(18);
+    const cardEl = b.closest('.pk-card');
+    cardEl.querySelectorAll('.dia-vote').forEach(x=>{
+      const mine = pkGet(S.ver, x.dataset.d) === x.dataset.id;
+      x.textContent = mine ? '👑 冠军' : '🗳 投票';
+      x.classList.toggle('sel', mine);
+    });
+  });
 }
 
 
@@ -1371,24 +1905,25 @@ function quizParents(root){
 
 
 /* ==== js/views/week.js ==== */
-// 家长周报：最近 7 天完成情况 + 连击 + 未来复习预告
+// 家长周报：最近 7 天完成情况 + 连击 + 未来复习预告（按实际通关日期推算）
 
 function renderWeek(root, go){
   const t = todayStr();
   const rows = [];
   for(let i=6;i>=0;i--){
     const ds = addDays(t, -i);
-    const dayNum = diffFromStart(ds);
-    const les = dayNum>=1 && dayNum<=7 ? lessons().find(x=>x.d===dayNum) : null;
-    rows.push(`<tr><td>${ds}</td><td>${les?`第${les.d}关 ${les.t}`:'—'}</td><td>${S.done[les?les.d:'x']&&les&&S.done[les.d]?'✓ 通关 '+('★'.repeat(S.starsByDay[les.d]||1)):'—'}</td><td>${S.rest[ds]?'休战':'—'}</td></tr>`);
+    const doneLes = lessons().find(x=>doneDate(x.d)===ds);
+    const les = doneLes || (()=>{ const dayNum = diffFromStart(ds); return dayNum>=1 && dayNum<=7 ? lessons().find(x=>x.d===dayNum) : null; })();
+    rows.push(`<tr><td>${ds}</td><td>${les?`第${les.d}关 ${les.t}`:'—'}</td><td>${doneLes?'✓ 通关 '+('★'.repeat(S.starsByDay[doneLes.d]||1)):'—'}</td><td>${S.rest[ds]?'休战':'—'}</td></tr>`);
   }
   const upcoming = [];
-  for(let i=1;i<=7;i++){
+  for(let i=0;i<=7;i++){
     const ds = addDays(t, i);
     lessons().forEach(x=>{
-      if(!S.done[x.d]) return;
-      const gap = diffFromStart(ds) - x.d;
-      if(gap===1 || gap===3) upcoming.push(`${ds}：《${x.t}》第 ${gap===1?2:4} 天复习`);
+      const dd = doneDate(x.d);
+      if(!dd) return;
+      const gap = diffDays(dd, ds);
+      if((gap===1 || gap===3) && !S.reviewDone[x.d+':'+gap]) upcoming.push(`${ds}：《${x.t}》第 ${gap===1?2:4} 天复习`);
     });
   }
   const dueNow = dueReviews();
@@ -1403,7 +1938,7 @@ function renderWeek(root, go){
 function diffFromStart(ds){
   const p = s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
   const [y,m,d] = S.start.split('-').map(Number);
-  return Math.round((p(ds)-p(new Date(y,m-1,d)))/86400000)+1;
+  return Math.round((p(ds)-new Date(y,m-1,d))/86400000)+1;
 }
 
 
@@ -1421,7 +1956,7 @@ function renderSettings(root, go){
     <div class="card">
       <label class="small">孩子的名字</label><input id="stName" value="${S.name}" style="width:100%;margin:6px 0 14px;">
       <label class="small">开始日期（改了会整体重排日程）</label><input type="date" id="stStart" value="${S.start}" style="width:100%;margin:6px 0 14px;">
-      <label class="small">朗读：使用内置精选语音（晓晓），无需设置</label>
+      <label class="small">朗读：使用内置精选童声，无需设置</label>
       <div style="height:14px;"></div>
       <label class="small">游戏音效（答对叮、过关彩带那些）</label>
       <div style="margin:6px 0 14px;"><label class="rest-row"><input type="checkbox" id="stSfx" ${S.sfxOn!==false?'checked':''}> 开启音效</label></div>
@@ -1441,7 +1976,7 @@ function renderSettings(root, go){
     if(st && st !== S.start){
       const shift = (s)=>{ const p=x=>{const[a,b,c]=x.split('-').map(Number);return new Date(a,b-1,c);};
         const [y,m,d]=S.start.split('-').map(Number);
-        const diff = Math.round((p(st)-p(new Date(y,m-1,d)))/86400000); return diff; };
+        const diff = Math.round((p(st)-new Date(y,m-1,d))/86400000); return diff; };
       const diff = shift(st);
       const mapKeys = obj => { const o={}; Object.keys(obj).forEach(k=>{ const nk = /^\d{4}-/.test(k) ? addDays(k, diff) : k; o[nk]=obj[k]; }); return o; };
       S.rest = mapKeys(S.rest); S.daily = mapKeys(S.daily);
@@ -1471,10 +2006,11 @@ function renderSettings(root, go){
 
 
 
+
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');
 const ovPanel = document.getElementById('ovPanel');
-const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, boss:renderBoss, week:renderWeek, settings:renderSettings };
+const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, dialect:renderDialect, boss:renderBoss, week:renderWeek, settings:renderSettings };
 
 /* 远程诊断：任何脚本错误都显示成顶部红条（朋友截图即可反馈） */
 function showErrBar(m){
@@ -1495,6 +2031,8 @@ function hideModal(){ overlay.hidden = true; }
 
 function go(id, params){
   stopAll();
+  /* 沉浸规则：学习页只留自己的退出按钮，全局顶栏（导航/数值）一律隐藏 */
+  document.getElementById('hd').hidden = (id === 'lesson');
   if(id==='lesson'){ renderLesson(view, go, params); return; }
   const fn = ROUTES[id] || renderMap;
   fn(view, go);

@@ -43,12 +43,16 @@ export function buyShield(){
   return { ok:true, msg:`守护符到手！断签那天会自动用掉一张（现有 ${S.shields} 张）` };
 }
 
-/* 充能排程：每课 D+1 / D+3 */
+/* 充能排程：每课 D+1 / D+3（按实际通关日期推算；老存档回退开始日期推算） */
+export function doneDate(d){
+  const v = S.done[d];
+  return typeof v === 'string' ? v : (v ? addDays(S.start, d-1) : null);
+}
 export function dueReviews(){
   const t = todayStr(); const out = [];
   lessons().forEach(x=>{
-    if(!S.done[x.d]) return;
-    const dayDate = addDays(S.start, x.d-1);
+    const dayDate = doneDate(x.d);
+    if(!dayDate) return;
     const gap = diffDays(dayDate, t);
     if((gap===1 || gap===3) && !S.reviewDone[x.d+':'+gap]) out.push({ les:x, gap });
   });
@@ -88,11 +92,11 @@ export function redeemCoupon(idx){
   return { ok:true, msg:`兑换成功：${c}！找家长兑现吧 🎁` };
 }
 
-/* 通关 */
+/* 通关（S.done 存实际通关日期，充能与周报按它推算） */
 export function finishLesson(les, star){
   const prev = S.starsByDay[les.d] || 0;
   if(star > prev){ S.stars += (star - prev); S.starsByDay[les.d] = star; }
-  if(!S.done[les.d]){ S.done[les.d] = true; }
+  if(!S.done[les.d]){ S.done[les.d] = todayStr(); }
   touchActive(); save();
 }
 export function collectedCount(){ return lessons().filter(x=>S.done[x.d]).length; }

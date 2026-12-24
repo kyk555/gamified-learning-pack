@@ -7,13 +7,13 @@ body { font-family:"Microsoft YaHei","微软雅黑",sans-serif; color:#2F4038; b
 .kai { font-family:"KaiTi","楷体","STKaiti",serif; }
 h1,h2,h3 { color:#177E6B; }
 button { font-family:inherit; cursor:pointer; border:none; border-radius:10px; }
-.btn { background:#177E6B; color:#fff; padding:10px 18px; font-size:15px; }
+.btn { background:#177E6B; color:#fff; padding:11px 20px; font-size:16px; }
 .btn.ghost { background:#fff; color:#177E6B; border:1.5px solid #177E6B; }
 .btn.mini { padding:6px 12px; font-size:13px; }
 .btn:disabled { opacity:.4; cursor:default; }
-.card { background:#fff; border-radius:12px; padding:14px 16px; margin:10px 0; }
-.small { font-size:12px; color:#7A938A; }
-input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; border:1.5px solid #BFDCD1; border-radius:8px; background:#fff; }
+.card { background:#fff; border-radius:14px; padding:18px 22px; margin:14px 0; font-size:16.5px; line-height:1.9; }
+.small { font-size:13px; color:#7A938A; }
+input,select,textarea { font-family:inherit; font-size:16px; padding:8px 10px; border:1.5px solid #BFDCD1; border-radius:8px; background:#fff; }
 
 /* 头部：单行紧凑条，主内容优先 */
 #hd { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:2px dashed #BFDCD1; flex-wrap:wrap; }
@@ -50,13 +50,18 @@ input,select,textarea { font-family:inherit; font-size:15px; padding:8px 10px; b
 .day-card .t .small { margin-top:2px; }
 .day-card .st { font-size:13px; color:#177E6B; }
 
-/* 诗卡 */
-.poem-box { background:#fff; border-radius:12px; padding:14px 12px; text-align:center; margin:10px 0; }
-.poem-title { font-family:"KaiTi","楷体",serif; font-size:24px; letter-spacing:4px; }
-.poem-author { font-size:12px; color:#8C7B6B; margin:6px 0 10px; }
-.poem-line { font-family:"KaiTi","楷体",serif; font-size:20px; line-height:2; letter-spacing:1px; transition:opacity .3s; }
-.poem-line rt { font-size:10px; color:#B03A2E; font-family:"Microsoft YaHei",sans-serif; }
+/* 诗卡（沉浸后学习区放大版） */
+.poem-box { background:#fff; border-radius:16px; padding:clamp(20px,4vw,36px) clamp(14px,3vw,30px); text-align:center; margin:14px 0; }
+.poem-title { font-family:"KaiTi","楷体",serif; font-size:clamp(26px,5.5vw,38px); letter-spacing:5px; }
+.poem-author { font-size:13px; color:#8C7B6B; margin:6px 0 12px; }
+.poem-line { font-family:"KaiTi","楷体",serif; font-size:clamp(26px,6vw,40px); line-height:2.2; letter-spacing:2px; transition:opacity .3s; }
+.poem-line rt { font-size:clamp(12px,2.4vw,15px); color:#B03A2E; font-family:"Microsoft YaHei",sans-serif; }
 .poem-line.cur { background:#DFF0E9; border-radius:8px; }
+/* 听读逐字 karaoke：未读浅、已读深、当前字药丸 */
+.pchar { border-radius:8px; padding:0 1px; transition:background .15s; }
+#poemBox .pchar:not(.said):not(.cur) { color:#AECBBD; }
+.pchar.said { color:#116350; }
+.pchar.cur { background:#DFF0E9; color:#116350; }
 .masked .poem-line { color:transparent; background:repeating-linear-gradient(45deg,#DFEDE7,#DFEDE7 8px,#D2E7DE 8px,#D2E7DE 16px); border-radius:8px; }
 .masked .poem-line rt { visibility:hidden; }
 .hint-first .poem-line .hd0 { color:#B03A2E; }
@@ -208,3 +213,126 @@ button:active { transform: scale(.95); }
 @keyframes psRise { from { transform:translateY(0); opacity:1; } to { transform:translateY(-160px); opacity:0; } }
 
 .mapnode.today .meeple-svg { animation:meepleBob 1.6s ease-in-out infinite; }
+
+/* ===== 录音跟读 ===== */
+.rec-pulse { display:inline-block; width:10px; height:10px; border-radius:50%; background:#B03A2E; animation:recPulse 1s infinite; margin-right:4px; }
+@keyframes recPulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+#followCard audio { width:100%; max-width:360px; }
+
+/* —— 学程沉浸顶条：退出 + 极简进度点 —— */
+.lesson-top { display:flex; align-items:center; padding:10px 2px 0; }
+.exit-btn { background:none; border:none; color:#5E7A70; font-size:14px; font-family:inherit; cursor:pointer; padding:4px 10px; border-radius:8px; }
+.exit-btn:active { background:#E4F0EA; }
+.stage-dots { flex:1; display:flex; justify-content:center; gap:9px; }
+.sdot { width:9px; height:9px; border-radius:50%; background:#D5E6DD; transition:all .35s; }
+.sdot.done { background:#9CCDBB; }
+.sdot.on { background:#177E6B; transform:scale(1.3); box-shadow:0 0 0 3px #DCEDE5; }
+.lesson-top .sp { width:64px; }
+.btn.big { font-size:17px; padding:13px 36px; border-radius:999px; }
+.mini-box .poem-line { font-size:17px; line-height:1.9; }
+
+/* ===== 沉浸学习区放大（界面简化后空间释放） ===== */
+#stageBody { min-height:calc(100vh - 120px); min-height:calc(100dvh - 120px); display:flex; flex-direction:column; justify-content:center; justify-content:safe center; }
+.poem-scene { border-radius:16px; padding:28px 18px 24px; margin:12px 0 10px; min-height:150px; }
+.poem-scene .ps-big { font-size:110px; opacity:.14; }
+.poem-scene .poem-title { font-size:clamp(28px,6vw,42px); letter-spacing:6px; }
+.poem-scene .poem-author { font-size:13px; }
+.mini-box .poem-line { font-size:clamp(22px,5vw,30px); line-height:2; }
+.drill-q { margin:10px 0; font-size:17px; line-height:1.9; }
+.drill-q input { width:110px; font-size:20px; }
+.opt-btn { padding:9px 24px; margin:5px 7px; font-size:22px; }
+.gate-btn { min-width:130px; padding:14px 10px; font-size:16px; }
+
+/* —— 选字块（替代手打填空） —— */
+.blank { display:inline-block; min-width:1.8em; border-bottom:3px solid #BFDCD1; text-align:center; font-family:"KaiTi","楷体",serif; font-size:1.2em; line-height:1.3; color:#116350; margin:0 3px; vertical-align:-2px; }
+.blank.ok { border-color:#3E7C4F; }
+.chip-row { margin-top:12px; display:flex; flex-wrap:wrap; gap:9px; justify-content:center; }
+.chip { display:inline-block; border:2.5px solid #BFDCD1; background:#fff; border-radius:12px; padding:7px 20px; font-family:"KaiTi","楷体",serif; font-size:24px; cursor:pointer; }
+.chip:active { transform:scale(.93); }
+.chip.shake { animation:chipShake .4s; border-color:#B03A2E; color:#B03A2E; }
+@keyframes chipShake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+/* —— 充能站复习计划路径节点 —— */
+.plan-node { display:inline-block; border-radius:999px; padding:2px 10px; margin-left:6px; background:#EEF5F1; color:#7A938A; font-size:12px; }
+.plan-node.p-done { background:#DFF0E9; color:#3E7C4F; }
+.plan-node.p-today { background:#177E6B; color:#fff; font-weight:bold; }
+.plan-node.p-late { background:#FBEAE7; color:#B03A2E; font-weight:bold; }
+.chg-card.plan-locked { opacity:.55; }
+
+/* —— 图鉴霸气大卡 —— */
+.gal-hero-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; margin-top:16px; }
+.gal-hero { position:relative; background:linear-gradient(165deg,#FFFFFF,#F0F7F3); border:3px solid #DCEDE5; border-radius:20px; padding:30px 12px 20px; text-align:center; }
+.gal-hero .e { font-size:76px; line-height:1.25; filter:grayscale(1) opacity(.16); }
+.gal-hero.got { border-color:#9CCDBB; }
+.gal-hero.got .e { filter:none; text-shadow:0 8px 22px rgba(23,126,107,.28); }
+.gal-hero.got .n { color:#116350; }
+.gal-hero.g3 { border-color:#D4A017; background:linear-gradient(165deg,#FFFAEC,#FFF2D2); box-shadow:0 8px 26px rgba(212,160,23,.35); }
+.gal-hero.g3 .e { animation:goldShine 2.4s ease-in-out infinite; }
+@keyframes goldShine { 0%,100%{filter:drop-shadow(0 0 3px rgba(212,160,23,.45));} 50%{filter:drop-shadow(0 0 16px rgba(212,160,23,.9));} }
+.gal-hero .n { font-family:"KaiTi","楷体",serif; font-size:22px; font-weight:bold; color:#2F4038; margin-top:10px; }
+.gal-hero:not(.got) .n { color:#B9CCC4; }
+.gal-hero .t { font-size:12.5px; color:#7A938A; margin-top:5px; }
+.gal-hero.got .t { color:#177E6B; }
+
+/* ===== 识·沉浸场景层（远山/水面/角色/印章/意象标签） ===== */
+.poem-scene { min-height:300px; }
+.ps-hill { position:absolute; left:-8%; width:116%; bottom:16%; height:56%; z-index:0; }
+.ps-hill.h1 { animation:hillDrift 70s ease-in-out infinite alternate; }
+.ps-hill.h2 { bottom:12%; height:44%; animation:hillDrift 50s ease-in-out infinite alternate-reverse; }
+@keyframes hillDrift { from{transform:translateX(-3%);} to{transform:translateX(3%);} }
+.ps-hill.green path { fill:rgba(46,110,92,.28); }
+.ps-hill.cold path { fill:rgba(90,110,135,.30); }
+.ps-hill.warm path { fill:rgba(180,120,60,.26); }
+.ps-hill.night path { fill:rgba(20,30,50,.42); }
+.ps-hill.h2.green path { fill:rgba(46,110,92,.42); }
+.ps-hill.h2.cold path { fill:rgba(90,110,135,.46); }
+.ps-hill.h2.warm path { fill:rgba(180,120,60,.40); }
+.ps-hill.h2.night path { fill:rgba(15,25,45,.6); }
+.ps-water { position:absolute; left:0; right:0; bottom:0; height:20%; z-index:0; overflow:hidden; }
+.ps-water.green { background:linear-gradient(180deg,#BFE3D6,#DFF2EA); }
+.ps-water.cold { background:linear-gradient(180deg,#B9CFDD,#DCEBF2); }
+.ps-water i { position:absolute; left:0; right:0; height:3px; border-radius:999px; background:rgba(255,255,255,.55); animation:waveSlide 7s linear infinite; }
+.ps-water i:nth-child(1){ top:22%; animation-delay:0s; }
+.ps-water i:nth-child(2){ top:52%; animation-delay:-2.4s; opacity:.7; }
+.ps-water i:nth-child(3){ top:78%; animation-delay:-4.6s; opacity:.5; }
+@keyframes waveSlide { from{transform:translateX(-12%);} to{transform:translateX(12%);} }
+.ps-actor { position:absolute; z-index:1; transform:translate(-50%,-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,.18)); opacity:.94; }
+.ps-actor.a-bob { animation:actorBob 2.8s ease-in-out infinite; }
+.ps-actor.a-float { animation:actorFloat 6s ease-in-out infinite alternate; }
+.ps-actor.a-float2 { animation:actorFloat 8s ease-in-out infinite alternate-reverse; }
+.ps-actor.a-sway { animation:actorSway 4.2s ease-in-out infinite; transform-origin:bottom center; }
+.ps-actor.a-sway2 { animation:actorSway 7s ease-in-out infinite; }
+.ps-actor.a-glow { animation:actorGlow 3.2s ease-in-out infinite; }
+.ps-actor.a-fly { animation:actorFly 26s linear infinite; }
+@keyframes actorBob { 0%,100%{transform:translate(-50%,-50%) translateY(0);} 50%{transform:translate(-50%,-50%) translateY(-7px);} }
+@keyframes actorFloat { from{transform:translate(-50%,-50%) translateX(-8px);} to{transform:translate(-50%,-50%) translateX(8px);} }
+@keyframes actorSway { 0%,100%{transform:translate(-50%,-50%) rotate(-4deg);} 50%{transform:translate(-50%,-50%) rotate(5deg);} }
+@keyframes actorGlow { 0%,100%{filter:drop-shadow(0 0 2px rgba(255,214,90,.4));} 50%{filter:drop-shadow(0 0 16px rgba(255,214,90,.95));} }
+@keyframes actorFly { from{transform:translate(-50%,-50%) translateX(-16vw);} to{transform:translate(-50%,-50%) translateX(52vw);} }
+.ps-title { position:relative; z-index:2; padding-top:26px; }
+.ps-poet { position:absolute; left:14px; bottom:12px; z-index:2; display:flex; align-items:flex-end; gap:8px; }
+.ps-poet .seal { writing-mode:vertical-rl; background:#B03A2E; color:#fff; font-size:15px; letter-spacing:2px; padding:7px 4px; border-radius:5px; max-height:72px; line-height:1.15; box-shadow:0 2px 8px rgba(176,58,46,.4); }
+.ps-poet .pt { font-size:11px; color:#5E7A70; background:rgba(255,255,255,.72); border-radius:999px; padding:2px 8px; margin-bottom:2px; }
+.ps-keys { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:12px 0 4px; }
+.ps-key { background:#fff; border:1.5px solid #BFDCD1; border-radius:999px; padding:5px 14px; font-size:14px; color:#2F4038; }
+
+/* —— 背页玩法说明 / 小句完成态 / 解读注音 / 颁奖台 —— */
+.howto { background:#E4F2EC; border-radius:14px; padding:16px 20px; margin:12px 0 4px; font-size:15.5px; line-height:2; color:#2F4038; }
+.howto b { color:#116350; }
+.poem-line.cl { padding:6px 10px; border-radius:10px; transition:all .3s; }
+.poem-line.cl.did { opacity:.45; }
+.poem-line.cl.did::after { content:' ✓'; color:#3E7C4F; font-weight:bold; }
+#lianDone { font-size:15px; color:#116350; font-weight:bold; }
+.card rt { font-size:10.5px; color:#5E7A70; font-family:"Microsoft YaHei",sans-serif; }
+.mapnode.boss-node { cursor:pointer; }
+.mapnode.boss-node text:last-of-type { animation:meepleBob 1.8s ease-in-out infinite; }
+
+/* —— 方言 PK 投票行 —— */
+.dia-row { display:flex; gap:8px; justify-content:center; align-items:center; margin:6px 0; }
+.dia-vote.sel { border-color:#D4A017; background:#FFF6DF; color:#8A6A10; font-weight:bold; }
+
+/* —— 方言 PK 馆（独立模块） —— */
+.pk-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.pk-head b { font-size:18px; color:#177E6B; }
+.pk-row { display:flex; gap:12px; flex-wrap:wrap; }
+.pk-item { display:flex; flex-direction:column; gap:5px; }

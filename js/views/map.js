@@ -27,7 +27,20 @@ export function renderMap(root, go){
       <text x="${px}" y="${py+70}" text-anchor="middle" font-size="14">${x.emo}</text>
       ${x.d===cd ? `<text class="meeple-svg" x="${px+46}" y="${py-40}" font-size="22">🧒</text>` : ''}
     </g>`;
-  }).join('');
+  }).join('')
+  /* 颁奖节点：第 7 关后的终点位——第 7 天解锁，授勋后亮金杯 */
+  + (()=>{
+    const [bx,by] = [70,250];
+    const got = !!S.grade;
+    const open = cd >= 7;
+    return `<g class="mapnode boss-node" data-boss="1">
+      ${open && !got ? `<circle cx="${bx}" cy="${by}" r="42" fill="#E67E22" opacity=".16"/>` : ''}
+      <circle cx="${bx}" cy="${by}" r="31" fill="${got?'#FFF4E8':(open?'#fff':'#DDEBE4')}" stroke="${(got||open)?'#E67E22':'#B9AC98'}" stroke-width="3"/>
+      <text x="${bx}" y="${by+9}" text-anchor="middle" font-size="24">${got?'🏆':(open?'🎖':'🔒')}</text>
+      <text x="${bx}" y="${by+52}" text-anchor="middle" font-size="14" fill="#2F4038">颁奖台</text>
+      <text x="${bx}" y="${by+70}" text-anchor="middle" font-size="14">${got?'✨':(open?'去授勋':'7 天后')}</text>
+    </g>`;
+  })();
   root.querySelectorAll('.vmap, .svgmap-wrap').forEach(el=>el.setAttribute('data-region', regionOf(cd)));
   const guideLine = cd>7 ? '七天挑战已完成！随时刷星级、去 Boss 检授勋。'
     : `今天是第 ${cd} 天，${S.name}！${tasks.learn?'今日关卡已闯 ✓':'今日关卡就绪 →'}${due.length?` 充能站还等着 ${due.length} 个复习任务。`:''}`;
@@ -40,7 +53,7 @@ export function renderMap(root, go){
     <div class="map-note">${due.length?`⚡ 充能站有 <b>${due.length}</b> 个到期复习（每首约 2 分钟）`:'今天没有到期的复习，充能站很安静。'} · 已收 ${ver.unit} ${collected}/7</div>
     <h2 class="view-title kai">七天挑战地图</h2>
     <div class="svgmap-wrap"><svg class="svgmap" viewBox="0 0 720 340">
-      <path d="M 70 80 H 550 Q 592 80 592 122 L 592 208 Q 592 250 550 250 H 230" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
+      <path d="M 70 80 H 550 Q 592 80 592 122 L 592 208 Q 592 250 550 250 H 110" fill="none" stroke="#A9CFC2" stroke-width="6" stroke-dasharray="13 9" stroke-linecap="round"/>
       ${svgNodes}
     </svg></div>
     <div style="display:flex;gap:3mm;margin:4px 0 8px;">
@@ -58,6 +71,11 @@ export function renderMap(root, go){
     </div>`;
 
   root.querySelectorAll('.mapnode').forEach(el=>el.onclick=()=>{
+    if(el.dataset.boss){
+      if(cd>=7 || S.grade){ sfx('click'); go('boss'); }
+      else alert('七关全部拿下后，颁奖台为你开放！');
+      return;
+    }
     const d = +el.dataset.d;
     if(d<=cd){ sfx('click'); go('lesson', d); } else alert('还没解锁，到那天再来！');
   });

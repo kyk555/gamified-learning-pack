@@ -1,24 +1,43 @@
-// 充能站：到期复习（D+1/D+3）逐个充能；诗灵按充能次数点亮→金色
-import { S, V, byDay, lessons, dueReviews, chargeDone, markChargeAll } from '../engine.js?v=1224-1701';
+// 充能站：上方=今天到期的充能任务（可点）；下方=全部诗灵的复习计划路径
+// 计划路径口径：学过的关按实际通关日期推 D+1/D+3；没学的显示「第 N 关 · 还没学到」
+import { S, V, byDay, lessons, dueReviews, chargeDone, markChargeAll, doneDate, todayStr, addDays, diffDays } from '../engine.js?v=1224-1701';
 import { dailyReport } from '../app.js?v=1224-1701';
 import { renderReciteInline } from './lesson-inline.js?v=1224-1701';
 import { sfx, confetti } from '../juice.js?v=1224-1701';
 
 export function renderCharge(root, go){
   const due = dueReviews();
+  const t = todayStr();
   const el = root;
-  const done = lessons().filter(x=>S.done[x.d]);
   let html = `<h2 class="view-title kai">充能站</h2>
-    <div class="map-note">诗灵的记忆会慢慢变暗——按记忆规律，第 2 天和第 4 天各回来充能一次（背一遍，约 2 分钟）。充能满 3 次，诗灵升级金色 ✨</div>`;
-  if(!due.length){
-    html += '<div class="card" style="text-align:center;">今天没有到期的复习 ✅</div>';
-    html += done.map(x=>`<div class="chg-card"><span class="chg-emo ${chgCls(x.t)}">${x.emo}</span><div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">已充能 ${S.charges[x.t]||0}/3 次</div></div></div>`).join('')
-      || '<div class="small" style="text-align:center;">先去闯第 1 关吧！</div>';
-  } else {
-    html += due.map(r=>`<div class="chg-card"><span class="chg-emo">${r.les.emo}</span>
+    <div class="map-note">诗灵的记忆会慢慢变暗——通关后第 2 天和第 4 天各回来充能一次（背一遍，约 2 分钟）。充能满 3 次，诗灵升级金色 ✨</div>`;
+  if(due.length){
+    html += `<h3 style="margin:12px 0 8px;">⚡ 今天到期的充能</h3>` + due.map(r=>`<div class="chg-card"><span class="chg-emo">${r.les.emo}</span>
       <div style="flex:1;"><b>${r.les.t}</b> · ${r.les.spirit} <span class="small">（第 ${r.gap===1?2:4} 天复习）</span></div>
       <button class="btn mini" data-gap="${r.gap}" data-d="${r.les.d}">去充能</button></div>`).join('');
+  } else {
+    html += '<div class="card" style="text-align:center;">今天没有到期的复习 ✅</div>';
   }
+  html += `<h3 style="margin:16px 0 8px;">🗺 复习计划全路径</h3>`;
+  html += lessons().map(x=>{
+    const dd = doneDate(x.d);
+    const c = S.charges[x.t]||0;
+    if(!dd){
+      return `<div class="chg-card plan-locked"><span class="chg-emo">${x.emo}</span>
+        <div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">第 ${x.d} 关 · 还没学到，通关后自动排入</div></div></div>`;
+    }
+    const nodes = [1,3].map(gap=>{
+      const dt = addDays(dd, gap);
+      const done = !!S.reviewDone[x.d+':'+gap];
+      const late = !done && diffDays(dt, t) > 0;
+      const cls = done ? 'p-done' : (dt===t ? 'p-today' : (late ? 'p-late' : ''));
+      const txt = done ? '✓ 已充' : (dt===t ? '⚡ 今天' : (late ? '待补' : dt.slice(5)));
+      return `<span class="plan-node ${cls}">充${gap===1?'①':'②'} ${txt}</span>`;
+    }).join('');
+    const gold = c>=3 ? ' <b style="color:#D4A017;">✨ 金色诗灵</b>' : (c>0 ? `<span class="small">充能 ${c}/3</span>` : '');
+    return `<div class="chg-card"><span class="chg-emo ${chgCls(x.t)}">${x.emo}</span>
+      <div style="flex:1;"><b>${x.t}</b> · ${x.spirit}<div class="small">通关 ${dd.slice(5)}　${nodes}${gold}</div></div></div>`;
+  }).join('');
   el.innerHTML = html;
   el.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{
     const les = byDay(+b.dataset.d); const gap = +b.dataset.gap;

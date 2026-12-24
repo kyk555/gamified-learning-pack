@@ -7,6 +7,7 @@ import { renderMap } from './views/map.js?v=1224-1701';
 import { renderLesson } from './views/lesson.js?v=1224-1701';
 import { renderCharge } from './views/charge.js?v=1224-1701';
 import { renderGallery } from './views/gallery.js?v=1224-1701';
+import { renderDialect } from './views/dialect.js?v=1224-1701';
 import { renderBoss } from './views/boss.js?v=1224-1701';
 import { renderWeek } from './views/week.js?v=1224-1701';
 import { renderSettings } from './views/settings.js?v=1224-1701';
@@ -14,7 +15,7 @@ import { renderSettings } from './views/settings.js?v=1224-1701';
 const view = document.getElementById('view');
 const overlay = document.getElementById('overlay');
 const ovPanel = document.getElementById('ovPanel');
-const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, boss:renderBoss, week:renderWeek, settings:renderSettings };
+const ROUTES = { map:renderMap, charge:renderCharge, gallery:renderGallery, dialect:renderDialect, boss:renderBoss, week:renderWeek, settings:renderSettings };
 
 /* 远程诊断：任何脚本错误都显示成顶部红条（朋友截图即可反馈） */
 function showErrBar(m){
@@ -35,6 +36,8 @@ export function hideModal(){ overlay.hidden = true; }
 
 function go(id, params){
   stopAll();
+  /* 沉浸规则：学习页只留自己的退出按钮，全局顶栏（导航/数值）一律隐藏 */
+  document.getElementById('hd').hidden = (id === 'lesson');
   if(id==='lesson'){ renderLesson(view, go, params); return; }
   const fn = ROUTES[id] || renderMap;
   fn(view, go);

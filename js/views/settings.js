@@ -12,7 +12,7 @@ export function renderSettings(root, go){
     <div class="card">
       <label class="small">孩子的名字</label><input id="stName" value="${S.name}" style="width:100%;margin:6px 0 14px;">
       <label class="small">开始日期（改了会整体重排日程）</label><input type="date" id="stStart" value="${S.start}" style="width:100%;margin:6px 0 14px;">
-      <label class="small">朗读：使用内置精选语音（晓晓），无需设置</label>
+      <label class="small">朗读：使用内置精选童声，无需设置</label>
       <div style="height:14px;"></div>
       <label class="small">游戏音效（答对叮、过关彩带那些）</label>
       <div style="margin:6px 0 14px;"><label class="rest-row"><input type="checkbox" id="stSfx" ${S.sfxOn!==false?'checked':''}> 开启音效</label></div>
@@ -32,7 +32,7 @@ export function renderSettings(root, go){
     if(st && st !== S.start){
       const shift = (s)=>{ const p=x=>{const[a,b,c]=x.split('-').map(Number);return new Date(a,b-1,c);};
         const [y,m,d]=S.start.split('-').map(Number);
-        const diff = Math.round((p(st)-p(new Date(y,m-1,d)))/86400000); return diff; };
+        const diff = Math.round((p(st)-new Date(y,m-1,d))/86400000); return diff; };
       const diff = shift(st);
       const mapKeys = obj => { const o={}; Object.keys(obj).forEach(k=>{ const nk = /^\d{4}-/.test(k) ? addDays(k, diff) : k; o[nk]=obj[k]; }); return o; };
       S.rest = mapKeys(S.rest); S.daily = mapKeys(S.daily);

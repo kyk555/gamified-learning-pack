@@ -1,22 +1,23 @@
-// 家长周报：最近 7 天完成情况 + 连击 + 未来复习预告
-import { S, lessons, addDays, todayStr, dueReviews, collectedCount } from '../engine.js?v=1224-1701';
+// 家长周报：最近 7 天完成情况 + 连击 + 未来复习预告（按实际通关日期推算）
+import { S, lessons, addDays, todayStr, dueReviews, collectedCount, doneDate, diffDays } from '../engine.js?v=1224-1701';
 
 export function renderWeek(root, go){
   const t = todayStr();
   const rows = [];
   for(let i=6;i>=0;i--){
     const ds = addDays(t, -i);
-    const dayNum = diffFromStart(ds);
-    const les = dayNum>=1 && dayNum<=7 ? lessons().find(x=>x.d===dayNum) : null;
-    rows.push(`<tr><td>${ds}</td><td>${les?`第${les.d}关 ${les.t}`:'—'}</td><td>${S.done[les?les.d:'x']&&les&&S.done[les.d]?'✓ 通关 '+('★'.repeat(S.starsByDay[les.d]||1)):'—'}</td><td>${S.rest[ds]?'休战':'—'}</td></tr>`);
+    const doneLes = lessons().find(x=>doneDate(x.d)===ds);
+    const les = doneLes || (()=>{ const dayNum = diffFromStart(ds); return dayNum>=1 && dayNum<=7 ? lessons().find(x=>x.d===dayNum) : null; })();
+    rows.push(`<tr><td>${ds}</td><td>${les?`第${les.d}关 ${les.t}`:'—'}</td><td>${doneLes?'✓ 通关 '+('★'.repeat(S.starsByDay[doneLes.d]||1)):'—'}</td><td>${S.rest[ds]?'休战':'—'}</td></tr>`);
   }
   const upcoming = [];
-  for(let i=1;i<=7;i++){
+  for(let i=0;i<=7;i++){
     const ds = addDays(t, i);
     lessons().forEach(x=>{
-      if(!S.done[x.d]) return;
-      const gap = diffFromStart(ds) - x.d;
-      if(gap===1 || gap===3) upcoming.push(`${ds}：《${x.t}》第 ${gap===1?2:4} 天复习`);
+      const dd = doneDate(x.d);
+      if(!dd) return;
+      const gap = diffDays(dd, ds);
+      if((gap===1 || gap===3) && !S.reviewDone[x.d+':'+gap]) upcoming.push(`${ds}：《${x.t}》第 ${gap===1?2:4} 天复习`);
     });
   }
   const dueNow = dueReviews();
@@ -31,5 +32,5 @@ export function renderWeek(root, go){
 function diffFromStart(ds){
   const p = s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
   const [y,m,d] = S.start.split('-').map(Number);
-  return Math.round((p(ds)-p(new Date(y,m-1,d)))/86400000)+1;
+  return Math.round((p(ds)-new Date(y,m-1,d))/86400000)+1;
 }

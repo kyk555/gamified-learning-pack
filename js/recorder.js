@@ -81,6 +81,6 @@ export function scoreFollow(analysis, refDuration, charCount){
   const verdict = total >= 85 ? '🎉 太棒了！读得又完整又有节奏！'
                 : total >= 65 ? '👍 很棒！再大声一点、读慢一点就更完美'
                 : total >= 40 ? '💪 不错！试试再读一遍，声音放大、一句一句来'
-                : '🌱 没关系，跟着晓晓再听一遍，大声读出来！';
+                : '🌱 没关系，跟着示范再听一遍，大声读出来！';
   return { total, durScore, rhythmScore, loudScore, ratio: Math.round(ratio*100)/100, verdict };
 }

@@ -3,7 +3,7 @@
 import { stripTags } from './dom.js?v=1224-1701';
 
 let speaking = false;
-const AUDIO_TAG = 'hsiaoyu1';   // 晓雨 v1：重生成语音时递增此标签
+const AUDIO_TAG = 'hsiaoyu3';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
 let currentAudio = null;
 
@@ -30,26 +30,56 @@ function probeAudio(url){
   });
 }
 
-/* —— 预生成音频播放 —— */
-function playFiles(lineEls, urls){
+/* —— 预生成音频播放（onDone：自然播完才回调；chars=逐字单元；times=词边界时间戳 json） —— */
+function playFiles(lineEls, urls, onDone, chars, times){
   speaking = true;
   currentAudio = currentAudio || new Audio();
   let i = 0;
   const next = () => {
     if(!speaking || i >= urls.length){
+      const finished = speaking && i >= urls.length;
       lineEls.forEach(e=>e&&e.classList.remove('cur'));
       speaking = false;
+      if(finished && onDone) onDone();
       return;
     }
-    lineEls.forEach(e=>e&&e.classList.remove('cur'));
-    if(lineEls[i]) lineEls[i].classList.add('cur');
+    const w = times && times[i] && times[i].w && times[i].w.length ? times[i].w : null;
+    if(chars && chars[i]){ setLineChars(chars[i], 0); }
+    else { lineEls.forEach(e=>e&&e.classList.remove('cur')); if(lineEls[i]) lineEls[i].classList.add('cur'); }
     currentAudio.src = urls[i] + '?v=' + AUDIO_TAG;
-    currentAudio.onended = () => { i++; next(); };
+    currentAudio.ontimeupdate = () => {
+      if(!speaking || !chars || !chars[i]) return;
+      if(w){ karaokeByTime(chars[i], w, currentAudio.currentTime * 1000); return; }
+      const d = currentAudio.duration;
+      if(d) setLineChars(chars[i], currentAudio.currentTime / d);
+    };
+    currentAudio.onended = () => { if(chars && chars[i]) setLineChars(chars[i], 1); i++; next(); };
     currentAudio.onerror = () => { i++; next(); };
     currentAudio.play().catch(()=>{ speaking = false; });
   };
   next();
   return true;
+}
+/* 词边界时间戳版 karaoke：w=[[unitIdx,startMs,endMs],...]，按真实发音时间点亮 */
+function karaokeByTime(units, w, t){
+  let k = -1;
+  for(let i = 0; i < w.length; i++){ if(w[i][1] <= t) k = i; else break; }
+  if(k < 0){ units.forEach(u=>u.classList.remove('said','cur')); return; }
+  const from = w[k][0];
+  const to = k + 1 < w.length ? w[k+1][0] : units.length;
+  units.forEach((u, ui)=>{
+    u.classList.toggle('said', ui < from);
+    u.classList.toggle('cur', ui >= from && ui < Math.max(to, from + 1));
+  });
+}
+/* 逐字点亮（无时间戳时的比例兜底）：p∈[0,1] → 前段 .said、当前 .cur、未读浅色 */
+function setLineChars(units, p){
+  const k = Math.max(0, Math.min(units.length - 1, Math.floor(p * units.length)));
+  units.forEach((u, idx)=>{
+    u.classList.toggle('said', idx < k);
+    u.classList.toggle('cur', idx === k && p < 1);
+  });
+  if(p >= 1) units.forEach(u=>{ u.classList.remove('cur'); u.classList.add('said'); });
 }
 
 /* —— TTS 兜底 —— */
@@ -87,10 +117,10 @@ export function speakOnce(text, voiceName=null, rate=1){
   return true;
 }
 
-/* —— 统一入口：音频优先，TTS 兜底 —— */
-export async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null){
+/* —— 统一入口：音频优先，TTS 兜底（onDone：自然播完才回调；chars=逐字单元；times=词边界时间戳） —— */
+export async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, urls=null, onDone=null, chars=null, times=null){
   await Promise.race([detectPromise || Promise.resolve(), new Promise(r=>setTimeout(r,4000))]);
-  if(urls && audioMode === 'audio') return playFiles(lineEls, urls);
+  if(urls && audioMode === 'audio') return playFiles(lineEls, urls, onDone, chars, times);
   if(!('speechSynthesis' in window)) return false;
   stopSpeak();
   const v = (voiceName && voiceByName(voiceName)) || bestVoice();
@@ -99,15 +129,20 @@ export async function playPoem(lineEls, plainLines, rate=0.9, voiceName=null, ur
   let i = 0;
   const next = () => {
     if(!speaking || i >= plainLines.length){
+      const finished = speaking && i >= plainLines.length;
       lineEls.forEach(e=>e&&e.classList.remove('cur'));
       speaking = false;
+      if(finished && onDone) onDone();
       return;
     }
-    lineEls.forEach(e=>e&&e.classList.remove('cur'));
-    if(lineEls[i]) lineEls[i].classList.add('cur');
+    if(chars && chars[i]){ setLineChars(chars[i], 0); }
+    else { lineEls.forEach(e=>e&&e.classList.remove('cur')); if(lineEls[i]) lineEls[i].classList.add('cur'); }
     const u = new SpeechSynthesisUtterance(plainLines[i]);
     u.voice = v; u.lang = v.lang; u.rate = rate; u.pitch = 1;
-    u.onend = () => { i++; next(); };
+    if(chars && chars[i]) u.onboundary = ev => {
+      if(typeof ev.charIndex === 'number') setLineChars(chars[i], ev.charIndex / Math.max(plainLines[i].length, 1));
+    };
+    u.onend = () => { if(chars && chars[i]) setLineChars(chars[i], 1); i++; next(); };
     u.onerror = () => { speaking = false; };
     speechSynthesis.speak(u);
   };
