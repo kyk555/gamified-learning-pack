@@ -1,13 +1,13 @@
 // 学练测视图：六步成诵法（识→听→讲→跟→练→背）
 // 沉浸规则（灿歌定）：学习时单一目标——除「退出」外导航全部隐藏；
 // 每步只呈现一个大动作按钮，「继续」在该步核心动作完成后才出现（按进程引导）。
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-161502';
-import { playPoem, stopSpeak, isSpeaking } from '../tts.js?v=1224-161502';
-import { stripTags } from '../dom.js?v=1224-161502';
-import { sfx, floatStar, confetti } from '../juice.js?v=1224-161502';
-import { FollowRecorder } from '../recorder.js?v=1224-161502';
-import { POEM_SCENES, sceneKey, sceneHTML } from '../poem-scenes.js?v=1224-161502';
-import { charUnits, probeURL } from '../karaoke.js?v=1224-161502';
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-164306';
+import { playPoem, stopSpeak, isSpeaking } from '../tts.js?v=1224-164306';
+import { stripTags } from '../dom.js?v=1224-164306';
+import { sfx, floatStar, confetti } from '../juice.js?v=1224-164306';
+import { FollowRecorder } from '../recorder.js?v=1224-164306';
+import { POEM_SCENES, sceneKey, sceneHTML } from '../poem-scenes.js?v=1224-164306';
+import { charUnits, probeURL } from '../karaoke.js?v=1224-164306';
 
 const STAGES = [
   { key:'shi',  label:'识', name:'诗境导入' },
@@ -17,7 +17,7 @@ const STAGES = [
   { key:'lian', label:'练', name:'练习闯关' },
   { key:'bei',  label:'背', name:'背诵验收' },
 ];
-const NARR_TAG = 'n4';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
+const NARR_TAG = 'n5';  // 讲解旁白音频缓存戳（v2 讲故事口吻）
 const LES_TAG = 'hsiaoyu4';  // 课程朗读音频缓存戳（与 tts.js AUDIO_TAG 一致）
 
 let cur = null, stage = 0, gateMode = null;
@@ -116,12 +116,39 @@ function bindTing(B, root, go){
   btn.onclick = startPlay;
   startPlay();   // 刚点过「听一听这首诗」，进页直接播，不再要第二次点击
 }
-/* —— 讲 · 诗意趣解（讲解旁白 + 解读全量注音） —— */
+/* —— 讲 · 诗意趣解（文人画像 + 场景色故事卡 + 讲解旁白 + 解读全量注音） —— */
+/* 水墨文人剪影（自创 SVG：幞头帽+长袍+袖手，零素材） */
+function poetSVG(){
+  return `<svg class="poet-fig" viewBox="0 0 80 130" aria-hidden="true">
+    <g>
+      <path d="M26 16 Q40 3 54 16 L56 25 L24 25 Z" fill="#3A4A42"/>
+      <path d="M23 19 L9 15 L11 21 L25 24 Z" fill="#3A4A42"/>
+      <path d="M57 19 L71 15 L69 21 L55 24 Z" fill="#3A4A42"/>
+      <circle cx="40" cy="35" r="12.5" fill="#F6ECDA" stroke="#3A4A42" stroke-width="1.4"/>
+      <path d="M31 31 Q40 26 49 31 L49 28 Q40 24 31 28 Z" fill="#3A4A42"/>
+      <path d="M33 43 Q40 55 47 43 L45 49 Q40 54 35 49 Z" fill="#3A4A42"/>
+      <path d="M40 48 Q57 54 63 80 L67 122 L13 122 L17 80 Q23 54 40 48 Z" fill="#3A4A42"/>
+      <path d="M31 51 L40 64 L49 51 L45 49 L40 57 L35 49 Z" fill="#F6ECDA"/>
+      <ellipse cx="40" cy="86" rx="13" ry="8.5" fill="#F6ECDA" stroke="#3A4A42" stroke-width="1.2"/>
+      <path d="M13 122 L67 122 L66 126 L14 126 Z" fill="#2F4038" opacity=".35"/>
+    </g>
+  </svg>`;
+}
 function viewJiang(){
+  const sc = POEM_SCENES[sceneKey(S.ver, cur.d)] || { sky:['#EAF2EE','#F7FBF9'] };
   return stageHead('讲', '诗意趣解 · 听一听诗里的故事') + `
-  <div style="text-align:center;margin:2px 0 12px;"><button class="btn ghost" id="btnNarr">🔊 听讲解</button></div>
-  <div class="card"><b style="color:#177E6B;">这首诗说　</b><span class="py-body">${cur.meaning}</span></div>
-  <div class="card"><b style="color:#177E6B;">写诗的人　</b><span class="py-body">${cur.bio}</span></div>
+  <div style="text-align:center;margin:0 0 12px;"><button class="btn ghost" id="btnNarr">🔊 听讲解</button></div>
+  <div class="story-card" style="background:linear-gradient(150deg, ${sc.sky[0]}66, ${sc.sky[1]}cc);">
+    <div class="story-fig">
+      ${poetSVG()}
+      <div class="story-seal kai">${cur.a}</div>
+    </div>
+    <div class="story-body">
+      <div class="story-row"><b style="color:#177E6B;">这首诗说</b><span class="py-body">${cur.meaning}</span></div>
+      <div class="story-row"><b style="color:#177E6B;">写诗的人</b><span class="py-body">${cur.bio}</span></div>
+    </div>
+    <span class="story-wm">${(POEM_SCENES[sceneKey(S.ver, cur.d)]||{}).big || ''}</span>
+  </div>
   <div style="text-align:center;margin:14px;"><button class="btn big" id="btnNext">懂了 → 录音跟读</button></div>`;
 }
 function bindJiang(B, root, go){
@@ -145,10 +172,11 @@ function bindJiang(B, root, go){
 /* —— 跟 · 录音跟读：小句粒度（逗号一句，每课约 4 步；听示范→自动开录→录完自动下一句） —— */
 function genClauses(){
   const raw = [];
-  cur.lines.forEach(l=>stripTags(l).split(/(?<=[，。！？；、])/).forEach(s=>{ if(s.trim()) raw.push(s); }));
+  /* 直接切原始行（ruby 标签内无标点，切分安全）——拼音保持在字头上方 */
+  cur.lines.forEach(l=>l.split(/(?<=[，。！？；、])/).forEach(s=>{ if(s.trim()) raw.push(s); }));
   const out = [];
   raw.forEach(seg=>{
-    const core = seg.replace(/[，。！？；、\u3000\s]/g,'');
+    const core = stripTags(seg).replace(/[，。！？；、\u3000\s]/g,'');
     if(core.length < 2 && out.length) out[out.length-1] += seg;
     else out.push(seg);
   });
