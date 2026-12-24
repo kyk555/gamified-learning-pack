@@ -1,9 +1,9 @@
 // 方言 PK 馆：独立模块随时玩——国内腔/国际腔两个 tab，
 // 每课卡片内常驻诗句（逐字单元），播放即 karaoke 高亮，投票选你家冠军（本设备记忆）
-import { S, lessons } from '../engine.js?v=1224-154501';
-import { sfx, confetti } from '../juice.js?v=1224-154501';
-import { DIA_TABS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-154501';
-import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-154501';
+import { S, lessons } from '../engine.js?v=1224-155101';
+import { sfx, confetti } from '../juice.js?v=1224-155101';
+import { DIA_TABS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-155101';
+import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-155101';
 
 let curAudio = null;
 let curKey = null;
@@ -86,7 +86,7 @@ function bind(root){
     const label = items.find(d=>d.id===b.dataset.id).label;
     if(curKey === key){ stop(); return; }          // 点正在播的 → 停止
     stop();
-    const units = unitsBy[b.dataset.d] || [];
+    const units = (unitsBy[b.dataset.d] || []).flat();   // 拍平「每行一数组」
     units.forEach(u=>u.classList.remove('said','cur'));
     const a = new Audio(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.mp3?v=${DIA_TAG}`);
     curAudio = a; curKey = key;
@@ -105,16 +105,15 @@ function bind(root){
       .then(r=>r.ok ? r.json() : null).catch(()=>null)
       .then(times=>{
         const w = times && times.w && times.w.length ? times.w : null;
-        const all = units.flat();
         a.ontimeupdate = ()=>{
           if(curAudio !== a) return;
-          if(w) karaokeByTime(all, w, a.currentTime * 1000);
-          else if(a.duration) setLineChars(all, a.currentTime / a.duration);
+          if(w) karaokeByTime(units, w, a.currentTime * 1000);
+          else if(a.duration) setLineChars(units, a.currentTime / a.duration);
         };
         a.onended = a.onerror = ()=>{
           if(curAudio === a){ curAudio = null; curKey = null; }
           b.textContent = label;
-          if(w) karaokeByTime(all, w, 1e9); else setLineChars(all, 1);
+          if(w) karaokeByTime(units, w, 1e9); else setLineChars(units, 1);
           root.querySelectorAll('.world-actor').forEach(x=>x.remove());
         };
         a.play();
