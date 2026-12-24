@@ -3,6 +3,7 @@ import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-
 import { playPoem, stopSpeak } from '../tts.js?v=1224-1700';
 import { stripTags } from '../dom.js?v=1224-1700';
 import { sfx, floatStar, confetti } from '../juice.js?v=1224-1700';
+import { FollowRecorder } from '../recorder.js?v=1224-1700';
 import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=1224-1700';
 
 let cur = null, step = 1, gateMode = null;

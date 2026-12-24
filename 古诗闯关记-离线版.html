@@ -219,6 +219,11 @@ button:active { transform: scale(.95); }
 
 .mapnode.today .meeple-svg { animation:meepleBob 1.6s ease-in-out infinite; }
 
+/* ===== 录音跟读 ===== */
+.rec-pulse { display:inline-block; width:10px; height:10px; border-radius:50%; background:#B03A2E; animation:recPulse 1s infinite; margin-right:4px; }
+@keyframes recPulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+#followCard audio { width:100%; max-width:360px; }
+
 </style>
 </head>
 <body>
@@ -446,7 +451,7 @@ let S = null;
 function save(){ saveState(S); }
 function init(){ S = loadState(); return S; }
 function startNew({ ver, name, start }){
-  S = { ver, name, start, stars:0, streak:0, lastActive:null, voiceName:null, sfxOn:true,
+  S = { ver, name, start, stars:0, streak:0, lastActive:null, voiceName:'zh-TW-HsiaoYuNeural', sfxOn:true,
         shields:0, coupons:[], redeemed:[],
         done:{}, starsByDay:{}, charges:{}, reviewDone:{}, boss:{}, grade:null,
         rest:{}, reported:{}, daily:{} };
@@ -606,6 +611,7 @@ function confetti(count=40){
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
 
 let speaking = false;
+const AUDIO_TAG = 'hsiaoyu1';   // 晓雨 v1：重生成语音时递增此标签
 let audioMode = null; // 'audio' | 'tts' | null(未检测)
 let currentAudio = null;
 
@@ -645,7 +651,7 @@ function playFiles(lineEls, urls){
     }
     lineEls.forEach(e=>e&&e.classList.remove('cur'));
     if(lineEls[i]) lineEls[i].classList.add('cur');
-    currentAudio.src = urls[i];
+    currentAudio.src = urls[i] + '?v=' + AUDIO_TAG;
     currentAudio.onended = () => { i++; next(); };
     currentAudio.onerror = () => { i++; next(); };
     currentAudio.play().catch(()=>{ speaking = false; });
@@ -964,6 +970,7 @@ function showCoupons(go){
 
 
 
+
 let cur = null, step = 1, gateMode = null;
 let drillState = [];
 let blankOK = {};
@@ -1032,17 +1039,46 @@ function viewLearn(){
     <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
     <button class="btn ghost" id="btnStopTTS">停</button>
   </div>
+  <div class="card" id="followCard">
+    <b style="color:#177E6B;">🎤 录音跟读　</b><span class="small">点录音，跟着晓晓读这首诗，读完听听自己的声音</span>
+    <div id="followUI" style="margin-top:10px;text-align:center;">
+      <button class="btn" id="btnRec">🎤 开始录音跟读</button>
+    </div>
+  </div>
   <div class="card"><b style="color:#177E6B;">这一句是啥意思　</b>${cur.meaning}</div>
   <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
   <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
 }
 function bindLearn(B, root, go){
+  const rec = new FollowRecorder();
+  B.querySelector('#btnRec').onclick = async ()=>{
+    const ui = B.querySelector('#followUI');
+    try {
+      await rec.start();
+      ui.innerHTML = '<span style="color:#B03A2E;font-weight:bold;">● 录音中…跟晓晓一起读！</span> <button class="btn ghost" id="btnRecStop">读完点我</button>';
+      B.querySelector('#btnRecStop').onclick = async ()=>{
+        const r = await rec.stop();
+        markSpeak(); bumpHd();
+        ui.innerHTML = `
+          <div style="text-align:center;margin:6px 0;">
+            <button class="btn" id="btnSelf">▶ 播放你自己的声音</button>
+          </div>
+          <div class="small" style="text-align:center;margin-top:4px;">对比晓晓的原声，像不像？录音不保存，换页即消失。</div>`;
+        const self = new Audio(URL.createObjectURL(r.blob));
+        document.getElementById('btnSelf').onclick = ()=> self.play();
+      };
+    } catch(e){
+      ui.innerHTML = '<div class="small">麦克风没打开（浏览器会弹授权提示，选「允许」）。</div>';
+    }
+  };
   B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
   B.querySelector('#btnStopTTS').onclick = stopSpeak;
   B.querySelector('#btnTTS').onclick = ()=>{
     const els = cur.lines.map((_,i)=>B.querySelector('#pl'+i));
-    const ok = playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName);
-    if(!ok) alert('这台浏览器没有中文朗读声音——跟家长一起大声读 3 遍，效果一样！');
+    const urls = cur.lines.map((_,i)=>`audio/${S.ver}/d${cur.d}-l${i}.mp3`);
+    playPoem(els, cur.lines.map(stripTags), S.ver==='junior'?0.8:0.9, S.voiceName, urls).then(ok => {
+      if(!ok) alert('音频加载失败——跟家长一起大声读 3 遍，效果一样！');
+    });
   };
 }
 /* —— 练 —— */
