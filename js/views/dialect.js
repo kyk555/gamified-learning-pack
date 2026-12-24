@@ -39,7 +39,7 @@ function note(root){
   const t = DIA_TABS.find(t=>t.key===tab);
   root.querySelector('#diaNote').textContent = t.key==='domestic'
     ? '同一条诗，四种腔调——台湾腔（闽南系）· 粤语 · 陕西腔 · 东北腔。都听完，投出你家冠军！'
-    : '外国声音读中国诗——英语 · 日语（汉字音读）· 韩语。听听谁读得最有味道！';
+    : '外语译诗版——英语 · 日语 · 韩语朗读每首诗的译文，听听三家谁译得最有味道！';
 }
 
 function renderList(root){

@@ -13,7 +13,7 @@ export const DIA_TABS = [
     { id:'hyunsu',  label:'🇰🇷 韩语' },
   ]},
 ];
-export const DIA_TAG = 'd1';   // 方言音频重生成时递增
+export const DIA_TAG = 'd2';   // v2：国际腔改译诗版   // 方言音频重生成时递增
 
 const PK_KEY = 'gushi_dialect_pk';
 export function pkAll(){ try { return JSON.parse(localStorage.getItem(PK_KEY) || '{}'); } catch(e){ return {}; } }

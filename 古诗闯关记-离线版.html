@@ -1071,7 +1071,7 @@ const DIA_TABS = [
     { id:'hyunsu',  label:'🇰🇷 韩语' },
   ]},
 ];
-const DIA_TAG = 'd1';   // 方言音频重生成时递增
+const DIA_TAG = 'd2';   // v2：国际腔改译诗版   // 方言音频重生成时递增
 
 const PK_KEY = 'gushi_dialect_pk';
 function pkAll(){ try { return JSON.parse(localStorage.getItem(PK_KEY) || '{}'); } catch(e){ return {}; } }
@@ -1831,7 +1831,7 @@ function note(root){
   const t = DIA_TABS.find(t=>t.key===tab);
   root.querySelector('#diaNote').textContent = t.key==='domestic'
     ? '同一条诗，四种腔调——台湾腔（闽南系）· 粤语 · 陕西腔 · 东北腔。都听完，投出你家冠军！'
-    : '外国声音读中国诗——英语 · 日语（汉字音读）· 韩语。听听谁读得最有味道！';
+    : '外语译诗版——英语 · 日语 · 韩语朗读每首诗的译文，听听三家谁译得最有味道！';
 }
 
 function renderList(root){
