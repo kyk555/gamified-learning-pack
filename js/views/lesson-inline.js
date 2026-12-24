@@ -1,6 +1,6 @@
 // 复用组件：诗卡 + 递减三档 + 验收按钮（充能站/Boss 均复用）
-import { playPoem, stopSpeak } from '../tts.js?v=1224-155101';
-import { stripTags } from '../dom.js?v=1224-155101';
+import { playPoem, stopSpeak } from '../tts.js?v=1224-161502';
+import { stripTags } from '../dom.js?v=1224-161502';
 
 export function renderReciteInline(root, { title, note, les, lockGate, onStamp }){
   root.innerHTML = `

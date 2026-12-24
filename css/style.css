@@ -357,3 +357,9 @@ button:active { transform: scale(.95); }
 /* —— 方言馆核心内容放大（灿歌反馈） —— */
 .pk-poem .poem-line { font-size:clamp(24px,5vw,32px); line-height:2.1; }
 .pk-head b { font-size:22px; letter-spacing:2px; }
+
+/* —— 方言馆 v3：地图剪影 + 译文小字 —— */
+.dia-ic { width:15px; height:11px; vertical-align:-1px; margin-right:2px; }
+.dia-play svg { pointer-events:none; }
+.pk-trans { font-size:11.5px; color:#8FA6A0; font-style:italic; line-height:1.5; margin-top:2px; text-align:center; direction:auto; }
+.pk-poem .poem-line { position:relative; }

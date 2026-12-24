@@ -1,19 +1,27 @@
-// 方言 PK 馆：独立模块随时玩——国内腔/国际腔两个 tab，
-// 每课卡片内常驻诗句（逐字单元），播放即 karaoke 高亮，投票选你家冠军（本设备记忆）
-import { S, lessons } from '../engine.js?v=1224-155101';
-import { sfx, confetti } from '../juice.js?v=1224-155101';
-import { DIA_TABS, DIA_TAG, pkGet, pkSet } from '../dialects.js?v=1224-155101';
-import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-155101';
+// 方言 PK 馆：独立模块随时玩——国内腔/国际腔双 tab（按钮带国家地图剪影），
+// 卡内诗句常驻逐字 karaoke（国内=词边界，国际=比例），国际腔播放显示译文小字，投票选你家冠军
+import { S, lessons } from '../engine.js?v=1224-161502';
+import { sfx, confetti } from '../juice.js?v=1224-161502';
+import { DIA_TABS, DIA_TAG, pkGet, pkSet, mapSVG } from '../dialects.js?v=1224-161502';
+import { charUnits, karaokeByTime, setLineChars } from '../karaoke.js?v=1224-161502';
 
 let curAudio = null;
 let curKey = null;
 let tab = 'domestic';
 
-/* 国际腔国家小人：播放即蹦出（固定角色换装，一眼认国） */
-const WORLD_ACTORS = {
-  emma:   { emo:'🤠', hi:'Howdy!' },
-  nanami: { emo:'🎎', hi:'こんにちは' },
-  hyunsu: { emo:'🥋', hi:'안녕하세요' },
+/* 各腔/各语的小人：国内=地域标志物，国际=国家装扮（播放蹦出，停播消失） */
+const ACTORS = {
+  xiaochen:{ emo:'🧋', hi:'呷冰欸！' },
+  hiugaai: { emo:'🦐', hi:'得闲饮茶' },
+  xiaoni:  { emo:'🍜', hi:'嘹咋咧！' },
+  xiaobei: { emo:'🐯', hi:'老铁稳！' },
+  emma:    { emo:'🤠', hi:'Howdy!' },
+  nanami:  { emo:'🎎', hi:'こんにちは' },
+  hyunsu:  { emo:'🥋', hi:'안녕하세요' },
+  swara:   { emo:'🧘', hi:'नमस्ते' },
+  salma:   { emo:'🧕', hi:'أهلاً' },
+  svetlana:{ emo:'🐻', hi:'Привет!' },
+  prem:    { emo:'🐘', hi:'สวัสดี' },
 };
 
 export function renderDialect(root, go){
@@ -36,10 +44,9 @@ export function renderDialect(root, go){
 }
 
 function note(root){
-  const t = DIA_TABS.find(t=>t.key===tab);
-  root.querySelector('#diaNote').textContent = t.key==='domestic'
+  root.querySelector('#diaNote').textContent = tab==='domestic'
     ? '同一条诗，四种腔调——台湾腔（闽南系）· 粤语 · 陕西腔 · 东北腔。都听完，投出你家冠军！'
-    : '外语译诗版——英语 · 日语 · 韩语朗读每首诗的译文，听听三家谁译得最有味道！';
+    : '外语译诗版——英语 · 日语 · 韩语 · 印度语 · 阿拉伯语 · 俄语 · 泰语，朗读每首诗的译文，译文小字跟在诗句下面！';
 }
 
 function renderList(root){
@@ -59,7 +66,7 @@ function card(x, items){
     </div>
     <div class="pk-row">${items.map(d=>`
       <div class="pk-item">
-        <button class="btn ghost mini dia-play" data-d="${x.d}" data-id="${d.id}">${d.label}</button>
+        <button class="btn ghost mini dia-play" data-d="${x.d}" data-id="${d.id}">${mapSVG(d.ic)} ${d.label}</button>
         <button class="btn ghost mini dia-vote ${my===d.id?'sel':''}" data-d="${x.d}" data-id="${d.id}">${my===d.id?'👑 冠军':'🗳 投票'}</button>
       </div>`).join('')}
     </div>
@@ -76,23 +83,24 @@ function bind(root){
   });
   const stop = ()=>{
     if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio = null; curKey = null;
-      root.querySelectorAll('.dia-play').forEach(b=>b.textContent = items.find(d=>d.id===b.dataset.id).label);
+      root.querySelectorAll('.dia-play').forEach(b=>{ const d = items.find(x=>x.id===b.dataset.id); if(d) b.innerHTML = mapSVG(d.ic) + ' ' + d.label; });
       root.querySelectorAll('.pk-poem .pchar').forEach(u=>u.classList.remove('said','cur'));
       root.querySelectorAll('.world-actor').forEach(x=>x.remove());
+      root.querySelectorAll('.pk-trans').forEach(x=>x.remove());
     }
   };
   root.querySelectorAll('.dia-play').forEach(b=>b.onclick=()=>{
     const key = b.dataset.d + ':' + b.dataset.id;
-    const label = items.find(d=>d.id===b.dataset.id).label;
+    const d = items.find(x=>x.id===b.dataset.id);
     if(curKey === key){ stop(); return; }          // 点正在播的 → 停止
     stop();
-    const units = (unitsBy[b.dataset.d] || []).flat();   // 拍平「每行一数组」
+    const units = (unitsBy[b.dataset.d] || []).flat();
     units.forEach(u=>u.classList.remove('said','cur'));
     const a = new Audio(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.mp3?v=${DIA_TAG}`);
     curAudio = a; curKey = key;
-    b.textContent = '⏹ ' + label;
-    /* 国家小人蹦场 */
-    const act = WORLD_ACTORS[b.dataset.id];
+    b.innerHTML = '⏹ ' + d.label;
+    /* 国家/地域小人蹦场 */
+    const act = ACTORS[b.dataset.id];
     if(act){
       const box = b.closest('.pk-card').querySelector('.pk-poem');
       const actor = document.createElement('div');
@@ -100,11 +108,19 @@ function bind(root){
       actor.innerHTML = `<span class="wa-emo">${act.emo}</span><span class="wa-hi">${act.hi}</span>`;
       box.appendChild(actor);
     }
-    /* karaoke：优先词边界时间戳，缺 json 退化比例点亮 */
+    /* 音频 + karaoke（国内=词边界时间戳；国际=比例） + 国际腔译文小字 */
     fetch(`audio/dialect/${S.ver}/d${b.dataset.d}-${b.dataset.id}.json?v=${DIA_TAG}`)
       .then(r=>r.ok ? r.json() : null).catch(()=>null)
       .then(times=>{
         const w = times && times.w && times.w.length ? times.w : null;
+        if(times && times.lines){
+          b.closest('.pk-card').querySelectorAll('.poem-line').forEach((el,i)=>{
+            const t = document.createElement('div');
+            t.className = 'pk-trans';
+            t.textContent = times.lines[i] || '';
+            el.appendChild(t);
+          });
+        }
         a.ontimeupdate = ()=>{
           if(curAudio !== a) return;
           if(w) karaokeByTime(units, w, a.currentTime * 1000);
@@ -112,7 +128,7 @@ function bind(root){
         };
         a.onended = a.onerror = ()=>{
           if(curAudio === a){ curAudio = null; curKey = null; }
-          b.textContent = label;
+          b.innerHTML = mapSVG(d.ic) + ' ' + d.label;
           if(w) karaokeByTime(units, w, 1e9); else setLineChars(units, 1);
           root.querySelectorAll('.world-actor').forEach(x=>x.remove());
         };
