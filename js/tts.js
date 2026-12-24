@@ -1,7 +1,7 @@
 // 听读模块：优先播放预生成的神经语音 MP3（audio/<版本>/d<N>-l<i>.mp3），逐句高亮；
 // 文件缺失时降级为浏览器本地 TTS。声音优选逻辑保留作兜底。
-import { stripTags } from './dom.js?v=1224-172122';
-import { setLineChars, karaokeByTime } from './karaoke.js?v=1224-172122';
+import { stripTags } from './dom.js?v=1224-172748';
+import { setLineChars, karaokeByTime } from './karaoke.js?v=1224-172748';
 
 let speaking = false;
 const AUDIO_TAG = 'hsiaoyu4';   // 晓雨 v3（词边界时间戳+降速版）：重生成语音时递增此标签
