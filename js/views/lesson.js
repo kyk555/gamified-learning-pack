@@ -73,11 +73,38 @@ function viewLearn(){
     <button class="btn" id="btnTTS">🔊 听读（跟着读 3 遍）</button>
     <button class="btn ghost" id="btnStopTTS">停</button>
   </div>
+  <div class="card" id="followCard">
+    <b style="color:#177E6B;">🎤 录音跟读　</b><span class="small">点录音，跟着晓晓读这首诗，读完听听自己的声音</span>
+    <div id="followUI" style="margin-top:10px;text-align:center;">
+      <button class="btn" id="btnRec">🎤 开始录音跟读</button>
+    </div>
+  </div>
   <div class="card"><b style="color:#177E6B;">这一句是啥意思　</b>${cur.meaning}</div>
   <div class="card"><b style="color:#177E6B;">写诗的人　</b>${cur.bio}</div>
   <div style="text-align:center;margin:14px;"><button class="btn" id="btnTo2">我读完了 → 去练一练</button></div>`;
 }
 function bindLearn(B, root, go){
+  const rec = new FollowRecorder();
+  B.querySelector('#btnRec').onclick = async ()=>{
+    const ui = B.querySelector('#followUI');
+    try {
+      await rec.start();
+      ui.innerHTML = '<span style="color:#B03A2E;font-weight:bold;">● 录音中…跟晓晓一起读！</span> <button class="btn ghost" id="btnRecStop">读完点我</button>';
+      B.querySelector('#btnRecStop').onclick = async ()=>{
+        const r = await rec.stop();
+        markSpeak(); bumpHd();
+        ui.innerHTML = `
+          <div style="text-align:center;margin:6px 0;">
+            <button class="btn" id="btnSelf">▶ 播放你自己的声音</button>
+          </div>
+          <div class="small" style="text-align:center;margin-top:4px;">对比晓晓的原声，像不像？录音不保存，换页即消失。</div>`;
+        const self = new Audio(URL.createObjectURL(r.blob));
+        document.getElementById('btnSelf').onclick = ()=> self.play();
+      };
+    } catch(e){
+      ui.innerHTML = '<div class="small">麦克风没打开（浏览器会弹授权提示，选「允许」）。</div>';
+    }
+  };
   B.querySelector('#btnTo2').onclick = ()=>setStep(2, root, go);
   B.querySelector('#btnStopTTS').onclick = stopSpeak;
   B.querySelector('#btnTTS').onclick = ()=>{
