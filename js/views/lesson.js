@@ -1,13 +1,13 @@
 // 学练测视图：六步成诵法（识→听→讲→跟→练→背）
 // 沉浸规则（灿歌定）：学习时单一目标——除「退出」外导航全部隐藏；
 // 每步只呈现一个大动作按钮，「继续」在该步核心动作完成后才出现（按进程引导）。
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-172748';
-import { playPoem, stopSpeak, isSpeaking } from '../tts.js?v=1224-172748';
-import { stripTags } from '../dom.js?v=1224-172748';
-import { sfx, floatStar, confetti } from '../juice.js?v=1224-172748';
-import { FollowRecorder } from '../recorder.js?v=1224-172748';
-import { POEM_SCENES, sceneKey, sceneHTML } from '../poem-scenes.js?v=1224-172748';
-import { charUnits, probeURL } from '../karaoke.js?v=1224-172748';
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-204848';
+import { playPoem, stopSpeak, isSpeaking } from '../tts.js?v=1224-204848';
+import { stripTags } from '../dom.js?v=1224-204848';
+import { sfx, floatStar, confetti } from '../juice.js?v=1224-204848';
+import { FollowRecorder } from '../recorder.js?v=1224-204848';
+import { POEM_SCENES, sceneKey, sceneHTML } from '../poem-scenes.js?v=1224-204848';
+import { charUnits, probeURL } from '../karaoke.js?v=1224-204848';
 
 const STAGES = [
   { key:'shi',  label:'识', name:'诗境导入' },
