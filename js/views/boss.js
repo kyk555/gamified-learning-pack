@@ -1,7 +1,7 @@
 // Boss 检：七首连背记录 → 段位/成就评定 → 生成证书 → 考考家长彩蛋
-import { S, V, lessons, save, touchActive } from '../engine.js?v=1224-1653';
-import { renderCert, quizParents } from './cert.js?v=1224-1653';
-import { showModal } from '../app.js?v=1224-1653';
+import { S, V, lessons, save, touchActive } from '../engine.js?v=1224-1700';
+import { renderCert, quizParents } from './cert.js?v=1224-1700';
+import { showModal } from '../app.js?v=1224-1700';
 
 export function renderBoss(root, go){
   root.innerHTML = `<h2 class="view-title kai">Boss 检 · 七首连背</h2>

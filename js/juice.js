@@ -1,5 +1,5 @@
 // Juice 套件：Web Audio 合成音效 + 彩带粒子 + 飘字（零素材文件）
-import { S } from './engine.js?v=1224-1653';
+import { S } from './engine.js?v=1224-1700';
 
 let ctx = null;
 function ac(){

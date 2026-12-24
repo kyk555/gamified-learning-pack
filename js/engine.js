@@ -1,12 +1,12 @@
 // 核心引擎：状态 · 日程 · 连击/守护符 · 诗星经济 · 充能排程 · 任务面板
-import { loadState, saveState } from './storage.js?v=1224-1653';
-import { VERSIONS } from '../data/index.js?v=1224-1653';
+import { loadState, saveState } from './storage.js?v=1224-1700';
+import { VERSIONS } from '../data/index.js?v=1224-1700';
 
 export let S = null;
 export function save(){ saveState(S); }
 export function init(){ S = loadState(); return S; }
 export function startNew({ ver, name, start }){
-  S = { ver, name, start, stars:0, streak:0, lastActive:null, voiceName:null, sfxOn:true,
+  S = { ver, name, start, stars:0, streak:0, lastActive:null, voiceName:'zh-TW-HsiaoYuNeural', sfxOn:true,
         shields:0, coupons:[], redeemed:[],
         done:{}, starsByDay:{}, charges:{}, reviewDone:{}, boss:{}, grade:null,
         rest:{}, reported:{}, daily:{} };

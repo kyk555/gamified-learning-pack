@@ -1,5 +1,5 @@
 // 家长周报：最近 7 天完成情况 + 连击 + 未来复习预告
-import { S, lessons, addDays, todayStr, dueReviews, collectedCount } from '../engine.js?v=1224-1653';
+import { S, lessons, addDays, todayStr, dueReviews, collectedCount } from '../engine.js?v=1224-1700';
 
 export function renderWeek(root, go){
   const t = todayStr();

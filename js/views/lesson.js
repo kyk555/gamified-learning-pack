@@ -1,9 +1,9 @@
 // 学练测视图：学（听读跟读）→ 练（过关小题）→ 测（提示递减背诵验收）
-import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-1653';
-import { playPoem, stopSpeak } from '../tts.js?v=1224-1653';
-import { stripTags } from '../dom.js?v=1224-1653';
-import { sfx, floatStar, confetti } from '../juice.js?v=1224-1653';
-import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=1224-1653';
+import { S, V, byDay, save, finishLesson, markSpeak } from '../engine.js?v=1224-1700';
+import { playPoem, stopSpeak } from '../tts.js?v=1224-1700';
+import { stripTags } from '../dom.js?v=1224-1700';
+import { sfx, floatStar, confetti } from '../juice.js?v=1224-1700';
+import { POEM_SCENES, sceneKey } from '../poem-scenes.js?v=1224-1700';
 
 let cur = null, step = 1, gateMode = null;
 let drillState = [];
